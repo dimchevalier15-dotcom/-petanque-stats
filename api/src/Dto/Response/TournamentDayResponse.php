@@ -10,6 +10,8 @@ final class TournamentDayResponse
      * @param list<int> $excludedLaneNumbers
      * @param list<int> $usableLaneNumbers
      * @param list<TournamentMatchResponse> $matches
+     * @param list<int> $byeTeamIds
+     * @param list<int> $exemptTeamIds
      */
     public function __construct(
         public int $id,
@@ -23,6 +25,9 @@ final class TournamentDayResponse
         public bool $readyToClose,
         public bool $deletable,
         public array $matches,
+        public array $byeTeamIds = [],
+        public array $exemptTeamIds = [],
+        public ?string $bracketKey = null,
     ) {
     }
 }

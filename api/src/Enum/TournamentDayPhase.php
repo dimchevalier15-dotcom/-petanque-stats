@@ -9,4 +9,7 @@ enum TournamentDayPhase: string
     case CHAMPIONSHIP = 'championship';
     case CATCH_UP = 'catch_up';
     case PLAYOFF = 'playoff';
+    case SWISS = 'swiss';
+    case KNOCKOUT = 'knockout';
+    case GROUP = 'group';
 }

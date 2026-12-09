@@ -1,4 +1,5 @@
 import type { CreateTournamentRequest } from "../dto/tournament/CreateTournamentRequest";
+import type { UpdateTournamentRequest } from "../dto/tournament/UpdateTournamentRequest";
 import type { TournamentDetailResponse } from "../dto/tournament/TournamentDetailResponse";
 import type { TournamentSummaryResponse } from "../dto/tournament/TournamentSummaryResponse";
 import type { TournamentUserSearchResponse } from "../dto/tournament/TournamentUserSearchResponse";
@@ -35,12 +36,17 @@ function toDetail(dto: TournamentDetailResponse): TournamentDetail {
 		drawsAllowed: dto.drawsAllowed,
 		numberOfLanes: dto.numberOfLanes,
 		excludedLaneNumbers: [...dto.excludedLaneNumbers],
+		swissRounds: dto.swissRounds ?? null,
+		playoffQualifiers: dto.playoffQualifiers ?? null,
+		rules: dto.rules ?? null,
 		viewerIsAdmin: dto.viewerIsAdmin,
 		viewerTeamId: dto.viewerTeamId,
 		playoffsGenerated: dto.playoffsGenerated,
+		canFinish: dto.canFinish === true,
 		teams: dto.teams.map((team) => ({
 			id: team.id,
 			name: team.name,
+			customName: team.customName ?? "",
 			players: team.players.map((player) => ({ ...player })),
 		})),
 		members: dto.members?.map((member) => ({ ...member })) ?? null,
@@ -48,8 +54,12 @@ function toDetail(dto: TournamentDetailResponse): TournamentDetail {
 			...day,
 			excludedLaneNumbers: [...day.excludedLaneNumbers],
 			usableLaneNumbers: [...day.usableLaneNumbers],
+			byeTeamIds: [...(day.byeTeamIds ?? [])],
+			exemptTeamIds: [...(day.exemptTeamIds ?? [])],
+			bracketKey: day.bracketKey ?? null,
 			matches: day.matches.map((match) => ({
 				...match,
+				wave: match.wave ?? 1,
 				team1: { ...match.team1 },
 				team2: { ...match.team2 },
 			})),
@@ -57,6 +67,11 @@ function toDetail(dto: TournamentDetailResponse): TournamentDetail {
 		ranking: {
 			tieUnresolved: dto.ranking.tieUnresolved,
 			rows: dto.ranking.rows.map((row) => ({ ...row })),
+			groups: (dto.ranking.groups ?? []).map((group) => ({
+				number: group.number,
+				tieUnresolved: group.tieUnresolved,
+				rows: group.rows.map((row) => ({ ...row })),
+			})),
 		},
 	};
 }
@@ -87,7 +102,7 @@ export const tournamentsService = {
 	},
 	async update(
 		id: number,
-		payload: Omit<CreateTournamentRequest, "administratorUserIds">,
+		payload: UpdateTournamentRequest,
 	): Promise<TournamentDetail> {
 		const { data } = await api.put<TournamentDetailResponse>(
 			`/tournaments/${id}`,
@@ -182,6 +197,18 @@ export const tournamentsService = {
 	): Promise<TournamentDetail> {
 		const { data } = await api.delete<TournamentDetailResponse>(
 			`/tournaments/${tournamentId}/teams/${teamId}/players/${playerId}`,
+		);
+		return toDetail(data);
+	},
+	async finish(tournamentId: number): Promise<TournamentDetail> {
+		const { data } = await api.post<TournamentDetailResponse>(
+			`/tournaments/${tournamentId}/finish`,
+		);
+		return toDetail(data);
+	},
+	async generateRound(tournamentId: number): Promise<TournamentDetail> {
+		const { data } = await api.post<TournamentDetailResponse>(
+			`/tournaments/${tournamentId}/rounds`,
 		);
 		return toDetail(data);
 	},

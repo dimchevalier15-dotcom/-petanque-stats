@@ -50,6 +50,33 @@ class TournamentDay
     private ?DateTimeImmutable $closedAt = null;
 
     /**
+     * @var list<int>|null
+     */
+    #[ORM\Column(name: 'bye_team_ids', type: 'json', nullable: true)]
+    private ?array $byeTeamIds = null;
+
+    /**
+     * @var list<int>|null
+     */
+    #[ORM\Column(name: 'exempt_team_ids', type: 'json', nullable: true)]
+    private ?array $exemptTeamIds = null;
+
+    /**
+     * @var list<int>|null
+     */
+    #[ORM\Column(name: 'draw_order', type: 'json', nullable: true)]
+    private ?array $drawOrder = null;
+
+    #[ORM\Column(name: 'bracket_key', type: 'string', length: 64, nullable: true)]
+    private ?string $bracketKey = null;
+
+    #[ORM\Column(name: 'rank_from', type: 'integer', nullable: true)]
+    private ?int $rankFrom = null;
+
+    #[ORM\Column(name: 'rank_to', type: 'integer', nullable: true)]
+    private ?int $rankTo = null;
+
+    /**
      * @param list<int> $excludedLaneNumbers
      */
     public function __construct(
@@ -130,5 +157,79 @@ class TournamentDay
     {
         $this->status = TournamentDayStatus::CLOSED;
         $this->closedAt = $closedAt;
+    }
+
+    /**
+     * @param list<int> $byeTeamIds
+     * @param list<int> $exemptTeamIds
+     * @param list<int> $drawOrder
+     */
+    public function configureRound(
+        array $byeTeamIds,
+        array $exemptTeamIds,
+        array $drawOrder,
+        ?string $bracketKey,
+        ?int $rankFrom,
+        ?int $rankTo,
+    ): void {
+        $this->byeTeamIds = array_values($byeTeamIds);
+        $this->exemptTeamIds = array_values($exemptTeamIds);
+        $this->drawOrder = array_values($drawOrder);
+        $this->bracketKey = $bracketKey;
+        $this->rankFrom = $rankFrom;
+        $this->rankTo = $rankTo;
+    }
+
+    /**
+     * @return list<int>
+     */
+    public function getByeTeamIds(): array
+    {
+        return self::integerList($this->byeTeamIds ?? []);
+    }
+
+    /**
+     * @return list<int>
+     */
+    public function getExemptTeamIds(): array
+    {
+        return self::integerList($this->exemptTeamIds ?? []);
+    }
+
+    /**
+     * @return list<int>
+     */
+    public function getDrawOrder(): array
+    {
+        return self::integerList($this->drawOrder ?? []);
+    }
+
+    public function getBracketKey(): ?string
+    {
+        return $this->bracketKey;
+    }
+
+    public function getRankFrom(): ?int
+    {
+        return $this->rankFrom;
+    }
+
+    public function getRankTo(): ?int
+    {
+        return $this->rankTo;
+    }
+
+    /**
+     * @param list<int|string> $values
+     * @return list<int>
+     */
+    private static function integerList(array $values): array
+    {
+        $numbers = [];
+        foreach ($values as $value) {
+            $numbers[] = (int) $value;
+        }
+
+        return $numbers;
     }
 }

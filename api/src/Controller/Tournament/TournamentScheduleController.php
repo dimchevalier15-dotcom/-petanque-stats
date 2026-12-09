@@ -9,6 +9,7 @@ use App\Dto\Request\GenerateTournamentDayRequest;
 use App\Dto\Request\UpdateTournamentMatchLaneRequest;
 use App\Dto\Request\UpdateTournamentMatchScoreRequest;
 use App\Dto\Request\UpdateTournamentMatchTeamsRequest;
+use App\Service\Tournament\TournamentRoundService;
 use App\Service\Tournament\TournamentScheduleService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -20,7 +21,25 @@ final class TournamentScheduleController extends AbstractController
     public function __construct(
         private TournamentHttp $http,
         private TournamentScheduleService $schedule,
+        private TournamentRoundService $rounds,
     ) {
+    }
+
+    #[Route('/api/tournaments/{tournamentId}/finish', name: 'api_tournaments_finish', methods: ['POST'], requirements: ['tournamentId' => '\d+'])]
+    public function finish(int $tournamentId): Response
+    {
+        return $this->http->respond(
+            fn () => $this->rounds->finish($this->http->user($this->getUser()), $tournamentId),
+        );
+    }
+
+    #[Route('/api/tournaments/{tournamentId}/rounds', name: 'api_tournaments_generate_round', methods: ['POST'], requirements: ['tournamentId' => '\d+'])]
+    public function generateRound(int $tournamentId): Response
+    {
+        return $this->http->respond(
+            fn () => $this->rounds->generateNext($this->http->user($this->getUser()), $tournamentId),
+            201,
+        );
     }
 
     #[Route('/api/tournaments/{tournamentId}/ranking', name: 'api_tournaments_ranking', methods: ['GET'], requirements: ['tournamentId' => '\d+'])]

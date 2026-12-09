@@ -49,4 +49,7 @@ final class UpdateTournamentRequest
 
     #[Assert\Date]
     public ?string $endsAt = null;
+
+    #[Assert\Length(max: 8000)]
+    public ?string $rules = null;
 }

@@ -179,8 +179,8 @@ import type { TournamentTeam } from "../../models/TournamentTeam";
 import { downloadTournamentDayPdf } from "../../utils/exportTournamentDayPdf";
 import { formatTournamentMatchSideName } from "../../utils/tournamentMatchSideName";
 import {
-	currentChampionshipDayId,
 	currentPlayoffDayId,
+	latestRoundDayId,
 } from "../../utils/tournamentDays";
 
 import TournamentMatchesDaySection from "./TournamentMatchesDaySection.vue";
@@ -225,7 +225,13 @@ const selectedChampionshipDayId = ref<number | null>(null);
 const selectedPlayoffDayId = ref<number | null>(null);
 
 const championshipDays = computed(() =>
-	props.days.filter((day) => day.phase === "championship"),
+	props.days.filter(
+		(day) =>
+			day.phase === "championship" ||
+			day.phase === "swiss" ||
+			day.phase === "knockout" ||
+			day.phase === "group",
+	),
 );
 const playoffDays = computed(() =>
 	props.days.filter((day) => day.phase === "playoff"),
@@ -250,9 +256,7 @@ const splitByPhase = computed(
 	() => props.playoffsGenerated && visiblePlayoffDays.value.length > 0,
 );
 
-const currentChampionshipId = computed(() =>
-	currentChampionshipDayId(props.days),
-);
+const currentChampionshipId = computed(() => latestRoundDayId(props.days));
 const currentPlayoffId = computed(() =>
 	currentPlayoffDayId(props.days),
 );
@@ -391,6 +395,29 @@ function dayTabTitle(day: TournamentDay): string {
 	if (day.phase === "catch_up") {
 		return t("tournaments.matches.catchUpDay");
 	}
+	if (day.phase === "group") {
+		if (day.bracketKey === "masters-cross") {
+			return t("tournaments.matches.mastersCross");
+		}
+		if (day.bracketKey === "masters-barrage") {
+			return t("tournaments.matches.mastersBarrage");
+		}
+		return t("tournaments.matches.mastersOpen");
+	}
+	if (day.phase === "knockout") {
+		const preliminary =
+			(day.byeTeamIds?.length ?? 0) > 0 || (day.exemptTeamIds?.length ?? 0) > 0;
+		if (preliminary) {
+			return t("tournaments.matches.cadrage");
+		}
+		if (day.playoffRound === "final") {
+			return t("tournaments.matches.rounds.final");
+		}
+		return t("tournaments.matches.round", { number: day.number });
+	}
+	if (day.phase === "swiss") {
+		return t("tournaments.matches.round", { number: day.number });
+	}
 	return t("tournaments.matches.day", { number: day.number });
 }
 
@@ -398,10 +425,7 @@ function dayPdfTitle(day: TournamentDay): string {
 	if (day.phase === "playoff") {
 		return playoffTitle(day);
 	}
-	if (day.phase === "catch_up") {
-		return t("tournaments.matches.catchUpDay");
-	}
-	return t("tournaments.matches.day", { number: day.number });
+	return dayTabTitle(day);
 }
 
 async function exportDayPdf(day: TournamentDay): Promise<void> {

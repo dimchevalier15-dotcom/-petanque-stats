@@ -15,6 +15,7 @@ use App\Entity\TournamentMember;
 use App\Entity\TournamentTeam;
 use App\Entity\TournamentTeamPlayer;
 use App\Entity\User;
+use App\Enum\TournamentStatus;
 use App\Repository\PlayerRepository;
 use App\Repository\TournamentMatchRepository;
 use App\Repository\TournamentMemberRepository;
@@ -100,9 +101,14 @@ final class TournamentRosterService
     public function createTeam(User $actor, int $tournamentId, CreateTournamentTeamRequest $input): TournamentDetailResponse
     {
         $tournament = $this->context->requireAdmin($actor, $tournamentId);
+        if ($tournament->getStatus() !== TournamentStatus::UPCOMING) {
+            throw new TournamentRuleException('teams_locked', 'Teams cannot be added once the first round has started.', 409);
+        }
         $playerIds = $this->uniqueIds($input->playerIds);
+        $name = trim($input->name);
+        $this->assertTeamIdentity($name, count($playerIds));
         $this->assertTeamSize($tournament, count($playerIds));
-        $team = new TournamentTeam($tournament, trim($input->name));
+        $team = new TournamentTeam($tournament, $name);
         $this->entityManager->persist($team);
         foreach ($playerIds as $playerId) {
             $this->entityManager->persist(new TournamentTeamPlayer($team, $this->claimPlayer($tournament, $playerId)));
@@ -115,7 +121,10 @@ final class TournamentRosterService
     public function renameTeam(User $actor, int $tournamentId, int $teamId, RenameTournamentTeamRequest $input): TournamentDetailResponse
     {
         $tournament = $this->context->requireAdmin($actor, $tournamentId);
-        $this->context->requireTeam($tournament, $teamId)->rename(trim($input->name));
+        $team = $this->context->requireTeam($tournament, $teamId);
+        $name = trim($input->name);
+        $this->assertTeamIdentity($name, $this->teamPlayers->countForTeam($team));
+        $team->rename($name);
         $this->entityManager->flush();
 
         return $this->views->detail($actor, $tournament);
@@ -157,9 +166,8 @@ final class TournamentRosterService
         if ($membership === null || $membership->getTeam()->getId() !== $team->getId()) {
             throw new TournamentRuleException('player_not_found', 'This player is not in the team.', 404);
         }
-        if ($this->teamPlayers->countForTeam($team) <= $tournament->getMinPlayersPerTeam()) {
-            throw new TournamentRuleException('team_size', 'The team would fall below the minimum number of players.', 422);
-        }
+        $remaining = $this->teamPlayers->countForTeam($team) - 1;
+        $this->assertTeamIdentity(trim($team->getName()), $remaining);
         $this->entityManager->remove($membership);
         $this->entityManager->flush();
 
@@ -239,8 +247,15 @@ final class TournamentRosterService
 
     private function assertTeamSize(Tournament $tournament, int $count): void
     {
-        if ($count < $tournament->getMinPlayersPerTeam() || $count > $tournament->getMaxPlayersPerTeam()) {
-            throw new TournamentRuleException('team_size', 'The number of players must respect the tournament limits.', 422);
+        if ($count > $tournament->getMaxPlayersPerTeam()) {
+            throw new TournamentRuleException('team_size', 'The number of players must respect the tournament maximum.', 422);
+        }
+    }
+
+    private function assertTeamIdentity(string $name, int $playerCount): void
+    {
+        if ($name === '' && $playerCount < 1) {
+            throw new TournamentRuleException('team_name_required', 'A team needs a name, or at least one player.', 422);
         }
     }
 }

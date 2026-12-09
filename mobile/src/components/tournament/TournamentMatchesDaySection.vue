@@ -1,5 +1,13 @@
 <template>
   <div class="day-body">
+    <p class="round-note">{{ t(`tournaments.matches.${day.status}`) }}</p>
+    <p v-if="branchLabel" class="round-note">{{ branchLabel }}</p>
+    <p v-if="byeNames.length" class="round-note">
+      {{ t("tournaments.matches.byes") }} {{ byeNames.join(", ") }}
+    </p>
+    <p v-if="exemptNames.length" class="round-note">
+      {{ t("tournaments.matches.exempts") }} {{ exemptNames.join(", ") }}
+    </p>
     <DayMatches
       :day="day"
       :teams="teams"
@@ -39,12 +47,13 @@
 
 <script setup lang="ts">
 import Button from "primevue/button";
+import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import type { TournamentDay } from "../../models/TournamentDay";
 import type { TournamentTeam } from "../../models/TournamentTeam";
 import DayMatches from "./TournamentDayMatches.vue";
 
-defineProps<{
+const props = defineProps<{
 	day: TournamentDay;
 	teams: TournamentTeam[];
 	admin: boolean;
@@ -75,6 +84,28 @@ const emit = defineEmits<{
 }>();
 
 const { t } = useI18n();
+
+function teamName(teamId: number): string {
+	return props.teams.find((team) => team.id === teamId)?.name ?? String(teamId);
+}
+
+const byeNames = computed(() => (props.day.byeTeamIds ?? []).map(teamName));
+const exemptNames = computed(() => (props.day.exemptTeamIds ?? []).map(teamName));
+const branchLabel = computed(() => {
+	const key = props.day.bracketKey;
+	if (!key || key === "R" || key.startsWith("ko-") || key.startsWith("playoff-")) {
+		return "";
+	}
+	return key
+		.split("/")
+		.slice(1)
+		.map((part) =>
+			part === "W"
+				? t("tournaments.matches.winnersBranch")
+				: t("tournaments.matches.losersBranch"),
+		)
+		.join(" · ");
+});
 </script>
 
 <style scoped>
@@ -82,6 +113,11 @@ const { t } = useI18n();
   display: grid;
   gap: var(--app-space-sm);
   min-width: 0;
+}
+
+.round-note {
+  margin: 0;
+  font-size: 0.92rem;
 }
 
 .day-actions {

@@ -9,6 +9,7 @@ use App\Dto\Response\TournamentDetailResponse;
 use App\Dto\Response\TournamentMatchResponse;
 use App\Dto\Response\TournamentMatchSideResponse;
 use App\Dto\Response\TournamentMemberResponse;
+use App\Dto\Response\TournamentRankingGroupResponse;
 use App\Dto\Response\TournamentRankingResponse;
 use App\Dto\Response\TournamentStandingResponse;
 use App\Dto\Response\TournamentSummaryResponse;
@@ -21,7 +22,9 @@ use App\Entity\TournamentMatch;
 use App\Entity\TournamentTeam;
 use App\Entity\User;
 use App\Enum\TournamentDayPhase;
+use App\Enum\TournamentStatus;
 use App\Enum\TournamentDayStatus;
+use App\Enum\TournamentFormat;
 use App\Enum\TournamentMatchPhase;
 use App\Repository\TournamentDayRepository;
 use App\Repository\TournamentMatchRepository;
@@ -40,6 +43,10 @@ final class TournamentViewFactory
         private TournamentLaneCatalog $lanes,
         private TournamentRankingCalculator $ranking,
         private TournamentContext $context,
+        private SwissStanding $swissStanding,
+        private KnockoutPlaces $knockoutPlaces,
+        private FullRankingRound $fullRanking,
+        private TournamentRoundCompletion $completion,
     ) {
     }
 
@@ -104,9 +111,13 @@ final class TournamentViewFactory
             $tournament->drawsAllowed(),
             $tournament->getNumberOfLanes(),
             $tournament->getExcludedLaneNumbers(),
+            $tournament->getSwissRounds(),
+            $tournament->getPlayoffQualifiers(),
+            $tournament->getRules(),
             $viewerIsAdmin,
             $viewerTeamId,
             $this->matches->hasPlayoffMatches($tournament),
+            $tournament->getStatus() !== TournamentStatus::FINISHED && $this->completion->isExhausted($tournament),
             $this->teamResponses($tournament),
             $members,
             $this->dayResponses($tournament, $viewerTeamId, $viewerIsAdmin),
@@ -133,9 +144,105 @@ final class TournamentViewFactory
 
     public function ranking(Tournament $tournament): TournamentRankingResponse
     {
+        return match ($tournament->getFormat()) {
+            TournamentFormat::SWISS_PLAYOFFS, TournamentFormat::IBA_SWISS => $this->swissRanking($tournament),
+            TournamentFormat::KNOCKOUT => $this->knockoutRanking($tournament),
+            TournamentFormat::MASTERS => $this->mastersRanking($tournament),
+            TournamentFormat::KNOCKOUT_FULL_RANKING => $this->fullRankingRows($tournament),
+            TournamentFormat::CHAMPIONSHIP_SINGLE_PLAYOFFS_8 => $this->championshipRanking($tournament),
+        };
+    }
+
+    private function mastersRanking(Tournament $tournament): TournamentRankingResponse
+    {
+        $names = [];
+        foreach ($this->teams->findForTournament($tournament) as $team) {
+            $names[(int) $team->getId()] = $this->label($team);
+        }
+        $opening = null;
+        $cross = null;
+        $barrage = null;
+        foreach ($this->days->findForTournament($tournament) as $day) {
+            if ($day->getPhase() !== TournamentDayPhase::GROUP) {
+                continue;
+            }
+            if ($day->getBracketKey() === 'masters-open') {
+                $opening = $day;
+            } elseif ($day->getBracketKey() === 'masters-cross') {
+                $cross = $day;
+            } elseif ($day->getBracketKey() === 'masters-barrage') {
+                $barrage = $day;
+            }
+        }
+        $order = $opening?->getDrawOrder() ?? [];
+        $groups = [];
+        $ranker = new MastersGroupRanking();
+        for ($offset = 0; $offset + 3 < count($order); $offset += 4) {
+            $teamIds = array_values(array_slice($order, $offset, 4));
+            $index = intdiv($offset, 4);
+            $matches = [
+                ...$this->mastersMatches($opening, [2 * $index + 1 => 'opening', 2 * $index + 2 => 'opening']),
+                ...$this->mastersMatches($cross, [2 * $index + 1 => 'winners', 2 * $index + 2 => 'losers']),
+                ...$this->mastersMatches($barrage, [$index + 1 => 'barrage']),
+            ];
+            $rows = [];
+            foreach ($ranker->rank($teamIds, $matches) as $row) {
+                $rows[] = new TournamentStandingResponse(
+                    $row['position'],
+                    $row['teamId'],
+                    $names[$row['teamId']] ?? (string) $row['teamId'],
+                    $row['played'],
+                    $row['wins'],
+                    0,
+                    $row['losses'],
+                    $row['wins'],
+                    $row['pointsFor'],
+                    $row['pointsAgainst'],
+                    $row['pointsFor'] - $row['pointsAgainst'],
+                    false,
+                    $row['qualified'],
+                );
+            }
+            $groups[] = new TournamentRankingGroupResponse($index + 1, $rows, false);
+        }
+
+        return new TournamentRankingResponse([], false, $groups);
+    }
+
+    /**
+     * @param array<int, string> $rolesBySlot
+     * @return list<array{team1: int, team2: int, score1: int, score2: int, role: string}>
+     */
+    private function mastersMatches(?TournamentDay $day, array $rolesBySlot): array
+    {
+        if (!$day instanceof TournamentDay) {
+            return [];
+        }
+        $matches = [];
+        foreach ($this->matches->findForDay($day) as $match) {
+            $slot = $match->getPlayoffSlot();
+            $team1 = $match->getTeam1();
+            $team2 = $match->getTeam2();
+            if ($slot === null || !isset($rolesBySlot[$slot]) || $team1 === null || $team2 === null || !$match->hasScore()) {
+                continue;
+            }
+            $matches[] = [
+                'team1' => (int) $team1->getId(),
+                'team2' => (int) $team2->getId(),
+                'score1' => (int) $match->getScore1(),
+                'score2' => (int) $match->getScore2(),
+                'role' => $rolesBySlot[$slot],
+            ];
+        }
+
+        return $matches;
+    }
+
+    private function championshipRanking(Tournament $tournament): TournamentRankingResponse
+    {
         $teamInputs = [];
         foreach ($this->teams->findForTournament($tournament) as $team) {
-            $teamInputs[] = new RankingTeamInput((int) $team->getId(), $team->getName());
+            $teamInputs[] = new RankingTeamInput((int) $team->getId(), $this->label($team));
         }
         $matchInputs = [];
         foreach ($this->matches->findScoredChampionshipMatches($tournament) as $match) {
@@ -186,6 +293,207 @@ final class TournamentViewFactory
         return new TournamentRankingResponse($rows, $tieUnresolved);
     }
 
+    private function swissRanking(Tournament $tournament): TournamentRankingResponse
+    {
+        $names = $this->teamNames($tournament);
+        $matches = [];
+        $byes = [];
+        $rounds = 0;
+        $complete = true;
+        foreach ($this->days->findForTournament($tournament) as $day) {
+            if ($day->getPhase() !== TournamentDayPhase::SWISS) {
+                continue;
+            }
+            ++$rounds;
+            foreach ($day->getByeTeamIds() as $teamId) {
+                $byes[] = $teamId;
+            }
+            foreach ($this->matches->findForDay($day) as $match) {
+                if (!$match->hasScore() || $match->getTeam1() === null || $match->getTeam2() === null) {
+                    $complete = false;
+                    continue;
+                }
+                $matches[] = [
+                    (int) $match->getTeam1()->getId(),
+                    (int) $match->getTeam2()->getId(),
+                    (int) $match->getScore1(),
+                    (int) $match->getScore2(),
+                ];
+            }
+        }
+        $ranked = $this->swissStanding->rank(array_keys($names), $matches, $byes);
+        $qualifiers = $tournament->getPlayoffQualifiers() ?? 0;
+        $allRoundsScored = $complete && $rounds === (int) $tournament->getSwissRounds() && $rounds > 0;
+        $cutoffTied = $allRoundsScored && $tournament->getFormat() === TournamentFormat::SWISS_PLAYOFFS
+            && $this->swissStanding->cutoffTied($ranked, $qualifiers);
+        $rows = [];
+        foreach ($ranked as $index => $row) {
+            $position = $index + 1;
+            $rows[] = new TournamentStandingResponse(
+                $position,
+                $row['teamId'],
+                $names[$row['teamId']] ?? '',
+                $row['played'],
+                $row['wins'],
+                0,
+                $row['losses'],
+                $row['wins'],
+                0,
+                0,
+                0,
+                false,
+                $allRoundsScored
+                    && !$cutoffTied
+                    && $tournament->getFormat() === TournamentFormat::SWISS_PLAYOFFS
+                    && $position <= $qualifiers,
+            );
+        }
+
+        return new TournamentRankingResponse($rows, $cutoffTied);
+    }
+
+    private function knockoutRanking(Tournament $tournament): TournamentRankingResponse
+    {
+        $names = $this->teamNames($tournament);
+        $rounds = [];
+        $current = [];
+        $currentNumber = null;
+        foreach ($this->days->findForTournament($tournament) as $day) {
+            if ($day->getPhase() !== TournamentDayPhase::KNOCKOUT) {
+                continue;
+            }
+            if ($currentNumber !== null && $day->getNumber() !== $currentNumber && $current !== []) {
+                $rounds[] = $current;
+                $current = [];
+            }
+            $currentNumber = $day->getNumber();
+            $complete = true;
+            $losers = [];
+            foreach ($this->matches->findForDay($day) as $match) {
+                $winner = $match->winnerTeam();
+                $team1 = $match->getTeam1();
+                $team2 = $match->getTeam2();
+                if ($winner === null || $team1 === null || $team2 === null) {
+                    $complete = false;
+                    break;
+                }
+                $loser = $winner->getId() === $team1->getId() ? $team2 : $team1;
+                $losers[] = ['winner' => (int) $winner->getId(), 'loser' => (int) $loser->getId()];
+            }
+            if ($complete && $losers !== []) {
+                $current = array_merge($current, $losers);
+            }
+        }
+        if ($current !== []) {
+            $rounds[] = $current;
+        }
+        $places = $this->knockoutPlaces->places(array_keys($names), $rounds);
+        asort($places);
+        $rows = [];
+        foreach ($places as $teamId => $position) {
+            $rows[] = new TournamentStandingResponse(
+                $position,
+                $teamId,
+                $names[$teamId] ?? '',
+                0,
+                $position === 1 ? 1 : 0,
+                0,
+                $position === 1 ? 0 : 1,
+                0,
+                0,
+                0,
+                0,
+                false,
+                false,
+            );
+        }
+
+        return new TournamentRankingResponse($rows, false);
+    }
+
+    private function fullRankingRows(Tournament $tournament): TournamentRankingResponse
+    {
+        $names = $this->teamNames($tournament);
+        $days = [];
+        foreach ($this->days->findForTournament($tournament) as $day) {
+            $key = $day->getBracketKey();
+            if ($day->getPhase() === TournamentDayPhase::KNOCKOUT && $key !== null) {
+                $days[$key] = $day;
+            }
+        }
+        $places = [];
+        if (isset($days['R'])) {
+            $this->collectFullRankingPlaces($days, 'R', $days['R']->getDrawOrder(), $days['R']->getRankFrom() ?? 1, $places);
+        }
+        asort($places);
+        $rows = [];
+        foreach ($places as $teamId => $position) {
+            $rows[] = new TournamentStandingResponse(
+                $position,
+                $teamId,
+                $names[$teamId] ?? '',
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                false,
+                false,
+            );
+        }
+
+        return new TournamentRankingResponse($rows, false);
+    }
+
+    /**
+     * @param array<string, TournamentDay> $days
+     * @param list<int> $teamIds
+     * @param array<int, int> $places
+     */
+    private function collectFullRankingPlaces(array $days, string $key, array $teamIds, int $rankFrom, array &$places): void
+    {
+        if (count($teamIds) === 1) {
+            $places[$teamIds[0]] = $rankFrom;
+
+            return;
+        }
+        $day = $days[$key] ?? null;
+        if (!$day instanceof TournamentDay) {
+            return;
+        }
+        $winners = [];
+        foreach ($this->matches->findForDay($day) as $match) {
+            $winner = $match->winnerTeam();
+            if ($winner === null) {
+                return;
+            }
+            $winners[($match->getPlayoffSlot() ?? 1) - 1] = (int) $winner->getId();
+        }
+        if (count($winners) !== count($this->matches->findForDay($day))) {
+            return;
+        }
+        ksort($winners);
+        $split = $this->fullRanking->split($day->getDrawOrder(), array_values($winners), $day->getRankFrom() ?? $rankFrom);
+        $this->collectFullRankingPlaces($days, $key.'/W', $split['upper'], $split['upperFrom'], $places);
+        $this->collectFullRankingPlaces($days, $key.'/L', $split['lower'], $split['lowerFrom'], $places);
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    private function teamNames(Tournament $tournament): array
+    {
+        $names = [];
+        foreach ($this->teams->findForTournament($tournament) as $team) {
+            $names[(int) $team->getId()] = $this->label($team);
+        }
+
+        return $names;
+    }
+
     /**
      * @return list<TournamentTeamResponse>
      */
@@ -199,11 +507,26 @@ final class TournamentViewFactory
         return $responses;
     }
 
+    private function label(TournamentTeam $team): string
+    {
+        if (trim($team->getName()) !== '') {
+            return $team->getName();
+        }
+        $players = [];
+        foreach ($this->teamPlayers->findForTeam($team) as $membership) {
+            $players[] = $membership->getPlayer();
+        }
+
+        return $team->displayName($players);
+    }
+
     public function teamResponse(TournamentTeam $team): TournamentTeamResponse
     {
         $players = [];
+        $playerEntities = [];
         foreach ($this->teamPlayers->findForTeam($team) as $membership) {
             $player = $membership->getPlayer();
+            $playerEntities[] = $player;
             $players[] = new TournamentTeamPlayerResponse(
                 (int) $player->getId(),
                 $player->getFirstName(),
@@ -213,7 +536,7 @@ final class TournamentViewFactory
             );
         }
 
-        return new TournamentTeamResponse((int) $team->getId(), $team->getName(), $players);
+        return new TournamentTeamResponse((int) $team->getId(), $team->displayName($playerEntities), $players, $team->getName());
     }
 
     /**
@@ -252,7 +575,7 @@ final class TournamentViewFactory
                     return $left->highlighted ? -1 : 1;
                 }
 
-                return $left->laneNumber <=> $right->laneNumber;
+                return [$left->wave, $left->laneNumber] <=> [$right->wave, $right->laneNumber];
             });
             $responses[] = new TournamentDayResponse(
                 (int) $day->getId(),
@@ -266,6 +589,9 @@ final class TournamentViewFactory
                 $readyToClose && $matches !== [],
                 $this->dayIsDeletable($tournament, $day),
                 $matches,
+                $day->getByeTeamIds(),
+                $day->getExemptTeamIds(),
+                $day->getBracketKey(),
             );
         }
 
@@ -316,6 +642,7 @@ final class TournamentViewFactory
             $match->getPlayoffSlot(),
             $highlighted,
             $canScore,
+            $match->getWave(),
         );
     }
 
@@ -325,7 +652,7 @@ final class TournamentViewFactory
         ?TournamentMatch $source,
     ): TournamentMatchSideResponse {
         if ($team !== null) {
-            return new TournamentMatchSideResponse((int) $team->getId(), null, $team->getName(), false, null, null);
+            return new TournamentMatchSideResponse((int) $team->getId(), null, $this->label($team), false, null, null);
         }
         if ($fakeTeam !== null) {
             return new TournamentMatchSideResponse(null, (int) $fakeTeam->getId(), $fakeTeam->getName(), true, null, null);

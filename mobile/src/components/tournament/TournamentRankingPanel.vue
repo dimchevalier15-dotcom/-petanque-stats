@@ -1,6 +1,24 @@
 <template>
   <section class="ranking">
-    <p v-if="ranking.rows.length === 0" class="empty">{{ t('tournaments.ranking.empty') }}</p>
+    <template v-if="ranking.groups.length > 0">
+      <nav class="group-tabs" role="tablist" :aria-label="t('tournaments.ranking.groups')">
+        <button
+          v-for="group in ranking.groups"
+          :key="group.number"
+          type="button"
+          role="tab"
+          class="group-tab"
+          :class="{ 'group-tab--active': group.number === activeGroup }"
+          :aria-selected="group.number === activeGroup"
+          @click="activeGroup = group.number"
+        >
+          {{ t('tournaments.ranking.group', { number: group.number }) }}
+        </button>
+      </nav>
+      <p class="hint">{{ t('tournaments.ranking.mastersHint') }}</p>
+    </template>
+
+    <p v-if="visibleRows.length === 0" class="empty">{{ t('tournaments.ranking.empty') }}</p>
 
     <div v-else class="table-wrap app-card">
       <table>
@@ -25,7 +43,7 @@
         </thead>
         <tbody>
           <tr
-            v-for="row in ranking.rows"
+            v-for="row in visibleRows"
             :key="row.teamId"
             :class="{ 'row--qualified': row.qualifiedForPlayoffs }"
           >
@@ -58,14 +76,35 @@
 </template>
 
 <script setup lang="ts">
+import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
-import type { TournamentRanking } from "../../models/TournamentStanding";
+import type { TournamentRanking, TournamentStanding } from "../../models/TournamentStanding";
 
-defineProps<{
+const props = defineProps<{
 	ranking: TournamentRanking;
 }>();
 
 const { t } = useI18n();
+const activeGroup = ref(props.ranking.groups[0]?.number ?? 1);
+
+watch(
+	() => props.ranking.groups,
+	(groups) => {
+		if (!groups.some((group) => group.number === activeGroup.value)) {
+			activeGroup.value = groups[0]?.number ?? 1;
+		}
+	},
+);
+
+const visibleRows = computed((): TournamentStanding[] => {
+	if (props.ranking.groups.length === 0) {
+		return props.ranking.rows;
+	}
+	return (
+		props.ranking.groups.find((group) => group.number === activeGroup.value)
+			?.rows ?? []
+	);
+});
 
 function rankTone(position: number): string {
 	if (position === 1) {
@@ -105,12 +144,48 @@ function diffClass(value: number): string {
   min-width: 0;
 }
 
-.empty {
+.empty,
+.hint {
   margin: 0;
-  padding: var(--app-space-md);
-  text-align: center;
   color: var(--app-text-muted);
   font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.empty {
+  padding: var(--app-space-md);
+  text-align: center;
+}
+
+.group-tabs {
+  display: flex;
+  gap: 0.375rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.group-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.group-tab {
+  flex: 0 0 auto;
+  min-height: 2rem;
+  padding: 0.375rem 0.75rem;
+  border: 1px solid var(--app-border);
+  border-radius: 999px;
+  background: var(--app-surface);
+  color: var(--app-text-muted);
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.group-tab--active {
+  border-color: var(--app-primary);
+  background: var(--app-primary-soft);
+  color: var(--app-primary-dark);
 }
 
 .table-wrap {

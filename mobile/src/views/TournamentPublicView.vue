@@ -11,7 +11,12 @@
 
     <template v-if="detail">
       <p class="spectator-hint">{{ t('tournaments.public.hint') }}</p>
-      <div class="type-picker" :style="{ '--tab-count': '2' }">
+      <TournamentOverview
+        :format="detail.format"
+        :description="detail.description"
+        :rules="detail.rules"
+      />
+      <div v-if="tabs.length > 1" class="type-picker" :style="{ '--tab-count': String(tabs.length) }">
         <SelectButton v-model="tab" :options="tabs" option-label="label" option-value="value" />
       </div>
 
@@ -35,14 +40,16 @@
 <script setup lang="ts">
 import Message from 'primevue/message'
 import SelectButton from 'primevue/selectbutton'
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 import AppPage from '../components/layout/AppPage.vue'
 import PageHeader from '../components/layout/PageHeader.vue'
 import TournamentMatchesPanel from '../components/tournament/TournamentMatchesPanel.vue'
+import TournamentOverview from '../components/tournament/TournamentOverview.vue'
 import TournamentRankingPanel from '../components/tournament/TournamentRankingPanel.vue'
 import { useTournamentPublicPolling } from '../composables/useTournamentPublicPolling'
+import { formatHasRanking } from '../models/TournamentFormat'
 
 const { t } = useI18n()
 const route = useRoute()
@@ -51,10 +58,19 @@ const tab = ref('matches')
 
 const { detail, loading, notFound, error } = useTournamentPublicPolling(publicUuid)
 
-const tabs = computed(() => [
-  { label: t('tournaments.tabs.matches'), value: 'matches' },
-  { label: t('tournaments.tabs.ranking'), value: 'ranking' },
-])
+const tabs = computed(() => {
+  const items = [{ label: t('tournaments.tabs.matches'), value: 'matches' }]
+  if (detail.value && formatHasRanking(detail.value.format)) {
+    items.push({ label: t('tournaments.tabs.ranking'), value: 'ranking' })
+  }
+  return items
+})
+
+watch(tabs, (items) => {
+  if (!items.some((item) => item.value === tab.value)) {
+    tab.value = 'matches'
+  }
+})
 
 async function noopSave(): Promise<boolean> {
   return false

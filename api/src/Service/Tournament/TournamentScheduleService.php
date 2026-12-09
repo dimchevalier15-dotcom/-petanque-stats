@@ -21,6 +21,7 @@ use App\Entity\TournamentTeam;
 use App\Entity\User;
 use App\Enum\TournamentDayPhase;
 use App\Enum\TournamentDayStatus;
+use App\Enum\TournamentFormat;
 use App\Enum\TournamentMatchPhase;
 use App\Enum\TournamentPlayoffRound;
 use App\Enum\TournamentStatus;
@@ -154,7 +155,7 @@ final class TournamentScheduleService
         if (!in_array($input->laneNumber, $usable, true)) {
             throw new TournamentRuleException('lane_unavailable', 'This lane is not available for the day.', 422);
         }
-        if ($this->matches->laneUsedOnDay($match->getDay(), $input->laneNumber, (int) $match->getId())) {
+        if ($this->matches->laneUsedOnDay($match->getDay(), $input->laneNumber, (int) $match->getId(), $match->getWave())) {
             throw new TournamentRuleException('lane_taken', 'This lane is already used by another match of the day.');
         }
         $match->setLaneNumber($input->laneNumber);
@@ -171,7 +172,7 @@ final class TournamentScheduleService
                 $this->tournaments->lockById((int) $tournament->getId());
                 $match = $this->context->requireMatch($tournament, $matchId);
                 $this->assertCanScore($user, $tournament, $match);
-                [$score1, $score2] = $this->validatedScore($tournament, $match, $input);
+                [$score1, $score2] = $this->validatedScore($match, $input);
                 $match->recordScore($score1, $score2);
                 $this->advancePlayoff($match);
                 $this->refreshDayStatus($match->getDay());
@@ -223,6 +224,7 @@ final class TournamentScheduleService
             return $this->entityManager->wrapInTransaction(function () use ($user, $tournamentId, $input): TournamentDetailResponse {
                 $tournament = $this->context->requireAdmin($user, $tournamentId);
                 $this->tournaments->lockById((int) $tournament->getId());
+                $this->assertChampionshipFormat($tournament);
                 if ($this->matches->hasPlayoffMatches($tournament)) {
                     throw new TournamentRuleException('catch_up_not_allowed', 'Catch-up matches cannot be added after the play-offs have been generated.', 409);
                 }
@@ -241,7 +243,7 @@ final class TournamentScheduleService
                 if (!in_array($input->laneNumber, $usable, true)) {
                     throw new TournamentRuleException('lane_unavailable', 'This lane is not available for the day.', 422);
                 }
-                if ($this->matches->laneUsedOnDay($day, $input->laneNumber, null)) {
+                if ($this->matches->laneUsedOnDay($day, $input->laneNumber, null, 1)) {
                     throw new TournamentRuleException('lane_taken', 'This lane is already used by another match of the day.');
                 }
                 $match = new TournamentMatch(
@@ -284,6 +286,7 @@ final class TournamentScheduleService
 
     private function buildChampionshipDay(Tournament $tournament, GenerateTournamentDayRequest $input): TournamentDay
     {
+        $this->assertChampionshipFormat($tournament);
         $byId = [];
         foreach ($this->teams->findForTournament($tournament) as $team) {
             $byId[(int) $team->getId()] = $team;
@@ -360,6 +363,7 @@ final class TournamentScheduleService
 
     private function buildPlayoffs(Tournament $tournament): void
     {
+        $this->assertChampionshipFormat($tournament);
         if ($this->matches->hasPlayoffMatches($tournament)) {
             throw new TournamentRuleException('playoff_already_generated', 'The play-offs are already generated.');
         }
@@ -560,7 +564,7 @@ final class TournamentScheduleService
     /**
      * @return array{0: ?int, 1: ?int}
      */
-    private function validatedScore(Tournament $tournament, TournamentMatch $match, UpdateTournamentMatchScoreRequest $input): array
+    private function validatedScore(TournamentMatch $match, UpdateTournamentMatchScoreRequest $input): array
     {
         if ($input->clear) {
             return [null, null];
@@ -571,14 +575,21 @@ final class TournamentScheduleService
         if ($input->score1 < 0 || $input->score1 > 13 || $input->score2 < 0 || $input->score2 > 13) {
             throw new TournamentRuleException('score_out_of_range', 'Scores must be between 0 and 13.', 422);
         }
-        if ($input->score1 === $input->score2 && $match->getPhase() === TournamentMatchPhase::PLAYOFF) {
-            throw new TournamentRuleException('playoff_draw', 'Play-off matches cannot end in a draw.', 422);
-        }
-        if ($input->score1 === $input->score2 && !$tournament->drawsAllowed()) {
+        if ($input->score1 === $input->score2) {
+            if ($match->getPhase() === TournamentMatchPhase::PLAYOFF) {
+                throw new TournamentRuleException('playoff_draw', 'Play-off matches cannot end in a draw.', 422);
+            }
             throw new TournamentRuleException('draws_not_allowed', 'Draws are not allowed in this tournament.', 422);
         }
 
         return [$input->score1, $input->score2];
+    }
+
+    private function assertChampionshipFormat(Tournament $tournament): void
+    {
+        if ($tournament->getFormat() !== TournamentFormat::CHAMPIONSHIP_SINGLE_PLAYOFFS_8) {
+            throw new TournamentRuleException('format_not_ready', 'Match generation for this format is not available yet.', 422);
+        }
     }
 
     private function advancePlayoff(TournamentMatch $match): void
@@ -668,6 +679,12 @@ final class TournamentScheduleService
 
     private function refreshTournamentStatus(Tournament $tournament): void
     {
+        if (
+            $tournament->getStatus() === TournamentStatus::FINISHED
+            && $tournament->getFormat() !== TournamentFormat::CHAMPIONSHIP_SINGLE_PLAYOFFS_8
+        ) {
+            return;
+        }
         if ($this->matches->findFinal($tournament)?->hasScore() === true) {
             $tournament->setStatus(TournamentStatus::FINISHED);
 

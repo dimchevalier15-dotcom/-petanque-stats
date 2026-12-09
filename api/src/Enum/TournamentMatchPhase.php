@@ -8,4 +8,6 @@ enum TournamentMatchPhase: string
 {
     case CHAMPIONSHIP = 'championship';
     case PLAYOFF = 'playoff';
+    case SWISS = 'swiss';
+    case KNOCKOUT = 'knockout';
 }

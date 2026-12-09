@@ -8,10 +8,12 @@ final class TournamentRankingResponse
 {
     /**
      * @param list<TournamentStandingResponse> $rows
+     * @param list<TournamentRankingGroupResponse> $groups
      */
     public function __construct(
         public array $rows,
         public bool $tieUnresolved,
+        public array $groups = [],
     ) {
     }
 }

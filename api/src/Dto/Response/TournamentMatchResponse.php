@@ -20,6 +20,7 @@ final class TournamentMatchResponse
         public ?int $playoffSlot,
         public bool $highlighted,
         public bool $viewerCanEditScore,
+        public int $wave = 1,
     ) {
     }
 }

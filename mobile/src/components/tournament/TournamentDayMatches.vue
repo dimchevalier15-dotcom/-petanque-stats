@@ -97,6 +97,7 @@
       </div>
       <div class="meta">
         <span>{{ t('tournaments.matches.lane', { lane: match.laneNumber }) }}</span>
+        <span v-if="(match.wave ?? 1) > 1">{{ t('tournaments.matches.wave', { wave: match.wave }) }}</span>
         <span>{{ t(`tournaments.matches.${match.status}`) }}</span>
         <span v-if="match.fictional">{{ t('tournaments.matches.fictional') }}</span>
       </div>

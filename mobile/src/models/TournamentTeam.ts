@@ -9,5 +9,6 @@ export interface TournamentTeamPlayer {
 export interface TournamentTeam {
 	id: number;
 	name: string;
+	customName?: string;
 	players: TournamentTeamPlayer[];
 }

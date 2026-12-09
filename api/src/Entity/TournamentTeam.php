@@ -58,6 +58,31 @@ class TournamentTeam
         return $this->name;
     }
 
+    /**
+     * @param list<Player> $players
+     */
+    public function displayName(array $players): string
+    {
+        $custom = trim($this->name);
+        if ($custom !== '') {
+            return $custom;
+        }
+        $labels = [];
+        foreach ($players as $player) {
+            $nickname = trim($player->getNickname());
+            if ($nickname !== '') {
+                $labels[] = $nickname;
+                continue;
+            }
+            $fullName = trim($player->getFirstName().' '.$player->getLastName());
+            if ($fullName !== '') {
+                $labels[] = $fullName;
+            }
+        }
+
+        return implode(' / ', $labels);
+    }
+
     public function rename(string $name): void
     {
         $this->name = $name;

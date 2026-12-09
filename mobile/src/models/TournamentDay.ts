@@ -16,17 +16,18 @@ export interface TournamentMatch {
 	laneNumber: number;
 	status: "scheduled" | "finished";
 	fictional: boolean;
-	phase: "championship" | "playoff";
+	phase: "championship" | "playoff" | "swiss" | "knockout";
 	playoffRound: string | null;
 	playoffSlot: number | null;
 	highlighted: boolean;
 	viewerCanEditScore: boolean;
+	wave?: number;
 }
 
 export interface TournamentDay {
 	id: number;
 	number: number;
-	phase: "championship" | "catch_up" | "playoff";
+	phase: "championship" | "catch_up" | "playoff" | "swiss" | "knockout" | "group";
 	status: "generated" | "in_progress" | "closed";
 	playoffRound: string | null;
 	closedAt: string | null;
@@ -35,4 +36,7 @@ export interface TournamentDay {
 	readyToClose: boolean;
 	deletable: boolean;
 	matches: TournamentMatch[];
+	byeTeamIds?: number[];
+	exemptTeamIds?: number[];
+	bracketKey?: string | null;
 }

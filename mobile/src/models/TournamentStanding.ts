@@ -14,7 +14,14 @@ export interface TournamentStanding {
 	qualifiedForPlayoffs: boolean;
 }
 
+export interface TournamentRankingGroup {
+	number: number;
+	rows: TournamentStanding[];
+	tieUnresolved: boolean;
+}
+
 export interface TournamentRanking {
 	rows: TournamentStanding[];
 	tieUnresolved: boolean;
+	groups: TournamentRankingGroup[];
 }

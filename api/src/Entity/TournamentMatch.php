@@ -61,6 +61,9 @@ class TournamentMatch
     #[ORM\Column(name: 'lane_number', type: 'integer')]
     private int $laneNumber;
 
+    #[ORM\Column(options: ['default' => 1])]
+    private int $wave = 1;
+
     #[ORM\Column(type: 'string', length: 20, enumType: TournamentMatchStatus::class)]
     private TournamentMatchStatus $status;
 
@@ -169,6 +172,16 @@ class TournamentMatch
     public function getLaneNumber(): int
     {
         return $this->laneNumber;
+    }
+
+    public function getWave(): int
+    {
+        return $this->wave;
+    }
+
+    public function setWave(int $wave): void
+    {
+        $this->wave = $wave;
     }
 
     public function setLaneNumber(int $laneNumber): void

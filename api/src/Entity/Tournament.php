@@ -58,6 +58,15 @@ class Tournament
     #[ORM\Column(name: 'excluded_lane_numbers', type: 'json')]
     private array $excludedLaneNumbers;
 
+    #[ORM\Column(name: 'swiss_rounds', type: 'integer', nullable: true)]
+    private ?int $swissRounds = null;
+
+    #[ORM\Column(name: 'playoff_qualifiers', type: 'integer', nullable: true)]
+    private ?int $playoffQualifiers = null;
+
+    #[ORM\Column(type: 'text', nullable: true)]
+    private ?string $rules = null;
+
     #[ORM\Column(name: 'created_at', type: 'datetime_immutable')]
     private DateTimeImmutable $createdAt;
 
@@ -87,11 +96,15 @@ class Tournament
         ?DateTimeImmutable $startsAt,
         ?DateTimeImmutable $endsAt,
         User $createdBy,
+        TournamentFormat $format = TournamentFormat::CHAMPIONSHIP_SINGLE_PLAYOFFS_8,
+        ?int $swissRounds = null,
+        ?int $playoffQualifiers = null,
+        ?string $rules = null,
     ) {
         $this->publicUuid = self::generatePublicUuid();
         $this->name = $name;
         $this->description = $description;
-        $this->format = TournamentFormat::CHAMPIONSHIP_SINGLE_PLAYOFFS_8;
+        $this->format = $format;
         $this->status = TournamentStatus::UPCOMING;
         $this->minPlayersPerTeam = $minPlayersPerTeam;
         $this->maxPlayersPerTeam = $maxPlayersPerTeam;
@@ -100,6 +113,9 @@ class Tournament
         $this->drawsAllowed = $drawsAllowed;
         $this->numberOfLanes = $numberOfLanes;
         $this->excludedLaneNumbers = $excludedLaneNumbers;
+        $this->swissRounds = $swissRounds;
+        $this->playoffQualifiers = $playoffQualifiers;
+        $this->rules = $rules;
         $this->createdAt = new DateTimeImmutable();
         $this->startsAt = $startsAt;
         $this->endsAt = $endsAt;
@@ -179,6 +195,25 @@ class Tournament
         return self::integerList($this->excludedLaneNumbers);
     }
 
+    public function getSwissRounds(): ?int
+    {
+        return $this->swissRounds;
+    }
+
+    public function getPlayoffQualifiers(): ?int
+    {
+        if ($this->format === TournamentFormat::CHAMPIONSHIP_SINGLE_PLAYOFFS_8) {
+            return $this->playoffQualifiers ?? 8;
+        }
+
+        return $this->playoffQualifiers;
+    }
+
+    public function getRules(): ?string
+    {
+        return $this->rules;
+    }
+
     /**
      * @param list<int|string> $values
      * @return list<int>
@@ -228,6 +263,7 @@ class Tournament
         array $excludedLaneNumbers,
         ?DateTimeImmutable $startsAt,
         ?DateTimeImmutable $endsAt,
+        ?string $rules,
     ): void {
         $this->name = $name;
         $this->description = $description;
@@ -240,6 +276,7 @@ class Tournament
         $this->excludedLaneNumbers = $excludedLaneNumbers;
         $this->startsAt = $startsAt;
         $this->endsAt = $endsAt;
+        $this->rules = $rules;
     }
 
     private static function generatePublicUuid(): string

@@ -28,7 +28,7 @@ final class TournamentMatchRepository extends ServiceEntityRepository
         return $this->findOneBy(['tournament' => $tournament, 'id' => $matchId]);
     }
 
-    public function laneUsedOnDay(TournamentDay $day, int $laneNumber, ?int $exceptMatchId): bool
+    public function laneUsedOnDay(TournamentDay $day, int $laneNumber, ?int $exceptMatchId, ?int $wave = null): bool
     {
         $qb = $this->createQueryBuilder('match')
             ->select('COUNT(match.id)')
@@ -36,6 +36,9 @@ final class TournamentMatchRepository extends ServiceEntityRepository
             ->andWhere('match.laneNumber = :lane')
             ->setParameter('day', $day)
             ->setParameter('lane', $laneNumber);
+        if ($wave !== null) {
+            $qb->andWhere('match.wave = :wave')->setParameter('wave', $wave);
+        }
         if ($exceptMatchId !== null) {
             $qb->andWhere('match.id != :exceptId')->setParameter('exceptId', $exceptMatchId);
         }

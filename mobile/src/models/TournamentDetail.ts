@@ -13,11 +13,19 @@ export interface TournamentDetail extends TournamentSummary {
 	drawsAllowed: boolean;
 	numberOfLanes: number;
 	excludedLaneNumbers: number[];
+	swissRounds: number | null;
+	playoffQualifiers: number | null;
+	rules: string | null;
 	viewerIsAdmin: boolean;
 	viewerTeamId: number | null;
 	playoffsGenerated: boolean;
+	canFinish: boolean;
 	teams: TournamentTeam[];
 	members: TournamentMember[] | null;
 	days: TournamentDay[];
-	ranking: { rows: TournamentStanding[]; tieUnresolved: boolean };
+	ranking: {
+		rows: TournamentStanding[];
+		tieUnresolved: boolean;
+		groups: { number: number; rows: TournamentStanding[]; tieUnresolved: boolean }[];
+	};
 }

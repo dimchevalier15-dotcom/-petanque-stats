@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Dto\Request;
 
+use App\Enum\TournamentFormat;
 use Symfony\Component\Validator\Constraints as Assert;
 
 final class CreateTournamentRequest
@@ -56,4 +57,15 @@ final class CreateTournamentRequest
 
     #[Assert\Date]
     public ?string $endsAt = null;
+
+    #[Assert\NotBlank]
+    #[Assert\Choice(callback: [TournamentFormat::class, 'values'])]
+    public string $format = 'championship_single_playoffs_8';
+
+    public ?int $swissRounds = null;
+
+    public ?int $playoffQualifiers = null;
+
+    #[Assert\Length(max: 8000)]
+    public ?string $rules = null;
 }

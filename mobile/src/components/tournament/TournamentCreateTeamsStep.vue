@@ -1,0 +1,281 @@
+<template>
+  <div class="teams-step">
+    <p class="hint">{{ t('tournaments.createFlow.teamsHint') }}</p>
+
+    <ul v-if="teams.length > 0" class="team-list">
+      <li v-for="team in teams" :key="team.localId">
+        <details class="team-fold app-card" :open="expandedId === team.localId">
+          <summary class="team-summary" @click.prevent="toggleExpand(team.localId)">
+            <span class="team-summary-name">{{ displayName(team) }}</span>
+            <span class="team-summary-meta">{{
+              t('tournaments.admin.playerCount', { count: team.players.length })
+            }}</span>
+            <Button
+              type="button"
+              icon="pi pi-times"
+              text
+              rounded
+              severity="danger"
+              class="team-remove"
+              :aria-label="t('tournaments.actions.remove')"
+              @click.stop="removeTeam(team.localId)"
+            />
+            <i class="pi pi-chevron-down team-chevron" aria-hidden="true" />
+          </summary>
+          <div class="team-body">
+            <TournamentTeamCreateForm
+              :min-players-per-team="minPlayersPerTeam"
+              :max-players-per-team="maxPlayersPerTeam"
+              :exclude-ids="excludeIdsForTeam(team.localId)"
+              :initial-draft="teamDraft(team)"
+              :reset-key="editResetKeys[team.localId] ?? 0"
+              :submit-label="t('tournaments.actions.save')"
+              show-cancel
+              @submit="(payload) => saveTeam(team.localId, payload)"
+              @cancel="closeExpand"
+              @error="(error) => emit('error', error)"
+            />
+          </div>
+        </details>
+      </li>
+    </ul>
+    <p v-else class="empty app-card">{{ t('tournaments.createFlow.teamsEmpty') }}</p>
+
+    <div class="team-create app-card">
+      <TournamentTeamCreateForm
+        :min-players-per-team="minPlayersPerTeam"
+        :max-players-per-team="maxPlayersPerTeam"
+        :exclude-ids="rosterIds"
+        :title="t('tournaments.admin.addTeam')"
+        :submit-label="t('tournaments.createFlow.addTeam')"
+        :reset-key="addFormResetKey"
+        @submit="addTeam"
+        @error="(error) => emit('error', error)"
+      />
+    </div>
+  </div>
+</template>
+
+<script setup lang="ts">
+import Button from "primevue/button";
+import { computed, ref } from "vue";
+import { useI18n } from "vue-i18n";
+import type { Player } from "../../models/Player";
+import type { TournamentPendingTeam } from "../../models/TournamentPendingTeam";
+import {
+	displayPendingTeamName,
+	newPendingTeamId,
+	rosterPlayerIdsFromPending,
+} from "../../utils/tournamentTeamDraft";
+import TournamentTeamCreateForm from "./TournamentTeamCreateForm.vue";
+
+const props = defineProps<{
+	teams: TournamentPendingTeam[];
+	minPlayersPerTeam: number;
+	maxPlayersPerTeam: number;
+}>();
+
+const emit = defineEmits<{
+	"update:teams": [teams: TournamentPendingTeam[]];
+	error: [error: unknown];
+}>();
+
+const { t } = useI18n();
+
+const expandedId = ref<string | null>(null);
+const editResetKeys = ref<Record<string, number>>({});
+const addFormResetKey = ref(0);
+
+const rosterIds = computed(() => rosterPlayerIdsFromPending(props.teams));
+
+function displayName(team: TournamentPendingTeam): string {
+	return displayPendingTeamName(team);
+}
+
+function teamDraft(team: TournamentPendingTeam): {
+	name: string;
+	players: Player[];
+} {
+	return { name: team.name, players: [...team.players] };
+}
+
+function excludeIdsForTeam(localId: string): number[] {
+	return rosterPlayerIdsFromPending(
+		props.teams.filter((team) => team.localId !== localId),
+	);
+}
+
+function toggleExpand(localId: string): void {
+	if (expandedId.value === localId) {
+		expandedId.value = null;
+		return;
+	}
+	expandedId.value = localId;
+	editResetKeys.value = {
+		...editResetKeys.value,
+		[localId]: (editResetKeys.value[localId] ?? 0) + 1,
+	};
+}
+
+function closeExpand(): void {
+	expandedId.value = null;
+}
+
+function saveTeam(
+	localId: string,
+	payload: { name: string; players: Player[] },
+): void {
+	expandedId.value = null;
+	emit(
+		"update:teams",
+		props.teams.map((team) =>
+			team.localId === localId
+				? { ...team, name: payload.name, players: payload.players }
+				: team,
+		),
+	);
+}
+
+function addTeam(payload: { name: string; players: Player[] }): void {
+	emit("update:teams", [
+		...props.teams,
+		{
+			localId: newPendingTeamId(),
+			name: payload.name,
+			players: payload.players,
+		},
+	]);
+	addFormResetKey.value += 1;
+}
+
+function removeTeam(localId: string): void {
+	if (expandedId.value === localId) {
+		expandedId.value = null;
+	}
+	emit(
+		"update:teams",
+		props.teams.filter((team) => team.localId !== localId),
+	);
+}
+</script>
+
+<style scoped>
+.teams-step {
+  display: grid;
+  gap: var(--app-space-md);
+}
+
+.hint,
+.empty {
+  margin: 0;
+  color: var(--app-text-muted);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.team-list {
+  display: grid;
+  gap: var(--app-space-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.team-fold,
+.empty,
+.team-create {
+  padding: 0;
+  overflow: hidden;
+}
+
+.team-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--app-space-sm);
+  min-height: var(--app-touch-min);
+  padding: var(--app-space-sm) var(--app-space-md);
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+}
+
+.team-summary::-webkit-details-marker {
+  display: none;
+}
+
+.team-summary-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.team-summary-meta {
+  flex-shrink: 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--app-text-muted);
+}
+
+.team-remove {
+  flex-shrink: 0;
+}
+
+.team-chevron {
+  flex-shrink: 0;
+  font-size: 0.75rem;
+  color: var(--app-text-muted);
+  transition: transform 0.15s ease;
+}
+
+.team-fold[open] {
+  border-color: color-mix(in srgb, var(--app-primary) 38%, var(--app-border));
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--app-primary) 14%, transparent),
+    var(--app-shadow-md);
+}
+
+.team-fold[open] .team-chevron {
+  transform: rotate(180deg);
+  color: var(--app-primary);
+}
+
+.team-fold[open] .team-summary {
+  border-bottom: 1px solid color-mix(in srgb, var(--app-primary) 22%, var(--app-border));
+  background: color-mix(in srgb, var(--app-primary-soft) 72%, var(--app-surface));
+}
+
+.team-fold[open] .team-summary-name {
+  color: var(--app-primary-dark);
+}
+
+.team-body {
+  display: grid;
+  gap: var(--app-space-sm);
+  padding: var(--app-space-sm) var(--app-space-md) var(--app-space-md);
+}
+
+.team-fold[open] .team-body {
+  background: linear-gradient(
+    180deg,
+    var(--app-primary-soft) 0%,
+    color-mix(in srgb, var(--app-primary-soft) 55%, var(--app-surface)) 100%
+  );
+  border-top: 1px solid color-mix(in srgb, var(--app-primary) 12%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 65%, transparent);
+}
+
+.team-create :deep(.team-create-title) {
+  padding: var(--app-space-sm) var(--app-space-md) 0;
+}
+
+.team-create :deep(.team-create-body) {
+  padding: var(--app-space-sm) var(--app-space-md) var(--app-space-md);
+}
+
+.empty {
+  padding: var(--app-space-md);
+}
+</style>

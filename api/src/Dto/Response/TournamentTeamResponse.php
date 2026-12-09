@@ -13,6 +13,7 @@ final class TournamentTeamResponse
         public int $id,
         public string $name,
         public array $players,
+        public string $customName = '',
     ) {
     }
 }

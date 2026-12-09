@@ -8,7 +8,6 @@ use Symfony\Component\Validator\Constraints as Assert;
 
 final class RenameTournamentTeamRequest
 {
-    #[Assert\NotBlank]
     #[Assert\Length(max: 120)]
     public string $name = '';
 }

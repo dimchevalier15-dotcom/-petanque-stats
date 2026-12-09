@@ -17,6 +17,30 @@
       </div>
     </nav>
 
+    <section v-if="!championship" class="block app-card">
+      <template v-if="detail.status === 'finished'">
+        <p class="hint">{{ t('tournaments.admin.tournamentFinished') }}</p>
+      </template>
+      <template v-else-if="detail.canFinish">
+        <p class="hint">{{ t('tournaments.admin.finishHint') }}</p>
+        <Button
+          type="button"
+          :label="t('tournaments.actions.finishTournament')"
+          :loading="roundBusy"
+          @click="finishTournament"
+        />
+      </template>
+      <template v-else>
+        <p class="hint">{{ t('tournaments.admin.roundHint') }}</p>
+        <Button
+          type="button"
+          :label="t('tournaments.actions.generateRound')"
+          :loading="roundBusy"
+          @click="generateRound"
+        />
+      </template>
+    </section>
+
     <section v-show="activeSection === 'share'" class="block app-card">
       <MatchSharePromo
         copy-key="tournaments.public.share"
@@ -55,6 +79,7 @@
       <header class="teams-toolbar">
         <p class="hint">{{ t('tournaments.admin.playerHint') }}</p>
         <Button
+          v-if="canAddTeam"
           type="button"
           class="teams-add"
           icon="pi pi-plus"
@@ -64,36 +89,22 @@
           @click="showCreateTeam = !showCreateTeam"
         />
       </header>
+      <p v-if="!canAddTeam" class="hint">{{ t('tournaments.admin.teamsLocked') }}</p>
 
-      <div v-if="showCreateTeam" class="team-create app-card">
-        <p class="team-create-title">{{ t('tournaments.admin.addTeam') }}</p>
-        <div class="team-create-body">
-          <label class="app-field">
-            <span>{{ t('tournaments.fields.teamName') }}</span>
-            <InputText v-model="teamName" fluid />
-          </label>
-          <TournamentPlayerAdd
-            :placeholder="t('tournaments.admin.players')"
-            :exclude-ids="excludePlayerIdsForCreate"
-            @select="pushPlayer"
-            @error="fail"
-          />
-          <div v-for="player in selectedPlayers" :key="player.id" class="chip">
-            <span>{{ player.firstName }} {{ player.lastName }}</span>
-            <Button
-              type="button"
-              icon="pi pi-times"
-              text
-              rounded
-              @click="selectedPlayers = selectedPlayers.filter((item) => item.id !== player.id)"
-            />
-          </div>
-          <p class="hint">{{ teamSizeHint }}</p>
-          <div class="team-create-actions">
-            <Button type="button" text :label="t('tournaments.actions.cancel')" @click="cancelCreateTeam" />
-            <Button :label="t('tournaments.actions.save')" :disabled="!canCreateTeam" @click="createTeam" />
-          </div>
-        </div>
+      <div v-if="canAddTeam && showCreateTeam" class="team-create app-card">
+        <TournamentTeamCreateForm
+          :min-players-per-team="detail.minPlayersPerTeam"
+          :max-players-per-team="detail.maxPlayersPerTeam"
+          :exclude-ids="rosterPlayerIds"
+          :title="t('tournaments.admin.addTeam')"
+          :submit-label="t('tournaments.actions.save')"
+          show-cancel
+          :reset-key="createFormReset"
+          :loading="createTeamBusy"
+          @submit="createTeamFromForm"
+          @cancel="cancelCreateTeam"
+          @error="fail"
+        />
       </div>
 
       <p v-if="detail.teams.length === 0 && !showCreateTeam" class="empty-teams app-card">{{ t('tournaments.admin.noTeams') }}</p>
@@ -228,19 +239,15 @@
           <InputText v-model.number="settings.maxPlayersPerTeam" type="number" min="1" fluid />
         </label>
       </div>
-      <div class="pair">
-        <label class="app-field">
-          <span>{{ t('tournaments.fields.pointsWin') }}</span>
-          <InputText v-model.number="settings.pointsForWin" type="number" min="0" fluid />
-        </label>
-        <label class="app-field">
-          <span>{{ t('tournaments.fields.pointsDraw') }}</span>
-          <InputText v-model.number="settings.pointsForDraw" type="number" min="0" fluid />
-        </label>
-      </div>
-      <label class="check">
-        <input v-model="settings.drawsAllowed" type="checkbox" />
-        <span>{{ t('tournaments.fields.draws') }}</span>
+      <p class="hint">{{ t('tournaments.createFlow.minPlayersHint') }}</p>
+      <label v-if="championship" class="app-field">
+        <span>{{ t('tournaments.fields.pointsWin') }}</span>
+        <InputText v-model.number="settings.pointsForWin" type="number" min="0" fluid />
+      </label>
+      <label class="app-field">
+        <span>{{ t('tournaments.createFlow.rulesLabel') }}</span>
+        <Textarea v-model="settings.rules" rows="4" auto-resize :maxlength="8000" fluid />
+        <span class="hint">{{ t('tournaments.createFlow.rulesHint') }}</span>
       </label>
       <label class="app-field">
         <span>{{ t('tournaments.fields.lanes') }}</span>
@@ -258,12 +265,15 @@
 <script setup lang="ts">
 import Button from "primevue/button";
 import InputText from "primevue/inputtext";
+import Textarea from "primevue/textarea";
 import { computed, nextTick, reactive, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useIsAdmin } from "../../composables/useIsAdmin";
 import type { Player } from "../../models/Player";
 import type { TournamentDetail } from "../../models/TournamentDetail";
+import { isChampionshipFormat } from "../../models/TournamentFormat";
 import { tournamentsService } from "../../services/tournaments";
+import { useToast } from "primevue/usetoast";
 import { tournamentErrorMessage } from "../../utils/tournamentError";
 import {
 	parseLaneNumbers,
@@ -272,6 +282,7 @@ import {
 import MatchSharePromo from "../match/MatchSharePromo.vue";
 import { buildTournamentPublicUrl } from "../../utils/buildTournamentPublicUrl";
 import TournamentPlayerAdd from "./TournamentPlayerAdd.vue";
+import TournamentTeamCreateForm from "./TournamentTeamCreateForm.vue";
 
 type AdminSection =
 	| "share"
@@ -286,26 +297,29 @@ const props = defineProps<{ detail: TournamentDetail }>();
 const emit = defineEmits<{
 	updated: [detail: TournamentDetail];
 	failed: [message: string];
+	showMatches: [];
 }>();
 
 const { t, te } = useI18n();
+const toast = useToast();
 const isMaster = useIsAdmin();
 const sectionTrack = ref<HTMLElement | null>(null);
 const activeSection = ref<AdminSection>("share");
 const publicUrl = computed(() => buildTournamentPublicUrl(props.detail.publicUuid));
 const busy = ref(false);
+const roundBusy = ref(false);
 const catchUpBusy = ref(false);
 const catchUpTeam1Id = ref(0);
 const catchUpTeam2Id = ref(0);
 const catchUpLane = ref(1);
 const showCreateTeam = ref(false);
+const createFormReset = ref(0);
+const createTeamBusy = ref(false);
 const present = reactive<Record<number, boolean>>({});
 const teamNames = reactive<Record<number, string>>({});
 const fakeName = ref("");
 const fakes = ref<string[]>([]);
 const excluded = ref<number[]>([]);
-const teamName = ref("");
-const selectedPlayers = ref<Player[]>([]);
 const memberQuery = ref("");
 const memberResults = ref<{ id: number; email: string }[]>([]);
 const settings = reactive({
@@ -314,23 +328,35 @@ const settings = reactive({
 	minPlayersPerTeam: 2,
 	maxPlayersPerTeam: 3,
 	pointsForWin: 1,
-	pointsForDraw: 0,
-	drawsAllowed: false,
 	numberOfLanes: 8,
 	excludedText: "",
 	startsAt: "",
 	endsAt: "",
+	rules: "",
 });
 
-const sections = computed(() => [
-	{ id: "share" as const, label: t("tournaments.admin.shareTab") },
-	{ id: "schedule" as const, label: t("tournaments.admin.schedule") },
-	{ id: "teams" as const, label: t("tournaments.admin.teams") },
-	{ id: "members" as const, label: t("tournaments.admin.members") },
-	{ id: "playoffs" as const, label: t("tournaments.admin.playoffs") },
-	{ id: "settings" as const, label: t("tournaments.admin.settings") },
-	{ id: "catchUp" as const, label: t("tournaments.admin.catchUp") },
-]);
+const championship = computed(() => isChampionshipFormat(props.detail.format));
+const sections = computed(() => {
+	const items = [
+		{ id: "share" as const, label: t("tournaments.admin.shareTab") },
+		{ id: "schedule" as const, label: t("tournaments.admin.schedule") },
+		{ id: "teams" as const, label: t("tournaments.admin.teams") },
+		{ id: "members" as const, label: t("tournaments.admin.members") },
+		{ id: "playoffs" as const, label: t("tournaments.admin.playoffs") },
+		{ id: "settings" as const, label: t("tournaments.admin.settings") },
+		{ id: "catchUp" as const, label: t("tournaments.admin.catchUp") },
+	];
+	if (championship.value) {
+		return items;
+	}
+	return items.filter(
+		(item) =>
+			item.id === "share" ||
+			item.id === "teams" ||
+			item.id === "members" ||
+			item.id === "settings",
+	);
+});
 
 watch(
 	() => props.detail,
@@ -339,7 +365,7 @@ watch(
 			if (present[team.id] === undefined) {
 				present[team.id] = true;
 			}
-			teamNames[team.id] = team.name;
+			teamNames[team.id] = team.customName ?? "";
 		}
 		excluded.value = [...detail.excludedLaneNumbers];
 		settings.name = detail.name;
@@ -347,12 +373,11 @@ watch(
 		settings.minPlayersPerTeam = detail.minPlayersPerTeam;
 		settings.maxPlayersPerTeam = detail.maxPlayersPerTeam;
 		settings.pointsForWin = detail.pointsForWin;
-		settings.pointsForDraw = detail.pointsForDraw;
-		settings.drawsAllowed = detail.drawsAllowed;
 		settings.numberOfLanes = detail.numberOfLanes;
 		settings.excludedText = detail.excludedLaneNumbers.join(", ");
 		settings.startsAt = detail.startsAt ?? "";
 		settings.endsAt = detail.endsAt ?? "";
+		settings.rules = detail.rules ?? "";
 	},
 	{ immediate: true },
 );
@@ -397,20 +422,7 @@ watch(
 	{ immediate: true },
 );
 
-const canCreateTeam = computed(() => {
-	const count = selectedPlayers.value.length;
-	return (
-		teamName.value.trim() !== "" &&
-		count >= props.detail.minPlayersPerTeam &&
-		count <= props.detail.maxPlayersPerTeam
-	);
-});
-const teamSizeHint = computed(() =>
-	t("tournaments.admin.teamSizeHint", {
-		min: props.detail.minPlayersPerTeam,
-		max: props.detail.maxPlayersPerTeam,
-	}),
-);
+const canAddTeam = computed(() => props.detail.status === "upcoming");
 const championshipDays = computed(() =>
 	props.detail.days.filter((day) => day.phase === "championship"),
 );
@@ -483,6 +495,39 @@ async function createCatchUpMatch(): Promise<void> {
 	}
 }
 
+async function finishTournament(): Promise<void> {
+	roundBusy.value = true;
+	try {
+		emit("updated", await tournamentsService.finish(props.detail.id));
+		toast.add({
+			severity: "success",
+			summary: t("tournaments.admin.tournamentFinished"),
+			life: 2500,
+		});
+	} catch (error) {
+		fail(error);
+	} finally {
+		roundBusy.value = false;
+	}
+}
+
+async function generateRound(): Promise<void> {
+	roundBusy.value = true;
+	try {
+		emit("updated", await tournamentsService.generateRound(props.detail.id));
+		toast.add({
+			severity: "success",
+			summary: t("tournaments.admin.roundGenerated"),
+			life: 2500,
+		});
+		emit("showMatches");
+	} catch (error) {
+		fail(error);
+	} finally {
+		roundBusy.value = false;
+	}
+}
+
 async function generate(): Promise<void> {
 	busy.value = true;
 	try {
@@ -508,39 +553,30 @@ const rosterPlayerIds = computed(() =>
 	props.detail.teams.flatMap((team) => team.players.map((player) => player.id)),
 );
 
-const excludePlayerIdsForCreate = computed(() => [
-	...rosterPlayerIds.value,
-	...selectedPlayers.value.map((player) => player.id),
-]);
-
-function pushPlayer(player: Player): void {
-	if (
-		!selectedPlayers.value.some((item) => item.id === player.id) &&
-		!rosterPlayerIds.value.includes(player.id)
-	) {
-		selectedPlayers.value.push(player);
-	}
-}
-
 function cancelCreateTeam(): void {
 	showCreateTeam.value = false;
-	teamName.value = "";
-	selectedPlayers.value = [];
+	createFormReset.value += 1;
 }
 
-async function createTeam(): Promise<void> {
+async function createTeamFromForm(payload: {
+	name: string;
+	players: Player[];
+}): Promise<void> {
+	createTeamBusy.value = true;
 	try {
 		emit(
 			"updated",
 			await tournamentsService.createTeam(
 				props.detail.id,
-				teamName.value.trim(),
-				selectedPlayers.value.map((player) => player.id),
+				payload.name,
+				payload.players.map((player) => player.id),
 			),
 		);
 		cancelCreateTeam();
 	} catch (error) {
 		fail(error);
+	} finally {
+		createTeamBusy.value = false;
 	}
 }
 
@@ -568,9 +604,6 @@ async function removePlayer(teamId: number, playerId: number): Promise<void> {
 
 async function renameTeam(teamId: number): Promise<void> {
 	const name = teamNames[teamId]?.trim() ?? "";
-	if (name === "") {
-		return;
-	}
 	try {
 		emit(
 			"updated",
@@ -655,12 +688,13 @@ async function saveSettings(): Promise<void> {
 				minPlayersPerTeam: settings.minPlayersPerTeam,
 				maxPlayersPerTeam: settings.maxPlayersPerTeam,
 				pointsForWin: settings.pointsForWin,
-				pointsForDraw: settings.pointsForDraw,
-				drawsAllowed: settings.drawsAllowed,
+				pointsForDraw: props.detail.pointsForDraw,
+				drawsAllowed: false,
 				numberOfLanes: settings.numberOfLanes,
 				excludedLaneNumbers: parseLaneNumbers(settings.excludedText),
 				startsAt: settings.startsAt || null,
 				endsAt: settings.endsAt || null,
+				rules: settings.rules.trim() || null,
 			}),
 		);
 	} catch (error) {

@@ -11,4 +11,8 @@ export interface CreateTournamentRequest {
 	excludedLaneNumbers: number[];
 	startsAt: string | null;
 	endsAt: string | null;
+	format: string;
+	swissRounds: number | null;
+	playoffQualifiers: number | null;
+	rules: string | null;
 }

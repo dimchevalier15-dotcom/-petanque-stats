@@ -12,6 +12,7 @@ use App\Dto\Response\TournamentUserSearchResponse;
 use App\Entity\Tournament;
 use App\Entity\TournamentMember;
 use App\Entity\User;
+use App\Enum\TournamentFormat;
 use App\Repository\TournamentMemberRepository;
 use App\Repository\TournamentRepository;
 use App\Repository\UserRepository;
@@ -28,6 +29,7 @@ final class TournamentCatalogService
         private TournamentContext $context,
         private TournamentViewFactory $views,
         private TournamentLaneCatalog $lanes,
+        private TournamentFormatPolicy $formats,
     ) {
     }
 
@@ -65,6 +67,9 @@ final class TournamentCatalogService
             throw new TournamentAccessException();
         }
         $this->assertSettings($input->minPlayersPerTeam, $input->maxPlayersPerTeam, $input->startsAt, $input->endsAt);
+        $format = $this->format($input->format);
+        $this->formats->assertDrawsDisabled($input->drawsAllowed);
+        $this->formats->assertNoDrawPoints($input->pointsForDraw);
         $excluded = $this->lanes->normalizeExcluded($input->excludedLaneNumbers);
         $tournament = new Tournament(
             trim($input->name),
@@ -72,13 +77,17 @@ final class TournamentCatalogService
             $input->minPlayersPerTeam,
             $input->maxPlayersPerTeam,
             $input->pointsForWin,
-            $input->pointsForDraw,
-            $input->drawsAllowed,
+            0,
+            false,
             $input->numberOfLanes,
             $excluded,
             $this->date($input->startsAt),
             $this->date($input->endsAt),
             $user,
+            $format,
+            $this->formats->swissRounds($format, $input->swissRounds),
+            $this->formats->playoffQualifiers($format, $input->playoffQualifiers),
+            $this->nullableText($input->rules),
         );
         $this->entityManager->persist($tournament);
         foreach ($this->uniqueIds($input->administratorUserIds) as $userId) {
@@ -94,18 +103,20 @@ final class TournamentCatalogService
     {
         $tournament = $this->context->requireAdmin($user, $tournamentId);
         $this->assertSettings($input->minPlayersPerTeam, $input->maxPlayersPerTeam, $input->startsAt, $input->endsAt);
+        $this->formats->assertDrawsDisabled($input->drawsAllowed);
         $tournament->updateSettings(
             trim($input->name),
             $this->nullableText($input->description),
             $input->minPlayersPerTeam,
             $input->maxPlayersPerTeam,
             $input->pointsForWin,
-            $input->pointsForDraw,
-            $input->drawsAllowed,
+            $tournament->getPointsForDraw(),
+            false,
             $input->numberOfLanes,
             $this->lanes->normalizeExcluded($input->excludedLaneNumbers),
             $this->date($input->startsAt),
             $this->date($input->endsAt),
+            $this->nullableText($input->rules),
         );
         $this->entityManager->flush();
 
@@ -179,6 +190,16 @@ final class TournamentCatalogService
         }
 
         return array_values($unique);
+    }
+
+    private function format(string $value): TournamentFormat
+    {
+        $format = TournamentFormat::tryFrom($value);
+        if (!$format instanceof TournamentFormat) {
+            throw new TournamentRuleException('invalid_format', 'The tournament format is unknown.', 422);
+        }
+
+        return $format;
     }
 
     private function requireUser(int $userId): User
