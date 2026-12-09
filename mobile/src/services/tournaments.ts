@@ -261,10 +261,11 @@ export const tournamentsService = {
 			team2Id?: number;
 			laneNumber?: number;
 		}[],
+		byeTeamIds?: number[],
 	): Promise<TournamentDetail> {
 		const { data } = await api.put<TournamentDetailResponse>(
 			`/tournaments/${tournamentId}/days/${dayId}/matches`,
-			{ matches },
+			{ matches, ...(byeTeamIds ? { byeTeamIds } : {}) },
 		);
 		return toDetail(data);
 	},

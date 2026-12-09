@@ -1200,6 +1200,23 @@ final class TournamentHttpTest extends WebDatabaseTestCase
         self::assertCount(1, $swiss['days'][0]['byeTeamIds']);
         $match = $swiss['days'][0]['matches'][0];
         self::assertNotContains($swiss['days'][0]['byeTeamIds'][0], [$match['team1']['teamId'], $match['team2']['teamId']]);
+        $oldBye = $swiss['days'][0]['byeTeamIds'][0];
+        $swapUrl = '/api/tournaments/'.$swissId.'/days/'.$swiss['days'][0]['id'].'/matches';
+        $this->json($client, 'PUT', $swapUrl, $this->token($admin), [
+            'matches' => [['matchId' => $match['id'], 'team1Id' => $match['team2']['teamId'], 'team2Id' => $oldBye]],
+            'byeTeamIds' => [$match['team1']['teamId']],
+        ]);
+        self::assertSame(200, $client->getResponse()->getStatusCode(), (string) $client->getResponse()->getContent());
+        $swapped = $this->payload($client)['days'][0];
+        self::assertSame([$match['team1']['teamId']], $swapped['byeTeamIds']);
+        self::assertSame($oldBye, $swapped['matches'][0]['team2']['teamId']);
+        $this->json($client, 'PUT', $swapUrl, $this->token($admin), [
+            'matches' => [['matchId' => $match['id'], 'team1Id' => $match['team2']['teamId'], 'team2Id' => $oldBye]],
+            'byeTeamIds' => [$oldBye],
+        ]);
+        self::assertSame(409, $client->getResponse()->getStatusCode(), (string) $client->getResponse()->getContent());
+        self::assertSame('team_already_playing', $this->payload($client)['error']);
+        $match = $this->show($client, $admin, $swissId)['days'][0]['matches'][0];
         $this->json($client, 'PATCH', '/api/tournaments/'.$swissId.'/matches/'.$match['id'].'/score', $this->token($admin), [
             'score1' => 13,
             'score2' => 8,

@@ -221,11 +221,15 @@ final class TournamentScheduleService
                 }
                 $edits = $this->dayEdits($input, $dayMatches);
                 $lanes = $this->validatedDayLanes($tournament, $day, $dayMatches, $edits);
-                $sides = $this->validatedDaySides($tournament, $day, $dayMatches, $edits);
+                $byes = $input->byeTeamIds ?? $day->getByeTeamIds();
+                $sides = $this->validatedDaySides($tournament, $day, $dayMatches, $edits, $byes);
                 foreach ($lanes as $matchId => $lane) {
                     $dayMatches[$matchId]->setLaneNumber($lane);
                 }
                 $this->applyDaySides($day, $dayMatches, $sides);
+                if ($byes !== $day->getByeTeamIds()) {
+                    $day->replaceByeTeamIds($byes);
+                }
                 $this->entityManager->flush();
 
                 return $this->views->detail($user, $tournament);
@@ -603,10 +607,16 @@ final class TournamentScheduleService
     /**
      * @param array<int, TournamentMatch> $dayMatches
      * @param array<int, array{team1: ?int, team2: ?int, lane: ?int}> $edits
+     * @param list<int> $byes final bye teams of the day
      * @return array<int, array{0: TournamentTeam, 1: TournamentTeam}> new teams by match id, for the matches that change
      */
-    private function validatedDaySides(Tournament $tournament, TournamentDay $day, array $dayMatches, array $edits): array
+    private function validatedDaySides(Tournament $tournament, TournamentDay $day, array $dayMatches, array $edits, array $byes): array
     {
+        $roundDay = in_array($day->getPhase(), [TournamentDayPhase::SWISS, TournamentDayPhase::KNOCKOUT], true);
+        $byesChanged = $byes !== $day->getByeTeamIds();
+        if ($byesChanged && !$roundDay) {
+            throw new TournamentRuleException('invalid_settings', 'Only swiss and knockout rounds have byes.', 422);
+        }
         $changed = [];
         $final = [];
         foreach ($dayMatches as $matchId => $match) {
@@ -617,7 +627,9 @@ final class TournamentScheduleService
                 continue;
             }
             if ($match->getPhase() !== TournamentMatchPhase::CHAMPIONSHIP) {
-                throw new TournamentRuleException('playoff_sides_fixed', 'Play-off matches follow the bracket and cannot be edited team by team.');
+                if (!$roundDay || $match->hasScore() || !$this->isLatestRound($tournament, $day)) {
+                    throw new TournamentRuleException('playoff_sides_fixed', 'Play-off matches follow the bracket and cannot be edited team by team.');
+                }
             }
             if ($match->isFictional()) {
                 throw new TournamentRuleException('fictional_sides_fixed', 'A fictional match keeps the teams chosen when the day was generated.');
@@ -631,10 +643,29 @@ final class TournamentScheduleService
             ];
             $final[$matchId] = [$edit['team1'], $edit['team2']];
         }
-        if ($changed === []) {
+        if ($byesChanged && !$this->isLatestRound($tournament, $day)) {
+            throw new TournamentRuleException('match_locked', 'Only the latest round can be edited.');
+        }
+        if ($changed === [] && !$byesChanged) {
             return [];
         }
-        if ($day->getPhase() !== TournamentDayPhase::CATCH_UP) {
+        if ($roundDay) {
+            // Teams move between matches and byes: the set of teams of the round must stay the same.
+            $before = [...$day->getByeTeamIds()];
+            foreach ($dayMatches as $match) {
+                foreach ([$match->getTeam1()?->getId(), $match->getTeam2()?->getId()] as $teamId) {
+                    if ($teamId !== null) {
+                        $before[] = $teamId;
+                    }
+                }
+            }
+            $after = [...$byes, ...array_merge(...array_values($final) ?: [[]])];
+            sort($before);
+            sort($after);
+            if ($before !== $after || count($byes) !== count($day->getByeTeamIds())) {
+                throw new TournamentRuleException('team_already_playing', 'A team must appear exactly once in the round, in a match or as a bye.');
+            }
+        } elseif ($day->getPhase() !== TournamentDayPhase::CATCH_UP) {
             $seen = [];
             foreach ($final as $teamIds) {
                 foreach ($teamIds as $teamId) {
@@ -654,7 +685,7 @@ final class TournamentScheduleService
             }
         }
         foreach ($final as $matchId => $teamIds) {
-            if (!isset($changed[$matchId])) {
+            if (!isset($changed[$matchId]) || $dayMatches[$matchId]->getPhase() !== TournamentMatchPhase::CHAMPIONSHIP) {
                 continue;
             }
             $key = min($teamIds).'-'.max($teamIds);
@@ -665,6 +696,17 @@ final class TournamentScheduleService
         }
 
         return $changed;
+    }
+
+    private function isLatestRound(Tournament $tournament, TournamentDay $day): bool
+    {
+        foreach ($this->days->findForTournament($tournament) as $other) {
+            if ($other->getPhase() === $day->getPhase() && $other->getNumber() > $day->getNumber()) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /**

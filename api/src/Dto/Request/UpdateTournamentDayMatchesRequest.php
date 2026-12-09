@@ -26,4 +26,13 @@ final class UpdateTournamentDayMatchesRequest
         ),
     ])]
     public array $matches = [];
+
+    /**
+     * Final bye teams of a swiss or knockout round (same count as today); null leaves them untouched.
+     *
+     * @var list<int>|null
+     */
+    #[Assert\Type('array')]
+    #[Assert\All([new Assert\Type('int'), new Assert\Positive()])]
+    public ?array $byeTeamIds = null;
 }

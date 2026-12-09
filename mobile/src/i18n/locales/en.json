@@ -2427,6 +2427,8 @@
       "lane": "Lane {lane}",
       "wave": "Wave {wave}",
       "byes": "Byes:",
+      "byeWin": "wins by default",
+      "resting": "Resting:",
       "exempts": "Qualified without playing:",
       "winnersBranch": "Winners' branch",
       "losersBranch": "Ranking branch",

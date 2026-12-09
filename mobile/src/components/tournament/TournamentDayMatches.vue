@@ -107,14 +107,14 @@
           class="lane-select team-select"
           :disabled="daySaving"
         >
-          <option v-for="team in teams" :key="team.id" :value="team.id">{{ team.name }}</option>
+          <option v-for="team in selectableTeams" :key="team.id" :value="team.id">{{ team.name }}</option>
         </select>
         <select
           v-model.number="drafts[match.id].team2"
           class="lane-select team-select"
           :disabled="daySaving"
         >
-          <option v-for="team in teams" :key="team.id" :value="team.id">{{ team.name }}</option>
+          <option v-for="team in selectableTeams" :key="team.id" :value="team.id">{{ team.name }}</option>
         </select>
       </div>
       <div v-if="admin" class="edit-row">
@@ -136,6 +136,24 @@
           :disabled="deletingMatchId !== null"
           @click="removeCatchUp(match.id)"
         />
+      </div>
+    </article>
+    <article v-if="byeDraft.length" class="match match--bye">
+      <div class="meta">
+        <span>{{ t(roundDay ? "tournaments.matches.byes" : "tournaments.matches.resting") }}</span>
+      </div>
+      <div v-for="(teamId, index) in byeDraft" :key="index" class="bye-row">
+        <select
+          v-if="canEditByes"
+          class="lane-select team-select bye-select"
+          :value="teamId"
+          :disabled="daySaving"
+          @change="onByeChange(index, Number(($event.target as HTMLSelectElement).value))"
+        >
+          <option v-for="team in selectableTeams" :key="team.id" :value="team.id">{{ team.name }}</option>
+        </select>
+        <span v-else class="team">{{ teamName(teamId) }}</span>
+        <span v-if="roundDay" class="bye-win">{{ t("tournaments.matches.byeWin") }}</span>
       </div>
     </article>
     <div v-if="showDaySave" class="day-save">
@@ -182,6 +200,7 @@ const props = defineProps<{
 	) => Promise<boolean>;
 	saveDay: (payload: {
 		dayId: number;
+		byeTeamIds?: number[];
 		matches: {
 			matchId: number;
 			team1Id?: number;
@@ -207,6 +226,7 @@ const drafts = reactive<
 	>
 >({});
 const saveStates = reactive<Record<string, SavePhase>>({});
+const byeDraft = ref<number[]>(baseByeIds());
 const dayPhase = ref<SavePhase>("idle");
 const daySaving = computed(() => dayPhase.value === "loading");
 const scoreEditMode = reactive<Record<number, boolean>>({});
@@ -226,6 +246,9 @@ function ensureDraft(match: TournamentMatch): void {
 }
 
 function syncDraftsFromServer(matches: TournamentMatch[]): void {
+	if (!byesDirty()) {
+		byeDraft.value = baseByeIds();
+	}
 	for (const match of matches) {
 		ensureDraft(match);
 		const draft = drafts[match.id];
@@ -253,8 +276,92 @@ watch(
 	{ deep: true },
 );
 
+const roundDay = computed(
+	() => props.day.phase === "swiss" || props.day.phase === "knockout",
+);
+
 function canEditTeams(match: TournamentMatch): boolean {
-	return props.admin && match.phase === "championship" && !match.fictional;
+	if (!props.admin || match.fictional) {
+		return false;
+	}
+	if (match.phase === "championship") {
+		return true;
+	}
+	return roundDay.value && match.score1 === null && match.score2 === null;
+}
+
+const championshipDay = computed(() => props.day.phase === "championship");
+const canEditByes = computed(
+	() => props.admin && (roundDay.value || championshipDay.value),
+);
+
+// Swiss/knockout byes are stored; on a championship day the resting teams are those without a match.
+function baseByeIds(): number[] {
+	if (props.day.phase === "swiss" || props.day.phase === "knockout") {
+		return [...(props.day.byeTeamIds ?? [])];
+	}
+	if (props.day.phase !== "championship") {
+		return [];
+	}
+	const playing = new Set<number>();
+	for (const match of props.day.matches) {
+		for (const side of [match.team1, match.team2]) {
+			if (side.teamId !== null && side.teamId !== undefined) {
+				playing.add(side.teamId);
+			}
+		}
+	}
+	return props.teams.filter((team) => !playing.has(team.id)).map((team) => team.id);
+}
+
+// In swiss and knockout rounds the teams only move between matches and byes.
+const selectableTeams = computed(() => {
+	if (!roundDay.value) {
+		return props.teams;
+	}
+	const ids = new Set<number>(props.day.byeTeamIds ?? []);
+	for (const match of props.day.matches) {
+		for (const side of [match.team1, match.team2]) {
+			if (side.teamId !== null && side.teamId !== undefined) {
+				ids.add(side.teamId);
+			}
+		}
+	}
+	return props.teams.filter((team) => ids.has(team.id));
+});
+
+function teamName(teamId: number): string {
+	return props.teams.find((team) => team.id === teamId)?.name ?? String(teamId);
+}
+
+function byesDirty(): boolean {
+	const saved = baseByeIds();
+	return (
+		byeDraft.value.length !== saved.length ||
+		byeDraft.value.some((teamId, index) => teamId !== saved[index])
+	);
+}
+
+// The team picked as bye leaves its match (or other bye slot) and the former bye takes its place.
+function onByeChange(index: number, teamId: number): void {
+	const previous = byeDraft.value[index];
+	if (teamId === previous) {
+		return;
+	}
+	const otherIndex = byeDraft.value.findIndex((id, i) => i !== index && id === teamId);
+	if (otherIndex >= 0) {
+		byeDraft.value[otherIndex] = previous;
+	}
+	for (const match of props.day.matches) {
+		const draft = drafts[match.id];
+		if (draft?.team1 === teamId) {
+			draft.team1 = previous;
+		}
+		if (draft?.team2 === teamId) {
+			draft.team2 = previous;
+		}
+	}
+	byeDraft.value[index] = teamId;
 }
 
 function canDeleteCatchUp(match: TournamentMatch): boolean {
@@ -388,7 +495,11 @@ const dirtyDayMatches = computed(() =>
 	),
 );
 const showDaySave = computed(
-	() => props.admin && (dirtyDayMatches.value.length > 0 || dayPhase.value !== "idle"),
+	() =>
+		props.admin &&
+		(dirtyDayMatches.value.length > 0 ||
+			(canEditByes.value && byesDirty()) ||
+			dayPhase.value !== "idle"),
 );
 
 async function submitDay(): Promise<void> {
@@ -410,7 +521,11 @@ async function submitDay(): Promise<void> {
 		return item;
 	});
 	dayPhase.value = "loading";
-	const ok = await props.saveDay({ dayId: props.day.id, matches });
+	const ok = await props.saveDay({
+		dayId: props.day.id,
+		matches,
+		...(roundDay.value && byesDirty() ? { byeTeamIds: [...byeDraft.value] } : {}),
+	});
 	if (!ok) {
 		dayPhase.value = "idle";
 		return;
@@ -612,6 +727,27 @@ function scoreText(match: TournamentMatch): string {
 
 .team-select {
   width: 7.5rem;
+}
+
+.match--bye {
+  border-style: dashed;
+}
+
+.bye-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.bye-select {
+  width: auto;
+  min-width: 7.5rem;
+}
+
+.bye-win {
+  color: var(--app-text-muted);
+  font-size: 0.75rem;
 }
 
 .day-save {

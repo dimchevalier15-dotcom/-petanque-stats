@@ -2,9 +2,6 @@
   <div class="day-body">
     <p class="round-note">{{ t(`tournaments.matches.${day.status}`) }}</p>
     <p v-if="branchLabel" class="round-note">{{ branchLabel }}</p>
-    <p v-if="byeNames.length" class="round-note">
-      {{ t("tournaments.matches.byes") }} {{ byeNames.join(", ") }}
-    </p>
     <p v-if="exemptNames.length" class="round-note">
       {{ t("tournaments.matches.exempts") }} {{ exemptNames.join(", ") }}
     </p>
@@ -66,6 +63,7 @@ const props = defineProps<{
 	) => Promise<boolean>;
 	saveDay: (payload: {
 		dayId: number;
+		byeTeamIds?: number[];
 		matches: {
 			matchId: number;
 			team1Id?: number;
@@ -88,7 +86,6 @@ function teamName(teamId: number): string {
 	return props.teams.find((team) => team.id === teamId)?.name ?? String(teamId);
 }
 
-const byeNames = computed(() => (props.day.byeTeamIds ?? []).map(teamName));
 const exemptNames = computed(() => (props.day.exemptTeamIds ?? []).map(teamName));
 const branchLabel = computed(() => {
 	const key = props.day.bracketKey;

@@ -196,6 +196,7 @@ const props = defineProps<{
 	) => Promise<boolean>;
 	saveDay: (payload: {
 		dayId: number;
+		byeTeamIds?: number[];
 		matches: {
 			matchId: number;
 			team1Id?: number;

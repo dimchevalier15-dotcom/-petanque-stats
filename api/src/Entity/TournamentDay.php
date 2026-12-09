@@ -181,6 +181,14 @@ class TournamentDay
     }
 
     /**
+     * @param list<int> $byeTeamIds
+     */
+    public function replaceByeTeamIds(array $byeTeamIds): void
+    {
+        $this->byeTeamIds = array_values($byeTeamIds);
+    }
+
+    /**
      * @return list<int>
      */
     public function getByeTeamIds(): array

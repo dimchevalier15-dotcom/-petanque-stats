@@ -135,6 +135,7 @@ async function saveScore(
 
 async function saveDay(payload: {
 	dayId: number;
+	byeTeamIds?: number[];
 	matches: {
 		matchId: number;
 		team1Id?: number;
@@ -151,6 +152,7 @@ async function saveDay(payload: {
 				detail.value.id,
 				payload.dayId,
 				payload.matches,
+				payload.byeTeamIds,
 			),
 			{ remount: false },
 		);

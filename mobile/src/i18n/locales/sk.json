@@ -2393,6 +2393,8 @@
       "lane": "Ihrisko {lane}",
       "wave": "Vlna {wave}",
       "byes": "Voľné žreby:",
+      "byeWin": "vyhráva kontumačne",
+      "resting": "Odpočíva:",
       "exempts": "Postup bez zápasu:",
       "winnersBranch": "Vetva víťazov",
       "losersBranch": "Vetva o umiestnenie",

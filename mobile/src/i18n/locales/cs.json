@@ -2455,6 +2455,8 @@
       "lane": "Pruh {lane}",
       "wave": "Vlna {wave}",
       "byes": "Volné losy:",
+      "byeWin": "vyhrává kontumačně",
+      "resting": "Odpočívá:",
       "exempts": "Postup bez zápasu:",
       "winnersBranch": "Větev vítězů",
       "losersBranch": "Větev o umístění",

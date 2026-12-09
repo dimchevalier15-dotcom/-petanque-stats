@@ -2452,6 +2452,8 @@
       "lane": "Terrain {lane}",
       "wave": "Vague {wave}",
       "byes": "Exempts :",
+      "byeWin": "gagne d'office",
+      "resting": "Au repos :",
       "exempts": "Qualifiés d'office :",
       "winnersBranch": "Branche des vainqueurs",
       "losersBranch": "Branche de classement",
