@@ -569,6 +569,50 @@ final class TournamentHttpTest extends WebDatabaseTestCase
         }
     }
 
+    public function testTeamsCanBeAddedAgainOnceTheOnlyDayIsDeleted(): void
+    {
+        $client = $this->createDatabaseClient();
+        $suffix = $this->suffix();
+        $master = $this->user('master-reopen-'.$suffix, UserRole::MASTER);
+        $admin = $this->user('admin-reopen-'.$suffix, UserRole::SIMPLE_PLAYER);
+        $players = [];
+        for ($index = 0; $index < 3; ++$index) {
+            $players[] = new Player('R'.$index, 'Nom', 'R'.$index.$suffix);
+            $this->em()->persist($players[$index]);
+        }
+        $this->em()->flush();
+        $tournamentId = $this->createTournament($client, $master, [$admin->getId()], 1, 2, [
+            'numberOfLanes' => 3,
+            'pointsForWin' => 1,
+            'pointsForDraw' => 0,
+            'drawsAllowed' => false,
+        ]);
+        foreach ([0, 1] as $index) {
+            $this->json($client, 'POST', '/api/tournaments/'.$tournamentId.'/teams', $this->token($admin), [
+                'name' => 'Reopen '.$index,
+                'playerIds' => [$players[$index]->getId()],
+            ]);
+            self::assertSame(201, $client->getResponse()->getStatusCode(), (string) $client->getResponse()->getContent());
+        }
+        $day = $this->generate($client, $admin, $tournamentId, []);
+        self::assertSame(201, $client->getResponse()->getStatusCode(), (string) $client->getResponse()->getContent());
+        $this->json($client, 'POST', '/api/tournaments/'.$tournamentId.'/teams', $this->token($admin), [
+            'name' => 'Too late',
+            'playerIds' => [$players[2]->getId()],
+        ]);
+        self::assertSame(409, $client->getResponse()->getStatusCode());
+        self::assertSame('teams_locked', $this->payload($client)['error']);
+
+        $this->json($client, 'DELETE', '/api/tournaments/'.$tournamentId.'/days/'.$day['id'], $this->token($admin));
+        self::assertSame(200, $client->getResponse()->getStatusCode(), (string) $client->getResponse()->getContent());
+        self::assertSame('upcoming', $this->payload($client)['status']);
+        $this->json($client, 'POST', '/api/tournaments/'.$tournamentId.'/teams', $this->token($admin), [
+            'name' => 'Back again',
+            'playerIds' => [$players[2]->getId()],
+        ]);
+        self::assertSame(201, $client->getResponse()->getStatusCode(), (string) $client->getResponse()->getContent());
+    }
+
     public function testScoreCanBeClearedOnAChampionshipMatch(): void
     {
         $client = $this->createDatabaseClient();

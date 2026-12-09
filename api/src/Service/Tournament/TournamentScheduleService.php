@@ -103,6 +103,7 @@ final class TournamentScheduleService
                     $this->entityManager->remove($match);
                 }
                 $this->entityManager->remove($day);
+                $this->entityManager->flush();
                 $this->refreshTournamentStatus($tournament);
                 $this->entityManager->flush();
 

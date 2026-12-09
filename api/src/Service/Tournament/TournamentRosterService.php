@@ -17,6 +17,7 @@ use App\Entity\TournamentTeamPlayer;
 use App\Entity\User;
 use App\Enum\TournamentStatus;
 use App\Repository\PlayerRepository;
+use App\Repository\TournamentDayRepository;
 use App\Repository\TournamentMatchRepository;
 use App\Repository\TournamentMemberRepository;
 use App\Repository\TournamentTeamPlayerRepository;
@@ -34,6 +35,7 @@ final class TournamentRosterService
         private TournamentMemberRepository $members,
         private TournamentTeamPlayerRepository $teamPlayers,
         private TournamentMatchRepository $matches,
+        private TournamentDayRepository $days,
         private TournamentMembershipSyncService $membershipSync,
     ) {
     }
@@ -101,7 +103,7 @@ final class TournamentRosterService
     public function createTeam(User $actor, int $tournamentId, CreateTournamentTeamRequest $input): TournamentDetailResponse
     {
         $tournament = $this->context->requireAdmin($actor, $tournamentId);
-        if ($tournament->getStatus() !== TournamentStatus::UPCOMING) {
+        if ($tournament->getStatus() === TournamentStatus::FINISHED || $this->days->countForTournament($tournament) > 0) {
             throw new TournamentRuleException('teams_locked', 'Teams cannot be added once the first round has started.', 409);
         }
         $playerIds = $this->uniqueIds($input->playerIds);

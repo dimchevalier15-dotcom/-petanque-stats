@@ -422,7 +422,9 @@ watch(
 	{ immediate: true },
 );
 
-const canAddTeam = computed(() => props.detail.status === "upcoming");
+const canAddTeam = computed(
+	() => props.detail.status !== "finished" && props.detail.days.length === 0,
+);
 const championshipDays = computed(() =>
 	props.detail.days.filter((day) => day.phase === "championship"),
 );
