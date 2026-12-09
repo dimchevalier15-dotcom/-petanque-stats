@@ -24,8 +24,7 @@
         :playoffs-generated="detail.playoffsGenerated"
         :admin="detail.viewerIsAdmin"
         :save-score="saveScore"
-        :save-lane="saveLane"
-        :save-teams="saveTeams"
+        :save-day="saveDay"
         :delete-day="deleteDay"
         :delete-match="deleteMatch"
         @close="closeDay"
@@ -134,44 +133,24 @@ async function saveScore(
 	}
 }
 
-async function saveTeams(payload: {
-	matchId: number;
-	team1Id: number;
-	team2Id: number;
+async function saveDay(payload: {
+	dayId: number;
+	matches: {
+		matchId: number;
+		team1Id?: number;
+		team2Id?: number;
+		laneNumber?: number;
+	}[];
 }): Promise<boolean> {
 	if (!detail.value) {
 		return false;
 	}
 	try {
 		apply(
-			await tournamentsService.updateTeams(
+			await tournamentsService.updateDayMatches(
 				detail.value.id,
-				payload.matchId,
-				payload.team1Id,
-				payload.team2Id,
-			),
-			{ remount: false },
-		);
-		return true;
-	} catch (caught) {
-		error.value = tournamentErrorMessage(caught, t, te);
-		return false;
-	}
-}
-
-async function saveLane(payload: {
-	matchId: number;
-	laneNumber: number;
-}): Promise<boolean> {
-	if (!detail.value) {
-		return false;
-	}
-	try {
-		apply(
-			await tournamentsService.updateLane(
-				detail.value.id,
-				payload.matchId,
-				payload.laneNumber,
+				payload.dayId,
+				payload.matches,
 			),
 			{ remount: false },
 		);

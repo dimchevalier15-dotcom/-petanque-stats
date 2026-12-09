@@ -29,8 +29,7 @@
           :admin="admin"
           :deleting-day="deletingDay"
           :save-score="saveScore"
-          :save-lane="saveLane"
-          :save-teams="saveTeams"
+          :save-day="saveDay"
           :delete-match="deleteMatch"
           :show-pdf="true"
           @export-pdf="exportDayPdf"
@@ -62,8 +61,7 @@
           :admin="admin"
           :deleting-day="deletingDay"
           :save-score="saveScore"
-          :save-lane="saveLane"
-          :save-teams="saveTeams"
+          :save-day="saveDay"
           :show-pdf="true"
           :delete-match="deleteMatch"
           :show-admin-day-actions="selectedChampionshipDay.phase === 'championship'"
@@ -125,8 +123,7 @@
           :admin="admin"
           :deleting-day="deletingDay"
           :save-score="saveScore"
-          :save-lane="saveLane"
-          :save-teams="saveTeams"
+          :save-day="saveDay"
           :delete-match="deleteMatch"
           :show-pdf="true"
           @export-pdf="exportDayPdf"
@@ -157,8 +154,7 @@
           :admin="admin"
           :deleting-day="deletingDay"
           :save-score="saveScore"
-          :save-lane="saveLane"
-          :save-teams="saveTeams"
+          :save-day="saveDay"
           :show-pdf="true"
           :delete-match="deleteMatch"
           :show-admin-day-actions="selectedChampionshipDay.phase === 'championship'"
@@ -198,14 +194,14 @@ const props = defineProps<{
 			| { matchId: number; score1: number; score2: number }
 			| { matchId: number; clear: true },
 	) => Promise<boolean>;
-	saveLane: (payload: {
-		matchId: number;
-		laneNumber: number;
-	}) => Promise<boolean>;
-	saveTeams: (payload: {
-		matchId: number;
-		team1Id: number;
-		team2Id: number;
+	saveDay: (payload: {
+		dayId: number;
+		matches: {
+			matchId: number;
+			team1Id?: number;
+			team2Id?: number;
+			laneNumber?: number;
+		}[];
 	}) => Promise<boolean>;
 	deleteDay: (dayId: number) => Promise<void>;
 	deleteMatch?: (matchId: number) => Promise<boolean>;

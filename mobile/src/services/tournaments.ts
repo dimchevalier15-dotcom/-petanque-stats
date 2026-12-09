@@ -252,27 +252,21 @@ export const tournamentsService = {
 		);
 		return toDetail(data);
 	},
-	async updateTeams(
+	async updateDayMatches(
 		tournamentId: number,
-		matchId: number,
-		team1Id: number,
-		team2Id: number,
+		dayId: number,
+		matches: {
+			matchId: number;
+			team1Id?: number;
+			team2Id?: number;
+			laneNumber?: number;
+		}[],
 	): Promise<TournamentDetail> {
-		await api.patch(`/tournaments/${tournamentId}/matches/${matchId}/teams`, {
-			team1Id,
-			team2Id,
-		});
-		return this.get(tournamentId);
-	},
-	async updateLane(
-		tournamentId: number,
-		matchId: number,
-		laneNumber: number,
-	): Promise<TournamentDetail> {
-		await api.patch(`/tournaments/${tournamentId}/matches/${matchId}/lane`, {
-			laneNumber,
-		});
-		return this.get(tournamentId);
+		const { data } = await api.put<TournamentDetailResponse>(
+			`/tournaments/${tournamentId}/days/${dayId}/matches`,
+			{ matches },
+		);
+		return toDetail(data);
 	},
 	async updateScore(
 		tournamentId: number,

@@ -28,7 +28,15 @@ final class SwissStanding
             }
         }
         foreach ($scoredMatches as [$home, $away, $score1, $score2]) {
-            if (!isset($wins[$home], $wins[$away]) || $score1 === $score2) {
+            if (!isset($wins[$home], $wins[$away])) {
+                continue;
+            }
+            if ($score1 === $score2) {
+                if ($score1 === 0) {
+                    // 0-0 is a double loss: both teams played and neither wins.
+                    ++$played[$home];
+                    ++$played[$away];
+                }
                 continue;
             }
             ++$played[$home];

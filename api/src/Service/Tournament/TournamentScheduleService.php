@@ -6,6 +6,7 @@ namespace App\Service\Tournament;
 
 use App\Dto\Request\CreateCatchUpMatchRequest;
 use App\Dto\Request\GenerateTournamentDayRequest;
+use App\Dto\Request\UpdateTournamentDayMatchesRequest;
 use App\Dto\Request\UpdateTournamentMatchLaneRequest;
 use App\Dto\Request\UpdateTournamentMatchScoreRequest;
 use App\Dto\Request\UpdateTournamentMatchTeamsRequest;
@@ -197,6 +198,37 @@ final class TournamentScheduleService
                 $this->entityManager->flush();
 
                 return $this->views->match($match, $this->context->viewerTeamId($user, $tournament), true);
+            });
+        } catch (UniqueConstraintViolationException) {
+            throw new TournamentRuleException('conflict', 'This confrontation is already planned. Nothing was saved.');
+        }
+    }
+
+    /**
+     * Saves every team and lane change of a day at once. The final state is validated as a whole,
+     * so teams can be swapped between matches without a transient duplicate.
+     */
+    public function updateDayMatches(User $user, int $tournamentId, int $dayId, UpdateTournamentDayMatchesRequest $input): TournamentDetailResponse
+    {
+        try {
+            return $this->entityManager->wrapInTransaction(function () use ($user, $tournamentId, $dayId, $input): TournamentDetailResponse {
+                $tournament = $this->context->requireAdmin($user, $tournamentId);
+                $this->tournaments->lockById((int) $tournament->getId());
+                $day = $this->context->requireDay($tournament, $dayId);
+                $dayMatches = [];
+                foreach ($this->matches->findForDay($day) as $match) {
+                    $dayMatches[(int) $match->getId()] = $match;
+                }
+                $edits = $this->dayEdits($input, $dayMatches);
+                $lanes = $this->validatedDayLanes($tournament, $day, $dayMatches, $edits);
+                $sides = $this->validatedDaySides($tournament, $day, $dayMatches, $edits);
+                foreach ($lanes as $matchId => $lane) {
+                    $dayMatches[$matchId]->setLaneNumber($lane);
+                }
+                $this->applyDaySides($day, $dayMatches, $sides);
+                $this->entityManager->flush();
+
+                return $this->views->detail($user, $tournament);
             });
         } catch (UniqueConstraintViolationException) {
             throw new TournamentRuleException('conflict', 'This confrontation is already planned. Nothing was saved.');
@@ -511,6 +543,158 @@ final class TournamentScheduleService
         $this->occupy($match);
     }
 
+    /**
+     * @param array<int, TournamentMatch> $dayMatches
+     * @return array<int, array{team1: ?int, team2: ?int, lane: ?int}>
+     */
+    private function dayEdits(UpdateTournamentDayMatchesRequest $input, array $dayMatches): array
+    {
+        $edits = [];
+        foreach ($input->matches as $item) {
+            $matchId = (int) $item['matchId'];
+            if (!isset($dayMatches[$matchId]) || isset($edits[$matchId])) {
+                throw new TournamentRuleException('invalid_settings', 'Each match must belong to the day and appear only once.', 422);
+            }
+            $team1 = isset($item['team1Id']) ? (int) $item['team1Id'] : null;
+            $team2 = isset($item['team2Id']) ? (int) $item['team2Id'] : null;
+            if (($team1 === null) !== ($team2 === null)) {
+                throw new TournamentRuleException('invalid_settings', 'Both teams of a match must be provided together.', 422);
+            }
+            $edits[$matchId] = [
+                'team1' => $team1,
+                'team2' => $team2,
+                'lane' => isset($item['laneNumber']) ? (int) $item['laneNumber'] : null,
+            ];
+        }
+
+        return $edits;
+    }
+
+    /**
+     * @param array<int, TournamentMatch> $dayMatches
+     * @param array<int, array{team1: ?int, team2: ?int, lane: ?int}> $edits
+     * @return array<int, int> new lane by match id, for the matches that move
+     */
+    private function validatedDayLanes(Tournament $tournament, TournamentDay $day, array $dayMatches, array $edits): array
+    {
+        $usable = $this->lanes->usableLaneNumbers($tournament->getNumberOfLanes(), $day->getExcludedLaneNumbers());
+        $moved = [];
+        $taken = [];
+        $duplicated = false;
+        foreach ($dayMatches as $matchId => $match) {
+            $lane = $edits[$matchId]['lane'] ?? $match->getLaneNumber();
+            if ($lane !== $match->getLaneNumber()) {
+                if (!in_array($lane, $usable, true)) {
+                    throw new TournamentRuleException('lane_unavailable', 'This lane is not available for the day.', 422);
+                }
+                $moved[$matchId] = $lane;
+            }
+            $key = $match->getWave().'-'.$lane;
+            $duplicated = $duplicated || isset($taken[$key]);
+            $taken[$key] = true;
+        }
+        if ($moved !== [] && $duplicated) {
+            throw new TournamentRuleException('lane_taken', 'This lane is already used by another match of the day.');
+        }
+
+        return $moved;
+    }
+
+    /**
+     * @param array<int, TournamentMatch> $dayMatches
+     * @param array<int, array{team1: ?int, team2: ?int, lane: ?int}> $edits
+     * @return array<int, array{0: TournamentTeam, 1: TournamentTeam}> new teams by match id, for the matches that change
+     */
+    private function validatedDaySides(Tournament $tournament, TournamentDay $day, array $dayMatches, array $edits): array
+    {
+        $changed = [];
+        $final = [];
+        foreach ($dayMatches as $matchId => $match) {
+            $edit = $edits[$matchId] ?? null;
+            $current = [$match->getTeam1()?->getId(), $match->getTeam2()?->getId()];
+            if ($edit === null || $edit['team1'] === null || $edit['team2'] === null || [$edit['team1'], $edit['team2']] === $current) {
+                $final[$matchId] = array_values(array_filter($current, static fn (?int $id): bool => $id !== null));
+                continue;
+            }
+            if ($match->getPhase() !== TournamentMatchPhase::CHAMPIONSHIP) {
+                throw new TournamentRuleException('playoff_sides_fixed', 'Play-off matches follow the bracket and cannot be edited team by team.');
+            }
+            if ($match->isFictional()) {
+                throw new TournamentRuleException('fictional_sides_fixed', 'A fictional match keeps the teams chosen when the day was generated.');
+            }
+            if ($edit['team1'] === $edit['team2']) {
+                throw new TournamentRuleException('invalid_settings', 'A match needs two different teams.', 422);
+            }
+            $changed[$matchId] = [
+                $this->context->requireTeam($tournament, $edit['team1']),
+                $this->context->requireTeam($tournament, $edit['team2']),
+            ];
+            $final[$matchId] = [$edit['team1'], $edit['team2']];
+        }
+        if ($changed === []) {
+            return [];
+        }
+        if ($day->getPhase() !== TournamentDayPhase::CATCH_UP) {
+            $seen = [];
+            foreach ($final as $teamIds) {
+                foreach ($teamIds as $teamId) {
+                    if (isset($seen[$teamId])) {
+                        throw new TournamentRuleException('team_already_playing', 'A real team cannot play two matches on the same day.');
+                    }
+                    $seen[$teamId] = true;
+                }
+            }
+        }
+        $pairKeys = $this->pairings->pairKeys($tournament);
+        foreach (array_keys($changed) as $matchId) {
+            $low = $dayMatches[$matchId]->getChampionshipTeamLowId();
+            $high = $dayMatches[$matchId]->getChampionshipTeamHighId();
+            if ($low !== null && $high !== null) {
+                unset($pairKeys[$low.'-'.$high]);
+            }
+        }
+        foreach ($final as $matchId => $teamIds) {
+            if (!isset($changed[$matchId])) {
+                continue;
+            }
+            $key = min($teamIds).'-'.max($teamIds);
+            if (isset($pairKeys[$key])) {
+                throw new TournamentRuleException('duplicate_pairing', 'These two teams are already scheduled to play in the championship.');
+            }
+            $pairKeys[$key] = true;
+        }
+
+        return $changed;
+    }
+
+    /**
+     * @param array<int, TournamentMatch> $dayMatches
+     * @param array<int, array{0: TournamentTeam, 1: TournamentTeam}> $changed
+     */
+    private function applyDaySides(TournamentDay $day, array $dayMatches, array $changed): void
+    {
+        if ($changed === []) {
+            return;
+        }
+        foreach (array_keys($changed) as $matchId) {
+            $match = $dayMatches[$matchId];
+            if ($day->getPhase() !== TournamentDayPhase::CATCH_UP) {
+                $this->slots->deleteForMatch($match);
+            }
+            $pairing = $this->pairings->findOneByMatch($match);
+            if ($pairing !== null) {
+                $this->entityManager->remove($pairing);
+            }
+        }
+        $this->entityManager->flush();
+        foreach ($changed as $matchId => [$team1, $team2]) {
+            $match = $dayMatches[$matchId];
+            $match->assignSides($team1, $team2, null, null);
+            $this->syncPairing($match);
+            $this->occupy($match);
+        }
+    }
+
     private function syncPairing(TournamentMatch $match): void
     {
         $low = $match->getChampionshipTeamLowId();
@@ -576,6 +760,10 @@ final class TournamentScheduleService
             throw new TournamentRuleException('score_out_of_range', 'Scores must be between 0 and 13.', 422);
         }
         if ($input->score1 === $input->score2) {
+            // 0-0 is a double loss, accepted wherever the bracket does not need a winner.
+            if ($input->score1 === 0 && !in_array($match->getPhase(), [TournamentMatchPhase::PLAYOFF, TournamentMatchPhase::KNOCKOUT], true)) {
+                return [0, 0];
+            }
             if ($match->getPhase() === TournamentMatchPhase::PLAYOFF) {
                 throw new TournamentRuleException('playoff_draw', 'Play-off matches cannot end in a draw.', 422);
             }

@@ -105,50 +105,26 @@
         <select
           v-model.number="drafts[match.id].team1"
           class="lane-select team-select"
-          :disabled="isSaving(match.id, 'teams')"
+          :disabled="daySaving"
         >
           <option v-for="team in teams" :key="team.id" :value="team.id">{{ team.name }}</option>
         </select>
         <select
           v-model.number="drafts[match.id].team2"
           class="lane-select team-select"
-          :disabled="isSaving(match.id, 'teams')"
+          :disabled="daySaving"
         >
           <option v-for="team in teams" :key="team.id" :value="team.id">{{ team.name }}</option>
         </select>
-        <Button
-          v-if="showSaveAction(match, 'teams')"
-          type="button"
-          size="small"
-          class="match-validate-btn"
-          :class="{ 'match-validate-btn--saved': savePhase(match.id, 'teams') === 'success' }"
-          icon="pi pi-check"
-          :loading="savePhase(match.id, 'teams') === 'loading'"
-          :disabled="savePhase(match.id, 'teams') === 'success'"
-          :label="validateLabel(match.id, 'teams')"
-          @click="submitTeams(match.id)"
-        />
       </div>
       <div v-if="admin" class="edit-row">
         <select
           v-model.number="drafts[match.id].lane"
           class="lane-select lane-select--solo"
-          :disabled="isSaving(match.id, 'lane')"
+          :disabled="daySaving"
         >
           <option v-for="lane in day.usableLaneNumbers" :key="lane" :value="lane">{{ lane }}</option>
         </select>
-        <Button
-          v-if="showSaveAction(match, 'lane')"
-          type="button"
-          size="small"
-          class="match-validate-btn"
-          :class="{ 'match-validate-btn--saved': savePhase(match.id, 'lane') === 'success' }"
-          icon="pi pi-check"
-          :loading="savePhase(match.id, 'lane') === 'loading'"
-          :disabled="savePhase(match.id, 'lane') === 'success'"
-          :label="validateLabel(match.id, 'lane')"
-          @click="submitLane(match.id)"
-        />
       </div>
       <div v-if="canDeleteCatchUp(match)" class="edit-row">
         <Button
@@ -162,13 +138,25 @@
         />
       </div>
     </article>
+    <div v-if="showDaySave" class="day-save">
+      <Button
+        type="button"
+        class="match-validate-btn day-save-btn"
+        :class="{ 'match-validate-btn--saved': dayPhase === 'success' }"
+        :icon="dayPhase === 'success' ? 'pi pi-check' : 'pi pi-save'"
+        :loading="dayPhase === 'loading'"
+        :disabled="dayPhase !== 'idle'"
+        :label="dayPhase === 'success' ? t('tournaments.actions.saved') : t('tournaments.actions.saveDayChanges')"
+        @click="submitDay"
+      />
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
 import Button from "primevue/button";
 import InputText from "primevue/inputtext";
-import { reactive, ref, watch } from "vue";
+import { computed, reactive, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import type {
 	TournamentDay,
@@ -178,7 +166,7 @@ import type {
 import type { TournamentTeam } from "../../models/TournamentTeam";
 import { formatTournamentMatchSideName } from "../../utils/tournamentMatchSideName";
 
-type EditKind = "score" | "teams" | "lane";
+type EditKind = "score";
 type SavePhase = "idle" | "loading" | "success";
 
 const SAVE_FEEDBACK_MS = 1800;
@@ -192,14 +180,14 @@ const props = defineProps<{
 			| { matchId: number; score1: number; score2: number }
 			| { matchId: number; clear: true },
 	) => Promise<boolean>;
-	saveLane: (payload: {
-		matchId: number;
-		laneNumber: number;
-	}) => Promise<boolean>;
-	saveTeams: (payload: {
-		matchId: number;
-		team1Id: number;
-		team2Id: number;
+	saveDay: (payload: {
+		dayId: number;
+		matches: {
+			matchId: number;
+			team1Id?: number;
+			team2Id?: number;
+			laneNumber?: number;
+		}[];
 	}) => Promise<boolean>;
 	deleteMatch?: (matchId: number) => Promise<boolean>;
 }>();
@@ -219,6 +207,8 @@ const drafts = reactive<
 	>
 >({});
 const saveStates = reactive<Record<string, SavePhase>>({});
+const dayPhase = ref<SavePhase>("idle");
+const daySaving = computed(() => dayPhase.value === "loading");
 const scoreEditMode = reactive<Record<number, boolean>>({});
 
 function stateKey(matchId: number, kind: EditKind): string {
@@ -337,13 +327,7 @@ function showSaveAction(match: TournamentMatch, kind: EditKind): boolean {
 	if (phase === "loading" || phase === "success") {
 		return true;
 	}
-	if (kind === "score") {
-		return scoreDirty(match);
-	}
-	if (kind === "teams") {
-		return teamsDirty(match);
-	}
-	return laneDirty(match);
+	return scoreDirty(match);
 }
 
 function validateLabel(matchId: number, kind: EditKind): string {
@@ -396,25 +380,45 @@ async function clearScore(matchId: number): Promise<void> {
 	);
 }
 
-async function submitTeams(matchId: number): Promise<void> {
-	const draft = drafts[matchId];
-	await runSave(matchId, "teams", () =>
-		props.saveTeams({
-			matchId,
-			team1Id: draft.team1,
-			team2Id: draft.team2,
-		}),
-	);
-}
+const dirtyDayMatches = computed(() =>
+	props.day.matches.filter(
+		(match) =>
+			(canEditTeams(match) && teamsDirty(match)) ||
+			(props.admin && laneDirty(match)),
+	),
+);
+const showDaySave = computed(
+	() => props.admin && (dirtyDayMatches.value.length > 0 || dayPhase.value !== "idle"),
+);
 
-async function submitLane(matchId: number): Promise<void> {
-	const draft = drafts[matchId];
-	await runSave(matchId, "lane", () =>
-		props.saveLane({
-			matchId,
-			laneNumber: draft.lane,
-		}),
-	);
+async function submitDay(): Promise<void> {
+	const matches = dirtyDayMatches.value.map((match) => {
+		const draft = drafts[match.id];
+		const item: {
+			matchId: number;
+			team1Id?: number;
+			team2Id?: number;
+			laneNumber?: number;
+		} = { matchId: match.id };
+		if (canEditTeams(match) && teamsDirty(match)) {
+			item.team1Id = draft.team1;
+			item.team2Id = draft.team2;
+		}
+		if (laneDirty(match)) {
+			item.laneNumber = draft.lane;
+		}
+		return item;
+	});
+	dayPhase.value = "loading";
+	const ok = await props.saveDay({ dayId: props.day.id, matches });
+	if (!ok) {
+		dayPhase.value = "idle";
+		return;
+	}
+	dayPhase.value = "success";
+	window.setTimeout(() => {
+		dayPhase.value = "idle";
+	}, SAVE_FEEDBACK_MS);
 }
 
 function sideName(side: TournamentMatchSide): string {
@@ -596,6 +600,10 @@ function scoreText(match: TournamentMatch): string {
   border: 1px solid var(--app-border);
   border-radius: var(--app-radius-sm);
   background: white;
+  color: var(--app-text);
+  color-scheme: light;
+  font: inherit;
+  padding-inline: 0.5rem;
 }
 
 .lane-select--solo {
@@ -604,6 +612,22 @@ function scoreText(match: TournamentMatch): string {
 
 .team-select {
   width: 7.5rem;
+}
+
+.day-save {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.day-save :deep(.match-validate-btn.p-button) {
+  font-weight: 600;
+  background: var(--app-primary) !important;
+  border-color: var(--app-primary) !important;
+}
+
+.day-save :deep(.match-validate-btn--saved.p-button) {
+  background: #15803d !important;
+  border-color: #15803d !important;
 }
 
 .edit-row .match-validate-btn {

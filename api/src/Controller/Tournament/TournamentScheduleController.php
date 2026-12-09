@@ -6,6 +6,7 @@ namespace App\Controller\Tournament;
 
 use App\Dto\Request\CreateCatchUpMatchRequest;
 use App\Dto\Request\GenerateTournamentDayRequest;
+use App\Dto\Request\UpdateTournamentDayMatchesRequest;
 use App\Dto\Request\UpdateTournamentMatchLaneRequest;
 use App\Dto\Request\UpdateTournamentMatchScoreRequest;
 use App\Dto\Request\UpdateTournamentMatchTeamsRequest;
@@ -65,6 +66,17 @@ final class TournamentScheduleController extends AbstractController
         return $this->http->respond(
             fn () => $this->schedule->closeDay($this->http->user($this->getUser()), $tournamentId, $dayId),
         );
+    }
+
+    #[Route('/api/tournaments/{tournamentId}/days/{dayId}/matches', name: 'api_tournaments_update_day_matches', methods: ['PUT'], requirements: ['tournamentId' => '\d+', 'dayId' => '\d+'])]
+    public function updateDayMatches(int $tournamentId, int $dayId, Request $request): Response
+    {
+        return $this->http->respond(function () use ($tournamentId, $dayId, $request) {
+            /** @var UpdateTournamentDayMatchesRequest $input */
+            $input = $this->http->body($request, UpdateTournamentDayMatchesRequest::class);
+
+            return $this->schedule->updateDayMatches($this->http->user($this->getUser()), $tournamentId, $dayId, $input);
+        });
     }
 
     #[Route('/api/tournaments/{tournamentId}/days/{dayId}', name: 'api_tournaments_delete_day', methods: ['DELETE'], requirements: ['tournamentId' => '\d+', 'dayId' => '\d+'])]

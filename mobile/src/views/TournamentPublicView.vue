@@ -28,8 +28,7 @@
         :playoffs-generated="detail.playoffsGenerated"
         :admin="false"
         :save-score="noopSave"
-        :save-lane="noopSave"
-        :save-teams="noopSave"
+        :save-day="noopSave"
         :delete-day="noopDeleteDay"
       />
       <TournamentRankingPanel v-else :ranking="detail.ranking" />

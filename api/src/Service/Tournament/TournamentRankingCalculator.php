@@ -94,6 +94,13 @@ final class TournamentRankingCalculator
         $home['pointsAgainst'] += $match->score2;
         $away['pointsFor'] += $match->score2;
         $away['pointsAgainst'] += $match->score1;
+        if ($match->score1 === 0 && $match->score2 === 0) {
+            // A 0-0 is a double loss: both teams lose, nobody scores points.
+            ++$home['losses'];
+            ++$away['losses'];
+
+            return;
+        }
         if ($match->score1 === $match->score2) {
             ++$home['draws'];
             ++$away['draws'];

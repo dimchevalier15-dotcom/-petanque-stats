@@ -13,8 +13,7 @@
       :teams="teams"
       :admin="admin"
       :save-score="saveScore"
-      :save-lane="saveLane"
-      :save-teams="saveTeams"
+      :save-day="saveDay"
       :delete-match="day.phase === 'catch_up' ? deleteMatch : undefined"
     />
     <div v-if="showPdf || showAdminDayActions" class="day-actions">
@@ -65,14 +64,14 @@ const props = defineProps<{
 			| { matchId: number; score1: number; score2: number }
 			| { matchId: number; clear: true },
 	) => Promise<boolean>;
-	saveLane: (payload: {
-		matchId: number;
-		laneNumber: number;
-	}) => Promise<boolean>;
-	saveTeams: (payload: {
-		matchId: number;
-		team1Id: number;
-		team2Id: number;
+	saveDay: (payload: {
+		dayId: number;
+		matches: {
+			matchId: number;
+			team1Id?: number;
+			team2Id?: number;
+			laneNumber?: number;
+		}[];
 	}) => Promise<boolean>;
 	deleteMatch?: (matchId: number) => Promise<boolean>;
 }>();
