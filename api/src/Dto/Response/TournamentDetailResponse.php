@@ -11,6 +11,7 @@ final class TournamentDetailResponse
      * @param list<TournamentTeamResponse> $teams
      * @param list<TournamentMemberResponse>|null $members
      * @param list<TournamentDayResponse> $days
+     * @param list<TournamentTeamPlayerResponse> $meleePlayers
      */
     public function __construct(
         public int $id,
@@ -44,6 +45,8 @@ final class TournamentDetailResponse
         public ?int $slovakQualifiersPerGroup = null,
         public ?string $slovakDistribution = null,
         public bool $seedingLocked = false,
+        public ?int $meleeRounds = null,
+        public array $meleePlayers = [],
     ) {
     }
 }

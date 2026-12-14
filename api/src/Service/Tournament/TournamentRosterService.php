@@ -38,29 +38,27 @@ final class TournamentRosterService
         private TournamentTeamPlayerRepository $teamPlayers,
         private TournamentMatchRepository $matches,
         private TournamentDayRepository $days,
-        private TournamentMembershipSyncService $membershipSync,
     ) {
     }
 
     public function addMember(User $actor, int $tournamentId, AddTournamentMemberRequest $input): TournamentDetailResponse
     {
-        if ($input->admin && !$actor->isMaster()) {
-            throw new TournamentAccessException();
-        }
-        $tournament = $input->admin
+        $tournament = $actor->isMaster()
             ? $this->context->requireTournament($tournamentId)
             : $this->context->requireAdmin($actor, $tournamentId);
-        if ($input->admin && !$actor->isMaster()) {
-            throw new TournamentAccessException();
-        }
         $user = $this->users->find($input->userId);
         if (!$user instanceof User) {
             throw new TournamentRuleException('user_not_found', 'User not found.', 422);
         }
-        if ($this->members->findOneByTournamentAndUser($tournament, $user) !== null) {
-            throw new TournamentRuleException('member_exists', 'This user is already a member of the tournament.', 409);
+        $existing = $this->members->findOneByTournamentAndUser($tournament, $user);
+        if ($existing instanceof TournamentMember) {
+            if ($existing->isAdmin()) {
+                throw new TournamentRuleException('member_exists', 'This user is already an administrator of the tournament.', 409);
+            }
+            $existing->setAdmin(true);
+        } else {
+            $this->entityManager->persist(new TournamentMember($tournament, $user, true));
         }
-        $this->entityManager->persist(new TournamentMember($tournament, $user, $input->admin));
         $this->entityManager->flush();
 
         return $this->views->detail($this->viewer($actor, $tournament), $tournament);
@@ -73,10 +71,14 @@ final class TournamentRosterService
         }
         $tournament = $this->context->requireTournament($tournamentId);
         $member = $this->requireMemberUser($tournament, $userId);
-        if ($member->isAdmin() && !$admin && $this->members->countAdmins($tournament) <= 1) {
-            throw new TournamentRuleException('last_admin', 'The tournament must keep at least one administrator.');
+        if (!$admin) {
+            $this->assertKeepsAnAdmin($tournament, $member);
+            $this->entityManager->remove($member);
+            $this->entityManager->flush();
+
+            return $this->views->detail($this->viewer($actor, $tournament), $tournament);
         }
-        $member->setAdmin($admin);
+        $member->setAdmin(true);
         $this->entityManager->flush();
 
         return $this->views->detail($this->viewer($actor, $tournament), $tournament);
@@ -86,16 +88,7 @@ final class TournamentRosterService
     {
         $tournament = $this->context->requireAdmin($actor, $tournamentId);
         $member = $this->requireMemberUser($tournament, $userId);
-        if ($member->isAdmin() && !$actor->isMaster()) {
-            throw new TournamentAccessException();
-        }
-        if ($member->isAdmin() && $this->members->countAdmins($tournament) <= 1) {
-            throw new TournamentRuleException('last_admin', 'The tournament must keep at least one administrator.');
-        }
-        $player = $this->players->findOneByUser($member->getUser());
-        if ($player instanceof Player && $this->teamPlayers->findOneByTournamentAndPlayer($tournament, $player) !== null) {
-            throw new TournamentRuleException('player_still_in_team', 'This member plays in a team and stays in the tournament.', 409);
-        }
+        $this->assertKeepsAnAdmin($tournament, $member);
         $this->entityManager->remove($member);
         $this->entityManager->flush();
 
@@ -105,6 +98,7 @@ final class TournamentRosterService
     public function createTeam(User $actor, int $tournamentId, CreateTournamentTeamRequest $input): TournamentDetailResponse
     {
         $tournament = $this->context->requireAdmin($actor, $tournamentId);
+        $this->assertFixedTeams($tournament);
         if ($tournament->getStatus() === TournamentStatus::FINISHED || $this->days->countForTournament($tournament) > 0) {
             throw new TournamentRuleException('teams_locked', 'Teams cannot be added once the first round has started.', 409);
         }
@@ -144,6 +138,7 @@ final class TournamentRosterService
     public function renameTeam(User $actor, int $tournamentId, int $teamId, RenameTournamentTeamRequest $input): TournamentDetailResponse
     {
         $tournament = $this->context->requireAdmin($actor, $tournamentId);
+        $this->assertFixedTeams($tournament);
         $team = $this->context->requireTeam($tournament, $teamId);
         $name = trim($input->name);
         $this->assertTeamIdentity($name, $this->teamPlayers->countForTeam($team));
@@ -156,6 +151,7 @@ final class TournamentRosterService
     public function deleteTeam(User $actor, int $tournamentId, int $teamId): TournamentDetailResponse
     {
         $tournament = $this->context->requireAdmin($actor, $tournamentId);
+        $this->assertFixedTeams($tournament);
         $team = $this->context->requireTeam($tournament, $teamId);
         if ($this->matches->countReferencingTeam($team) > 0) {
             throw new TournamentRuleException('team_has_matches', 'This team already has matches and cannot be deleted.');
@@ -169,6 +165,7 @@ final class TournamentRosterService
     public function addPlayer(User $actor, int $tournamentId, int $teamId, AddTournamentTeamPlayerRequest $input): TournamentDetailResponse
     {
         $tournament = $this->context->requireAdmin($actor, $tournamentId);
+        $this->assertFixedTeams($tournament);
         $team = $this->context->requireTeam($tournament, $teamId);
         $count = $this->teamPlayers->countForTeam($team);
         if ($count >= $tournament->getMaxPlayersPerTeam()) {
@@ -183,6 +180,7 @@ final class TournamentRosterService
     public function removePlayer(User $actor, int $tournamentId, int $teamId, int $playerId): TournamentDetailResponse
     {
         $tournament = $this->context->requireAdmin($actor, $tournamentId);
+        $this->assertFixedTeams($tournament);
         $team = $this->context->requireTeam($tournament, $teamId);
         $player = $this->requirePlayer($playerId);
         $membership = $this->teamPlayers->findOneByTournamentAndPlayer($tournament, $player);
@@ -197,24 +195,21 @@ final class TournamentRosterService
         return $this->views->detail($actor, $tournament);
     }
 
+    private function assertFixedTeams(Tournament $tournament): void
+    {
+        if ($tournament->getFormat() === TournamentFormat::SUPER_MELEE) {
+            throw new TournamentRuleException('format_not_ready', 'Super Mêlée registers players instead of fixed teams.', 422);
+        }
+    }
+
     private function claimPlayer(Tournament $tournament, int $playerId): Player
     {
         $player = $this->requirePlayer($playerId);
         if ($this->teamPlayers->findOneByTournamentAndPlayer($tournament, $player) !== null) {
             throw new TournamentRuleException('player_already_assigned', 'This player is already in a team of this tournament.', 409);
         }
-        $this->ensureMembership($tournament, $player);
 
         return $player;
-    }
-
-    private function ensureMembership(Tournament $tournament, Player $player): void
-    {
-        $user = $player->getUser();
-        if (!$user instanceof User) {
-            return;
-        }
-        $this->membershipSync->ensureMember($tournament, $user);
     }
 
     private function requirePlayer(int $playerId): Player
@@ -239,6 +234,13 @@ final class TournamentRosterService
         }
 
         return $member;
+    }
+
+    private function assertKeepsAnAdmin(Tournament $tournament, TournamentMember $member): void
+    {
+        if ($member->isAdmin() && $this->members->countAdmins($tournament) <= 1) {
+            throw new TournamentRuleException('last_admin', 'The tournament must keep at least one administrator.');
+        }
     }
 
     private function viewer(User $actor, Tournament $tournament): User

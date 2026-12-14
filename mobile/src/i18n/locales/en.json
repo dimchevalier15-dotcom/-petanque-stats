@@ -2300,6 +2300,12 @@
       "players": "{min} to {max} players per team",
       "minPlayersHint": "The minimum is only a guide. A team can be created with a name only, or with players and no name, then completed later.",
       "teamsHint": "Add teams now or later in the tournament admin. Same rules: name and/or players, up to the per-team maximum.",
+      "meleeTeamSize": "Players per team",
+      "doublette": "Doublette (2 versus 2)",
+      "triplette": "Triplette (3 versus 3)",
+      "meleeRounds": "Number of rounds",
+      "meleeHint": "Teams are drawn again every round. Players are registered afterwards, before the first draw.",
+      "meleePlayersLater": "The tournament can be created with no players. Add them in the admin area until the first round.",
       "teamsEmpty": "No teams yet.",
       "addTeam": "Add to list",
       "editTeam": "Edit team",
@@ -2310,6 +2316,7 @@
         "lanes": "Lanes",
         "rules": "Rules",
         "teams": "Teams",
+        "players": "Players",
         "review": "Summary"
       },
       "errors": {
@@ -2323,7 +2330,8 @@
         "qualifiers": "The number of qualified teams must be 2, 4, 8, 16 or 32.",
         "slovak": "Groups must produce a final phase of 2, 4, 8, 16 or 32 teams, with fewer qualifiers than teams in each group.",
         "lanes": "Enter between 1 and 40 lanes.",
-        "rules": "The rules cannot exceed 8000 characters."
+        "rules": "The rules cannot exceed 8000 characters.",
+        "melee": "Choose doublette or triplette, and a number of rounds between 1 and 30."
       }
     },
     "formats": {
@@ -2361,10 +2369,16 @@
         "name": "Slovak Masters",
         "summary": "Group round-robin, then semi-finals, a final and a third-place match.",
         "detail": "Groups, team counts and qualifiers are set when the tournament is created. Seeding belongs to each entry and is used for the fixed draw."
+      },
+      "super_melee": {
+        "name": "Super Mêlée",
+        "summary": "Players change partners and opponents every round.",
+        "detail": "Doublette or triplette for the whole tournament. The ranking is individual: wins, then point average, then points scored."
       }
     },
     "overview": {
-      "slovak": "{groups} group(s) of {teams} teams, {qualifiers} qualifier(s) per group. {distribution}."
+      "slovak": "{groups} group(s) of {teams} teams, {qualifiers} qualifier(s) per group. {distribution}.",
+      "melee": "{composition}, {rounds} round(s)."
     },
     "status": {
       "upcoming": "Upcoming",
@@ -2438,6 +2452,7 @@
       "phaseNav": "Tournament phase",
       "day": "Day {number}",
       "round": "Round {number}",
+      "meleeRounds": "Rounds",
       "cadrage": "Play-in",
       "mastersOpen": "Groups · round 1",
       "mastersCross": "Groups · crossover",
@@ -2468,6 +2483,9 @@
     },
     "ranking": {
       "empty": "No team in the standings.",
+      "emptyPlayers": "No player in the standings.",
+      "player": "Player",
+      "average": "P.A.",
       "groups": "Groups",
       "group": "Group {number}",
       "mastersHint": "First place is the seed. Second place won the play-off. The green dot marks a qualified team.",
@@ -2507,7 +2525,14 @@
       "present": "Teams present",
       "lanes": "Available lanes",
       "teams": "Teams",
+      "playerList": "Players",
       "playerHint": "The account linked to the player automatically becomes a tournament member.",
+      "addMeleePlayer": "Add a player",
+      "noMeleePlayers": "No registered player.",
+      "meleeCount": "{count} registered player(s)",
+      "meleeReady": "{count} player(s): matches can be generated.",
+      "meleeLocked": "The first round has been generated: the player list is fixed.",
+      "meleeProgress": "Round {done} generated out of {total}.",
       "players": "Add a player",
       "noTeams": "No team.",
       "teamsLocked": "The first round has started. Teams already entered can still be edited.",
@@ -2520,14 +2545,14 @@
       "createPlayer": "Create and add",
       "removeTeam": "Delete team",
       "teamSizeHint": "The minimum of {min} players is only a guide. Enter a name, or at least one player. Maximum: {max}.",
-      "members": "Members",
+      "members": "Administrators",
       "makeAdmin": "Administrator",
       "playoffs": "Play-offs",
       "playoffsHint": "Play-offs for the top 8 (or every team when fewer). Bracket 1-8, 4-5, 2-7, 3-6 with byes when needed. Missing championship matches do not block generation.",
       "playoffsDone": "The bracket is already generated.",
       "playoffsReady": "Every championship day is closed.",
       "playoffsWaiting": "Close every championship day before generating the bracket.",
-      "formatPending": "Match generation for this format is not available yet. Teams, members and settings can already be prepared.",
+      "formatPending": "Match generation for this format is not available yet. Teams, administrators and settings can already be prepared.",
       "roundHint": "Check the current round, then generate the next round yourself.",
       "finishHint": "Every round has been played. You can finish the tournament.",
       "tournamentFinished": "This tournament is finished.",
@@ -2587,7 +2612,7 @@
       "draws_not_allowed": "Draws are not allowed in this tournament.",
       "match_locked": "A later play-off match already has a result.",
       "user_not_found": "This user could not be found.",
-      "member_exists": "This user is already a member.",
+      "member_exists": "This user is already an administrator.",
       "last_admin": "The tournament must keep at least one administrator.",
       "team_has_matches": "This team already has matches and cannot be deleted.",
       "teams_locked": "The first round has started: no more teams can be added.",
@@ -2598,7 +2623,12 @@
       "player_still_in_team": "This member plays in a team and stays in the tournament.",
       "member_not_found": "This user is not a member of the tournament.",
       "unknown_day": "This day could not be found.",
-      "unknown_match": "This match could not be found."
+      "unknown_match": "This match could not be found.",
+      "invalid_melee_size": "Super Mêlée is played in doublette or triplette.",
+      "invalid_melee_rounds": "Enter a number of rounds between 1 and 30.",
+      "melee_incomplete": "{count} player(s) are missing to complete the matches.",
+      "melee_roster_locked": "Players are fixed once the first round is generated.",
+      "melee_player_exists": "This player is already registered."
     }
   }
 }

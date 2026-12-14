@@ -63,10 +63,15 @@ final class TournamentHttp
         } catch (TournamentAccessException) {
             return new JsonResponse(['error' => 'forbidden', 'message' => 'Forbidden.'], 403);
         } catch (TournamentRuleException $exception) {
-            return new JsonResponse([
+            $payload = [
                 'error' => $exception->errorCode,
                 'message' => $exception->getMessage(),
-            ], $exception->statusCode);
+            ];
+            if ($exception->missing !== null) {
+                $payload['missing'] = $exception->missing;
+            }
+
+            return new JsonResponse($payload, $exception->statusCode);
         }
 
         if ($status === 204) {

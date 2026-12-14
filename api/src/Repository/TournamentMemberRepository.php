@@ -57,6 +57,7 @@ final class TournamentMemberRepository extends ServiceEntityRepository
         /** @var list<TournamentMember> $memberships */
         $memberships = $this->createQueryBuilder('membership')
             ->andWhere('membership.tournament = :tournament')
+            ->andWhere('membership.admin = true')
             ->setParameter('tournament', $tournament)
             ->orderBy('membership.createdAt', 'ASC')
             ->getQuery()

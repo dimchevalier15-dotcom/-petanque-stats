@@ -767,6 +767,12 @@ final class TournamentScheduleService
 
     private function assertCanScore(User $user, Tournament $tournament, TournamentMatch $match): void
     {
+        if ($match->getPhase() === TournamentMatchPhase::MELEE) {
+            if ($this->context->viewerIsAdmin($user, $tournament)) {
+                return;
+            }
+            throw new TournamentAccessException();
+        }
         $leftReady = $match->getTeam1() !== null || $match->getFakeTeam1() !== null;
         $rightReady = $match->getTeam2() !== null || $match->getFakeTeam2() !== null;
         if (!$leftReady || !$rightReady) {
@@ -803,6 +809,9 @@ final class TournamentScheduleService
             throw new TournamentRuleException('score_out_of_range', 'Scores must be between 0 and 13.', 422);
         }
         if ($input->score1 === $input->score2) {
+            if ($match->getPhase() === TournamentMatchPhase::MELEE) {
+                throw new TournamentRuleException('draws_not_allowed', 'Draws are not allowed in this tournament.', 422);
+            }
             // 0-0 is a double loss, accepted wherever the bracket does not need a winner.
             if ($input->score1 === 0 && !in_array($match->getPhase(), [TournamentMatchPhase::PLAYOFF, TournamentMatchPhase::KNOCKOUT], true)) {
                 return [0, 0];

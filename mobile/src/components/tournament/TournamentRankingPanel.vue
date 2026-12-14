@@ -18,7 +18,7 @@
       <p class="hint">{{ groupHint }}</p>
     </template>
 
-    <p v-if="visibleRows.length === 0" class="empty">{{ t('tournaments.ranking.empty') }}</p>
+    <p v-if="visibleRows.length === 0" class="empty">{{ melee ? t('tournaments.ranking.emptyPlayers') : t('tournaments.ranking.empty') }}</p>
 
     <div v-else class="table-wrap app-card">
       <table>
@@ -30,15 +30,15 @@
         <thead>
           <tr>
             <th class="col-rank">{{ t('tournaments.ranking.position') }}</th>
-            <th class="col-team">{{ t('tournaments.ranking.team') }}</th>
+            <th class="col-team">{{ melee ? t('tournaments.ranking.player') : t('tournaments.ranking.team') }}</th>
             <th>{{ t('tournaments.ranking.played') }}</th>
             <th>{{ t('tournaments.ranking.wins') }}</th>
-            <th>{{ t('tournaments.ranking.draws') }}</th>
+            <th v-if="!melee">{{ t('tournaments.ranking.draws') }}</th>
             <th>{{ t('tournaments.ranking.losses') }}</th>
-            <th class="col-pts">{{ t('tournaments.ranking.points') }}</th>
+            <th v-if="!melee" class="col-pts">{{ t('tournaments.ranking.points') }}</th>
             <th>{{ t('tournaments.ranking.for') }}</th>
             <th>{{ t('tournaments.ranking.against') }}</th>
-            <th>{{ t('tournaments.ranking.diff') }}</th>
+            <th>{{ melee ? t('tournaments.ranking.average') : t('tournaments.ranking.diff') }}</th>
           </tr>
         </thead>
         <tbody>
@@ -62,9 +62,9 @@
             </td>
             <td>{{ row.played }}</td>
             <td>{{ row.wins }}</td>
-            <td>{{ row.draws }}</td>
+            <td v-if="!melee">{{ row.draws }}</td>
             <td>{{ row.losses }}</td>
-            <td class="col-pts points">{{ row.points }}</td>
+            <td v-if="!melee" class="col-pts points">{{ row.points }}</td>
             <td>{{ row.pointsFor }}</td>
             <td>{{ row.pointsAgainst }}</td>
             <td :class="diffClass(row.pointsDifference)">{{ formatDiff(row.pointsDifference) }}</td>
@@ -86,6 +86,7 @@ const props = defineProps<{
 }>();
 
 const { t } = useI18n();
+const melee = computed(() => props.format === "super_melee");
 const groupHint = computed(() =>
 	props.format === "slovak_masters"
 		? t("tournaments.ranking.slovakHint")

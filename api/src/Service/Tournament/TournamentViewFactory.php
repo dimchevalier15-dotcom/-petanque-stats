@@ -15,6 +15,7 @@ use App\Dto\Response\TournamentStandingResponse;
 use App\Dto\Response\TournamentSummaryResponse;
 use App\Dto\Response\TournamentTeamPlayerResponse;
 use App\Dto\Response\TournamentTeamResponse;
+use App\Entity\Player;
 use App\Entity\Tournament;
 use App\Entity\TournamentDay;
 use App\Entity\TournamentDayFakeTeam;
@@ -28,6 +29,8 @@ use App\Enum\TournamentFormat;
 use App\Enum\TournamentMatchPhase;
 use App\Repository\TournamentDayRepository;
 use App\Repository\TournamentMatchRepository;
+use App\Repository\TournamentMeleeAssignmentRepository;
+use App\Repository\TournamentMeleeEntryRepository;
 use App\Repository\TournamentMemberRepository;
 use App\Repository\TournamentSlovakSlotRepository;
 use App\Repository\TournamentTeamPlayerRepository;
@@ -50,6 +53,10 @@ final class TournamentViewFactory
         private TournamentRoundCompletion $completion,
         private TournamentSlovakSlotRepository $slovakSlots,
         private SlovakMastersRanking $slovakRanking,
+        private TournamentMeleeEntryRepository $meleeEntries,
+        private TournamentMeleeAssignmentRepository $meleeAssignments,
+        private SuperMeleeStandings $meleeStandings,
+        private SuperMeleePlayerLabel $meleeLabels,
     ) {
     }
 
@@ -130,6 +137,8 @@ final class TournamentViewFactory
             $tournament->getSlovakQualifiersPerGroup(),
             $tournament->getSlovakDistribution(),
             $tournament->getFormat() === TournamentFormat::SLOVAK_MASTERS && $this->days->countForTournament($tournament) > 0,
+            $tournament->getMeleeRounds(),
+            $this->meleePlayerResponses($tournament),
         );
     }
 
@@ -147,7 +156,7 @@ final class TournamentViewFactory
 
     public function match(TournamentMatch $match, ?int $viewerTeamId, bool $viewerIsAdmin): TournamentMatchResponse
     {
-        return $this->matchResponse($match, $viewerTeamId, $viewerIsAdmin);
+        return $this->matchResponse($match, $viewerTeamId, $viewerIsAdmin, $this->meleeNamesForMatch($match));
     }
 
     public function ranking(Tournament $tournament): TournamentRankingResponse
@@ -159,6 +168,7 @@ final class TournamentViewFactory
             TournamentFormat::SLOVAK_MASTERS => $this->slovakGroupRanking($tournament),
             TournamentFormat::KNOCKOUT_FULL_RANKING => $this->fullRankingRows($tournament),
             TournamentFormat::CHAMPIONSHIP_SINGLE_PLAYOFFS_8 => $this->championshipRanking($tournament),
+            TournamentFormat::SUPER_MELEE => $this->meleeRanking($tournament),
         };
     }
 
@@ -584,6 +594,101 @@ final class TournamentViewFactory
         return $responses;
     }
 
+    private function meleeRanking(Tournament $tournament): TournamentRankingResponse
+    {
+        $rows = [];
+        foreach ($this->meleeStandings->rank($tournament) as $standing) {
+            $rows[] = new TournamentStandingResponse(
+                $standing->position,
+                $standing->teamId,
+                $standing->teamName,
+                $standing->played,
+                $standing->wins,
+                $standing->draws,
+                $standing->losses,
+                $standing->points,
+                $standing->pointsFor,
+                $standing->pointsAgainst,
+                $standing->pointsDifference,
+                $standing->tieUnresolved,
+                false,
+            );
+        }
+
+        return new TournamentRankingResponse($rows, false);
+    }
+
+    /**
+     * @return list<TournamentTeamPlayerResponse>
+     */
+    private function meleePlayerResponses(Tournament $tournament): array
+    {
+        if ($tournament->getFormat() !== TournamentFormat::SUPER_MELEE) {
+            return [];
+        }
+        $responses = [];
+        foreach ($this->meleeEntries->findForTournament($tournament) as $entry) {
+            $player = $entry->getPlayer();
+            $responses[] = new TournamentTeamPlayerResponse(
+                (int) $player->getId(),
+                $player->getFirstName(),
+                $player->getLastName(),
+                $player->getNickname(),
+                $player->getUser()?->getId(),
+            );
+        }
+
+        return $responses;
+    }
+
+    /**
+     * @return array<int, array{0: string, 1: string}>
+     */
+    private function meleeSideNames(Tournament $tournament): array
+    {
+        if ($tournament->getFormat() !== TournamentFormat::SUPER_MELEE) {
+            return [];
+        }
+        $names = [];
+        foreach ($this->meleeAssignments->playersByMatch($tournament) as $matchId => $sides) {
+            $names[$matchId] = [
+                $this->joinMeleePlayers($sides[1] ?? []),
+                $this->joinMeleePlayers($sides[2] ?? []),
+            ];
+        }
+
+        return $names;
+    }
+
+    /**
+     * @return array{0: string, 1: string}|null
+     */
+    private function meleeNamesForMatch(TournamentMatch $match): ?array
+    {
+        if ($match->getPhase() !== TournamentMatchPhase::MELEE) {
+            return null;
+        }
+        $sides = $this->meleeAssignments->playersForMatch($match);
+
+        return [
+            $this->joinMeleePlayers($sides[1] ?? []),
+            $this->joinMeleePlayers($sides[2] ?? []),
+        ];
+    }
+
+    /**
+     * @param list<Player> $players
+     */
+    private function joinMeleePlayers(array $players): string
+    {
+        $labels = [];
+        foreach ($players as $player) {
+            $labels[] = $this->meleeLabels->of($player);
+        }
+
+        return implode(' / ', $labels);
+    }
+
     private function label(TournamentTeam $team): string
     {
         if (trim($team->getName()) !== '') {
@@ -645,13 +750,18 @@ final class TournamentViewFactory
      */
     private function dayResponses(Tournament $tournament, ?int $viewerTeamId, bool $viewerIsAdmin): array
     {
+        $meleeNames = $this->meleeSideNames($tournament);
         $responses = [];
         foreach ($this->days->findForTournament($tournament) as $day) {
             $matches = [];
             $readyToClose = $day->getPhase() !== TournamentDayPhase::CATCH_UP
                 && $day->getStatus()->value !== 'closed';
             foreach ($this->matches->findForDay($day) as $match) {
-                $matches[] = $this->matchResponse($match, $viewerTeamId, $viewerIsAdmin);
+                $matchId = (int) $match->getId();
+                $names = $match->getPhase() === TournamentMatchPhase::MELEE
+                    ? ($meleeNames[$matchId] ?? ['', ''])
+                    : null;
+                $matches[] = $this->matchResponse($match, $viewerTeamId, $viewerIsAdmin, $names);
             }
             usort($matches, static function (TournamentMatchResponse $left, TournamentMatchResponse $right): int {
                 if ($left->highlighted !== $right->highlighted) {
@@ -701,8 +811,35 @@ final class TournamentViewFactory
         return true;
     }
 
-    private function matchResponse(TournamentMatch $match, ?int $viewerTeamId, bool $viewerIsAdmin): TournamentMatchResponse
-    {
+    /**
+     * @param array{0: string, 1: string}|null $meleeNames
+     */
+    private function matchResponse(
+        TournamentMatch $match,
+        ?int $viewerTeamId,
+        bool $viewerIsAdmin,
+        ?array $meleeNames = null,
+    ): TournamentMatchResponse {
+        if ($meleeNames !== null) {
+            $canScore = $meleeNames[0] !== '' && $meleeNames[1] !== '' && $viewerIsAdmin;
+
+            return new TournamentMatchResponse(
+                (int) $match->getId(),
+                new TournamentMatchSideResponse(null, null, $meleeNames[0], false, null, null),
+                new TournamentMatchSideResponse(null, null, $meleeNames[1], false, null, null),
+                $match->getScore1(),
+                $match->getScore2(),
+                $match->getLaneNumber(),
+                $match->getStatus()->value,
+                $match->isFictional(),
+                $match->getPhase()->value,
+                $match->getPlayoffRound()?->value,
+                $match->getPlayoffSlot(),
+                false,
+                $canScore,
+                $match->getWave(),
+            );
+        }
         $team1Id = $match->getTeam1()?->getId();
         $team2Id = $match->getTeam2()?->getId();
         $highlighted = $viewerTeamId !== null && ($viewerTeamId === $team1Id || $viewerTeamId === $team2Id);

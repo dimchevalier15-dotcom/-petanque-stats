@@ -18,5 +18,6 @@ export interface CreateTournamentRequest {
 	slovakTeamsPerGroup: number | null;
 	slovakQualifiersPerGroup: number | null;
 	slovakDistribution: string | null;
+	meleeRounds: number | null;
 	rules: string | null;
 }

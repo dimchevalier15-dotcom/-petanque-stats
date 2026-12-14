@@ -14,6 +14,8 @@ import {
 	isSlovakKnockoutSize,
 	PLAYOFF_QUALIFIER_OPTIONS,
 	slovakQualifiedCount,
+	MELEE_ROUNDS_MAX,
+	MELEE_ROUNDS_MIN,
 	SWISS_ROUNDS_MAX,
 	SWISS_ROUNDS_MIN,
 	TOURNAMENT_RULES_MAX,
@@ -36,6 +38,8 @@ export function emptyTournamentCreateDraft(): TournamentCreateDraft {
 		slovakTeamsPerGroup: 8,
 		slovakQualifiersPerGroup: 4,
 		slovakDistribution: "fixed_seeding",
+		meleeTeamSize: 2,
+		meleeRounds: null,
 		numberOfLanes: 8,
 		excludedText: "",
 		startsAt: "",
@@ -63,6 +67,8 @@ export function visibleFormatFields(
 			return ["masters"];
 		case "slovak_masters":
 			return ["slovak"];
+		case "super_melee":
+			return ["melee"];
 	}
 }
 
@@ -88,6 +94,17 @@ export function applyTournamentFormat(
 	}
 	if (!formatUsesWinPoints(format)) {
 		next.pointsForWin = 1;
+	}
+	if (format === "super_melee") {
+		if (next.meleeTeamSize !== 2 && next.meleeTeamSize !== 3) {
+			next.meleeTeamSize = 2;
+		}
+		if (
+			next.meleeRounds === null ||
+			!isIntInRange(next.meleeRounds, MELEE_ROUNDS_MIN, MELEE_ROUNDS_MAX)
+		) {
+			next.meleeRounds = 5;
+		}
 	}
 	if (format === "slovak_masters") {
 		if (!Number.isInteger(next.slovakGroupCount) || next.slovakGroupCount < 1) {
@@ -173,8 +190,8 @@ export function tournamentCreatePayload(
 		name: draft.name.trim(),
 		description: trimToNull(draft.description),
 		administratorUserIds: draft.admins.map((admin) => admin.id),
-		minPlayersPerTeam: draft.minPlayers,
-		maxPlayersPerTeam: draft.maxPlayers,
+		minPlayersPerTeam: format === "super_melee" ? draft.meleeTeamSize : draft.minPlayers,
+		maxPlayersPerTeam: format === "super_melee" ? draft.meleeTeamSize : draft.maxPlayers,
 		pointsForWin: formatUsesWinPoints(format) ? draft.pointsForWin : 1,
 		pointsForDraw: 0,
 		drawsAllowed: false,
@@ -195,6 +212,7 @@ export function tournamentCreatePayload(
 		slovakQualifiersPerGroup:
 			format === "slovak_masters" ? draft.slovakQualifiersPerGroup : null,
 		slovakDistribution: format === "slovak_masters" ? draft.slovakDistribution : null,
+		meleeRounds: format === "super_melee" ? draft.meleeRounds : null,
 		rules: trimToNull(draft.rules),
 	};
 }
@@ -250,6 +268,14 @@ function validateFormat(
 	}
 	if (draft.format === "slovak_masters" && !isCoherentSlovakDraft(draft)) {
 		return "slovak";
+	}
+	if (
+		draft.format === "super_melee" &&
+		(draft.meleeRounds === null ||
+			!isIntInRange(draft.meleeRounds, MELEE_ROUNDS_MIN, MELEE_ROUNDS_MAX) ||
+			(draft.meleeTeamSize !== 2 && draft.meleeTeamSize !== 3))
+	) {
+		return "melee";
 	}
 	return null;
 }

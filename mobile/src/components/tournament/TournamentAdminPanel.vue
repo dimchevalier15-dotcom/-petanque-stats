@@ -32,10 +32,20 @@
       </template>
       <template v-else>
         <p class="hint">{{ t('tournaments.admin.roundHint') }}</p>
+        <p v-if="melee" class="hint">
+          {{ t('tournaments.admin.meleeProgress', { done: detail.days.length, total: detail.meleeRounds ?? 0 }) }}
+        </p>
+        <p v-if="melee && meleeMissing > 0" class="hint">
+          {{ t('tournaments.errors.melee_incomplete', { count: meleeMissing }) }}
+        </p>
+        <p v-else-if="melee && detail.days.length < (detail.meleeRounds ?? 0)" class="hint">
+          {{ t('tournaments.admin.meleeReady', { count: detail.meleePlayers.length }) }}
+        </p>
         <Button
           type="button"
           :label="t('tournaments.actions.generateRound')"
           :loading="roundBusy"
+          :disabled="melee && (meleeMissing > 0 || detail.days.length >= (detail.meleeRounds ?? 0))"
           @click="generateRound"
         />
       </template>
@@ -75,7 +85,50 @@
       <Button :label="t('tournaments.actions.generate')" :loading="busy" @click="generate" />
     </section>
 
-    <section v-show="activeSection === 'teams'" class="teams-section">
+    <section v-show="activeSection === 'teams' && melee" class="teams-section">
+      <header class="teams-toolbar">
+        <p class="hint">{{ t('tournaments.admin.meleeCount', { count: detail.meleePlayers.length }) }}</p>
+        <Button
+          v-if="meleeRosterOpen"
+          type="button"
+          class="teams-add"
+          icon="pi pi-plus"
+          rounded
+          :aria-label="t('tournaments.admin.addMeleePlayer')"
+          :aria-expanded="showMeleeAdd"
+          @click="showMeleeAdd = !showMeleeAdd"
+        />
+      </header>
+      <p v-if="meleeMissing > 0" class="hint">{{ t('tournaments.errors.melee_incomplete', { count: meleeMissing }) }}</p>
+      <p v-else class="hint">{{ t('tournaments.admin.meleeReady', { count: detail.meleePlayers.length }) }}</p>
+      <p v-if="!meleeRosterOpen" class="hint">{{ t('tournaments.admin.meleeLocked') }}</p>
+      <div v-if="meleeRosterOpen && showMeleeAdd" class="team-create app-card melee-card">
+        <TournamentPlayerAdd
+          :placeholder="t('tournaments.admin.players')"
+          :exclude-ids="meleePlayerIds"
+          @select="addMeleePlayer"
+          @error="fail"
+        />
+      </div>
+      <p v-if="detail.meleePlayers.length === 0" class="empty-teams app-card melee-card">{{ t('tournaments.admin.noMeleePlayers') }}</p>
+      <ul v-else class="player-list app-card melee-card">
+        <li v-for="player in detail.meleePlayers" :key="player.id" class="player-line">
+          <span class="player-name">{{ player.firstName }} {{ player.lastName }}</span>
+          <span v-if="player.nickname" class="player-nick">{{ player.nickname }}</span>
+          <Button
+            v-if="meleeRosterOpen"
+            type="button"
+            icon="pi pi-times"
+            text
+            rounded
+            :aria-label="t('tournaments.actions.remove')"
+            @click="removeMeleePlayer(player.id)"
+          />
+        </li>
+      </ul>
+    </section>
+
+    <section v-show="activeSection === 'teams' && !melee" class="teams-section">
       <header class="teams-toolbar">
         <p class="hint">{{ t('tournaments.admin.playerHint') }}</p>
         <Button
@@ -183,16 +236,12 @@
         <InputText v-model="memberQuery" :placeholder="t('tournaments.fields.adminSearch')" fluid />
         <Button type="button" outlined :label="t('tournaments.actions.search')" @click="searchMembers" />
       </div>
-      <button v-for="user in memberResults" :key="user.id" type="button" class="pick" @click="addMember(user.id, false)">
+      <button v-for="user in memberResults" :key="user.id" type="button" class="pick" @click="addMember(user.id)">
         {{ user.email }}
       </button>
       <article v-for="member in detail.members ?? []" :key="member.userId" class="member">
         <span>{{ member.email }}</span>
-        <label v-if="isMaster" class="check">
-          <input type="checkbox" :checked="member.admin" @change="toggleAdmin(member.userId, !member.admin)" />
-          <span>{{ t('tournaments.admin.makeAdmin') }}</span>
-        </label>
-        <span v-else-if="member.admin">{{ t('tournaments.admin.makeAdmin') }}</span>
+        <span>{{ t('tournaments.admin.makeAdmin') }}</span>
         <Button type="button" :label="t('tournaments.actions.remove')" text @click="removeMember(member.userId)" />
       </article>
     </section>
@@ -248,7 +297,7 @@
         <span>{{ t('tournaments.fields.description') }}</span>
         <InputText v-model="settings.description" fluid />
       </label>
-      <div class="pair">
+      <div v-if="!melee" class="pair">
         <label class="app-field">
           <span>{{ t('tournaments.fields.minPlayers') }}</span>
           <InputText v-model.number="settings.minPlayersPerTeam" type="number" min="1" fluid />
@@ -258,7 +307,11 @@
           <InputText v-model.number="settings.maxPlayersPerTeam" type="number" min="1" fluid />
         </label>
       </div>
-      <p class="hint">{{ t('tournaments.createFlow.minPlayersHint') }}</p>
+      <p v-if="!melee" class="hint">{{ t('tournaments.createFlow.minPlayersHint') }}</p>
+      <p v-else class="hint">
+        {{ detail.maxPlayersPerTeam === 3 ? t('tournaments.createFlow.triplette') : t('tournaments.createFlow.doublette') }}
+        · {{ t('tournaments.createFlow.meleeRounds') }} : {{ detail.meleeRounds }}
+      </p>
       <label v-if="championship" class="app-field">
         <span>{{ t('tournaments.fields.pointsWin') }}</span>
         <InputText v-model.number="settings.pointsForWin" type="number" min="0" fluid />
@@ -320,12 +373,12 @@ import Textarea from "primevue/textarea";
 import { computed, nextTick, reactive, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRouter } from "vue-router";
-import { useIsAdmin } from "../../composables/useIsAdmin";
 import type { Player } from "../../models/Player";
 import type { TournamentDetail } from "../../models/TournamentDetail";
 import { isChampionshipFormat } from "../../models/TournamentFormat";
 import { tournamentsService } from "../../services/tournaments";
 import { useToast } from "primevue/usetoast";
+import { meleePlayersMissing } from "../../utils/meleeRoster";
 import { tournamentErrorMessage } from "../../utils/tournamentError";
 import {
 	parseLaneNumbers,
@@ -355,7 +408,6 @@ const emit = defineEmits<{
 const { t, te } = useI18n();
 const router = useRouter();
 const toast = useToast();
-const isMaster = useIsAdmin();
 const sectionTrack = ref<HTMLElement | null>(null);
 const activeSection = ref<AdminSection>("share");
 const publicUrl = computed(() => buildTournamentPublicUrl(props.detail.publicUuid));
@@ -367,6 +419,7 @@ const catchUpTeam1Id = ref(0);
 const catchUpTeam2Id = ref(0);
 const catchUpLane = ref(1);
 const showCreateTeam = ref(false);
+const showMeleeAdd = ref(false);
 const createFormReset = ref(0);
 const createTeamBusy = ref(false);
 const present = reactive<Record<number, boolean>>({});
@@ -395,11 +448,26 @@ const settings = reactive({
 });
 
 const championship = computed(() => isChampionshipFormat(props.detail.format));
+const melee = computed(() => props.detail.format === "super_melee");
+const meleeMissing = computed(() =>
+	melee.value
+		? meleePlayersMissing(props.detail.meleePlayers.length, props.detail.maxPlayersPerTeam)
+		: 0,
+);
+const meleeRosterOpen = computed(
+	() => melee.value && props.detail.status !== "finished" && props.detail.days.length === 0,
+);
+const meleePlayerIds = computed(() => props.detail.meleePlayers.map((player) => player.id));
 const sections = computed(() => {
 	const items = [
 		{ id: "share" as const, label: t("tournaments.admin.shareTab") },
 		{ id: "schedule" as const, label: t("tournaments.admin.schedule") },
-		{ id: "teams" as const, label: t("tournaments.admin.teams") },
+		{
+			id: "teams" as const,
+			label: props.detail.format === "super_melee"
+				? t("tournaments.admin.playerList")
+				: t("tournaments.admin.teams"),
+		},
 		{ id: "members" as const, label: t("tournaments.admin.members") },
 		{ id: "playoffs" as const, label: t("tournaments.admin.playoffs") },
 		{ id: "settings" as const, label: t("tournaments.admin.settings") },
@@ -648,6 +716,23 @@ async function createTeamFromForm(payload: {
 	}
 }
 
+async function addMeleePlayer(player: Player): Promise<void> {
+	try {
+		emit("updated", await tournamentsService.addMeleePlayer(props.detail.id, player.id));
+		showMeleeAdd.value = false;
+	} catch (error) {
+		fail(error);
+	}
+}
+
+async function removeMeleePlayer(playerId: number): Promise<void> {
+	try {
+		emit("updated", await tournamentsService.removeMeleePlayer(props.detail.id, playerId));
+	} catch (error) {
+		fail(error);
+	}
+}
+
 async function addPlayer(teamId: number, playerId: number): Promise<void> {
 	try {
 		emit(
@@ -730,25 +815,14 @@ async function searchMembers(): Promise<void> {
 	}
 }
 
-async function addMember(userId: number, admin: boolean): Promise<void> {
+async function addMember(userId: number): Promise<void> {
 	try {
 		emit(
 			"updated",
-			await tournamentsService.addMember(props.detail.id, userId, admin),
+			await tournamentsService.addMember(props.detail.id, userId, true),
 		);
 		memberResults.value = [];
 		memberQuery.value = "";
-	} catch (error) {
-		fail(error);
-	}
-}
-
-async function toggleAdmin(userId: number, admin: boolean): Promise<void> {
-	try {
-		emit(
-			"updated",
-			await tournamentsService.updateMember(props.detail.id, userId, admin),
-		);
 	} catch (error) {
 		fail(error);
 	}
@@ -945,6 +1019,12 @@ async function saveSettings(): Promise<void> {
 .empty-teams {
   padding: 0;
   overflow: hidden;
+}
+
+.team-create.melee-card,
+.player-list.melee-card,
+.empty-teams.melee-card {
+  padding: var(--app-space-md);
 }
 
 .team-create-title {

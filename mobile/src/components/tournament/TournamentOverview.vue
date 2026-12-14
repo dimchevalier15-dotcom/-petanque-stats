@@ -2,6 +2,7 @@
   <section class="overview app-card">
     <p class="format">{{ formatName }}</p>
     <p v-if="slovakSummary" class="text">{{ slovakSummary }}</p>
+    <p v-if="meleeSummary" class="text">{{ meleeSummary }}</p>
     <p v-if="description" class="text">{{ description }}</p>
     <div v-if="rules" class="rules-block">
       <h2>{{ t('tournaments.createFlow.rulesLabel') }}</h2>
@@ -22,6 +23,8 @@ const props = defineProps<{
 	slovakTeamsPerGroup?: number | null;
 	slovakQualifiersPerGroup?: number | null;
 	slovakDistribution?: string | null;
+	meleeRounds?: number | null;
+	playersPerTeam?: number | null;
 }>();
 
 const { t, te } = useI18n();
@@ -47,6 +50,19 @@ const slovakSummary = computed(() => {
 		teams: props.slovakTeamsPerGroup,
 		qualifiers: props.slovakQualifiersPerGroup,
 		distribution,
+	});
+});
+const meleeSummary = computed(() => {
+	if (props.format !== "super_melee" || props.meleeRounds == null || props.playersPerTeam == null) {
+		return "";
+	}
+	const composition =
+		props.playersPerTeam === 3
+			? t("tournaments.createFlow.triplette")
+			: t("tournaments.createFlow.doublette");
+	return t("tournaments.overview.melee", {
+		composition,
+		rounds: props.meleeRounds,
 	});
 });
 </script>

@@ -10,4 +10,5 @@ enum TournamentMatchPhase: string
     case PLAYOFF = 'playoff';
     case SWISS = 'swiss';
     case KNOCKOUT = 'knockout';
+    case MELEE = 'melee';
 }

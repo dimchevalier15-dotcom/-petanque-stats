@@ -72,12 +72,20 @@ final class TournamentCatalogService
         $format = $this->format($input->format);
         $this->formats->assertDrawsDisabled($input->drawsAllowed);
         $this->formats->assertNoDrawPoints($input->pointsForDraw);
+        $minPlayers = $input->minPlayersPerTeam;
+        $maxPlayers = $input->maxPlayersPerTeam;
+        $meleeRounds = null;
+        if ($format === TournamentFormat::SUPER_MELEE) {
+            $minPlayers = $this->formats->meleeTeamSize($minPlayers, $maxPlayers);
+            $maxPlayers = $minPlayers;
+            $meleeRounds = $this->formats->meleeRounds($input->meleeRounds);
+        }
         $excluded = $this->lanes->normalizeExcluded($input->excludedLaneNumbers);
         $tournament = new Tournament(
             trim($input->name),
             $this->nullableText($input->description),
-            $input->minPlayersPerTeam,
-            $input->maxPlayersPerTeam,
+            $minPlayers,
+            $maxPlayers,
             $input->pointsForWin,
             0,
             false,
@@ -91,6 +99,9 @@ final class TournamentCatalogService
             $this->formats->playoffQualifiers($format, $input->playoffQualifiers),
             $this->nullableText($input->rules),
         );
+        if ($meleeRounds !== null) {
+            $tournament->configureMelee($meleeRounds);
+        }
         if ($format === TournamentFormat::SLOVAK_MASTERS) {
             $slovak = $this->slovakSettings(
                 $input->slovakGroupCount,
@@ -118,6 +129,10 @@ final class TournamentCatalogService
     public function update(User $user, int $tournamentId, UpdateTournamentRequest $input): TournamentDetailResponse
     {
         $tournament = $this->context->requireAdmin($user, $tournamentId);
+        if ($tournament->getFormat() === TournamentFormat::SUPER_MELEE) {
+            $input->minPlayersPerTeam = $tournament->getMinPlayersPerTeam();
+            $input->maxPlayersPerTeam = $tournament->getMaxPlayersPerTeam();
+        }
         $this->assertSettings($input->minPlayersPerTeam, $input->maxPlayersPerTeam, $input->startsAt, $input->endsAt);
         $this->formats->assertDrawsDisabled($input->drawsAllowed);
         $tournament->updateSettings(

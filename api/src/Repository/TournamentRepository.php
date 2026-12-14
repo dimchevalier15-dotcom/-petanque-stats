@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Repository;
 
 use App\Entity\Tournament;
+use App\Entity\TournamentMeleeEntry;
 use App\Entity\TournamentMember;
 use App\Entity\TournamentTeamPlayer;
 use App\Entity\User;
@@ -66,10 +67,12 @@ final class TournamentRepository extends ServiceEntityRepository
     {
         /** @var list<Tournament> $tournaments */
         $tournaments = $this->createQueryBuilder('t')
-            ->leftJoin(TournamentMember::class, 'membership', 'WITH', 'membership.tournament = t AND membership.user = :user')
+            ->leftJoin(TournamentMember::class, 'membership', 'WITH', 'membership.tournament = t AND membership.user = :user AND membership.admin = true')
             ->leftJoin(TournamentTeamPlayer::class, 'roster', 'WITH', 'roster.tournament = t')
             ->leftJoin('roster.player', 'player', 'WITH', 'player.user = :user')
-            ->andWhere('membership.id IS NOT NULL OR player.id IS NOT NULL')
+            ->leftJoin(TournamentMeleeEntry::class, 'melee', 'WITH', 'melee.tournament = t')
+            ->leftJoin('melee.player', 'meleePlayer', 'WITH', 'meleePlayer.user = :user')
+            ->andWhere('membership.id IS NOT NULL OR player.id IS NOT NULL OR meleePlayer.id IS NOT NULL')
             ->setParameter('user', $user)
             ->distinct()
             ->orderBy('t.createdAt', 'DESC')

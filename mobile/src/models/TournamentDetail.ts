@@ -2,7 +2,7 @@ import type { TournamentDay } from "./TournamentDay";
 import type { TournamentMember } from "./TournamentMember";
 import type { TournamentStanding } from "./TournamentStanding";
 import type { TournamentSummary } from "./TournamentSummary";
-import type { TournamentTeam } from "./TournamentTeam";
+import type { TournamentTeam, TournamentTeamPlayer } from "./TournamentTeam";
 
 export interface TournamentDetail extends TournamentSummary {
 	publicUuid: string;
@@ -19,6 +19,8 @@ export interface TournamentDetail extends TournamentSummary {
 	slovakTeamsPerGroup: number | null;
 	slovakQualifiersPerGroup: number | null;
 	slovakDistribution: string | null;
+	meleeRounds: number | null;
+	meleePlayers: TournamentTeamPlayer[];
 	seedingLocked: boolean;
 	rules: string | null;
 	viewerIsAdmin: boolean;

@@ -38,7 +38,7 @@
 
       <template v-if="championshipTabDays.length">
         <p v-if="playoffDays.length" class="section-label championship-label">{{ t('tournaments.matches.championship') }}</p>
-        <nav class="coach-subsegments" role="tablist" :aria-label="t('tournaments.matches.championship')">
+        <nav class="coach-subsegments" role="tablist" :aria-label="roundNavLabel">
           <div ref="championshipTrack" class="coach-subsegments-track">
             <button
               v-for="day in championshipTabDays"
@@ -131,7 +131,7 @@
       </template>
 
       <template v-else-if="championshipTabDays.length">
-        <nav class="coach-subsegments" role="tablist" :aria-label="t('tournaments.matches.championship')">
+        <nav class="coach-subsegments" role="tablist" :aria-label="roundNavLabel">
           <div ref="championshipTrack" class="coach-subsegments-track">
             <button
               v-for="day in championshipTabDays"
@@ -227,7 +227,8 @@ const championshipDays = computed(() =>
 			day.phase === "championship" ||
 			day.phase === "swiss" ||
 			day.phase === "knockout" ||
-			day.phase === "group",
+			day.phase === "group" ||
+			day.phase === "melee",
 	),
 );
 const playoffDays = computed(() =>
@@ -246,6 +247,12 @@ const championshipTabDays = computed(() => {
 	}
 	return days;
 });
+const roundNavLabel = computed(() =>
+	championshipTabDays.value.length > 0 &&
+	championshipTabDays.value.every((day) => day.phase === "melee")
+		? t("tournaments.matches.meleeRounds")
+		: t("tournaments.matches.championship"),
+);
 const visiblePlayoffDays = computed(() =>
 	playoffDays.value.filter((day) => day.matches.length > 0),
 );
@@ -420,7 +427,7 @@ function dayTabTitle(day: TournamentDay): string {
 		}
 		return t("tournaments.matches.round", { number: day.number });
 	}
-	if (day.phase === "swiss") {
+	if (day.phase === "swiss" || day.phase === "melee") {
 		return t("tournaments.matches.round", { number: day.number });
 	}
 	return t("tournaments.matches.day", { number: day.number });

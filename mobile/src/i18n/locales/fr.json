@@ -2325,6 +2325,12 @@
       "players": "De {min} à {max} joueurs par équipe",
       "minPlayersHint": "Le minimum est indicatif. Une équipe peut être créée avec un nom seul, ou avec des joueurs sans nom, puis complétée plus tard.",
       "teamsHint": "Ajoutez des équipes maintenant ou plus tard dans l'administration du tournoi. Mêmes règles : nom et/ou joueurs, dans la limite du maximum par équipe.",
+      "meleeTeamSize": "Joueurs par équipe",
+      "doublette": "Doublette (2 contre 2)",
+      "triplette": "Triplette (3 contre 3)",
+      "meleeRounds": "Nombre de tours",
+      "meleeHint": "Les équipes sont tirées au sort à chaque tour. Les joueurs s'inscrivent ensuite, avant le premier tirage.",
+      "meleePlayersLater": "Le tournoi peut être créé sans joueur. Vous les ajouterez dans l'administration, jusqu'au premier tour.",
       "teamsEmpty": "Aucune équipe pour l'instant.",
       "addTeam": "Ajouter à la liste",
       "editTeam": "Modifier l'équipe",
@@ -2335,6 +2341,7 @@
         "lanes": "Terrains",
         "rules": "Règles",
         "teams": "Équipes",
+        "players": "Joueurs",
         "review": "Récapitulatif"
       },
       "errors": {
@@ -2348,7 +2355,8 @@
         "qualifiers": "Le nombre d'équipes qualifiées doit être 2, 4, 8, 16 ou 32.",
         "slovak": "Les groupes doivent laisser un tableau de 2, 4, 8, 16 ou 32 qualifiés, avec moins de qualifiés que d'équipes par groupe.",
         "lanes": "Indiquez entre 1 et 40 terrains.",
-        "rules": "Les règles ne peuvent pas dépasser 8000 caractères."
+        "rules": "Les règles ne peuvent pas dépasser 8000 caractères.",
+        "melee": "Indiquez une doublette ou une triplette, et un nombre de tours entre 1 et 30."
       }
     },
     "formats": {
@@ -2386,10 +2394,16 @@
         "name": "Masters slovaques",
         "summary": "Championnat par groupes, puis demi-finales, finale et match pour la troisième place.",
         "detail": "Le nombre de groupes, d'équipes et de qualifiés se règle à la création. Les équipes sont d'un seul joueur si vous le choisissez. Le seeding de chaque inscription sert à la répartition fixe."
+      },
+      "super_melee": {
+        "name": "Super Mêlée",
+        "summary": "Les joueurs changent de partenaires et d'adversaires à chaque tour.",
+        "detail": "Doublette ou triplette pour tout le tournoi. Le classement est individuel : victoires, puis point-average, puis points marqués."
       }
     },
     "overview": {
-      "slovak": "{groups} groupe(s) de {teams} équipes, {qualifiers} qualifié(s) par groupe. {distribution}."
+      "slovak": "{groups} groupe(s) de {teams} équipes, {qualifiers} qualifié(s) par groupe. {distribution}.",
+      "melee": "{composition}, {rounds} tour(s)."
     },
     "status": {
       "upcoming": "À venir",
@@ -2463,6 +2477,7 @@
       "phaseNav": "Phase du tournoi",
       "day": "Journée {number}",
       "round": "Tour {number}",
+      "meleeRounds": "Tours",
       "cadrage": "Cadrage",
       "mastersOpen": "Poules · 1er tour",
       "mastersCross": "Poules · croisement",
@@ -2493,6 +2508,9 @@
     },
     "ranking": {
       "empty": "Aucune équipe au classement.",
+      "emptyPlayers": "Aucun joueur au classement.",
+      "player": "Joueur",
+      "average": "P.A.",
       "groups": "Poules",
       "group": "Groupe {number}",
       "mastersHint": "La première est tête de série. La deuxième a gagné le barrage. Le point vert marque une équipe qualifiée.",
@@ -2532,7 +2550,14 @@
       "present": "Équipes présentes",
       "lanes": "Terrains disponibles",
       "teams": "Équipes",
+      "playerList": "Joueurs",
       "playerHint": "Le compte lié au joueur devient automatiquement membre du tournoi.",
+      "addMeleePlayer": "Ajouter un joueur",
+      "noMeleePlayers": "Aucun joueur inscrit.",
+      "meleeCount": "{count} joueur(s) inscrit(s)",
+      "meleeReady": "{count} joueur(s) : les matchs peuvent être générés.",
+      "meleeLocked": "Le premier tour est généré : la liste des joueurs est figée.",
+      "meleeProgress": "Tour {done} généré sur {total}.",
       "players": "Ajouter un joueur",
       "noTeams": "Aucune équipe.",
       "teamsLocked": "Le premier tour est commencé. Les équipes déjà inscrites peuvent encore être modifiées.",
@@ -2545,14 +2570,14 @@
       "createPlayer": "Créer et ajouter",
       "removeTeam": "Supprimer l'équipe",
       "teamSizeHint": "Le minimum de {min} joueur est indicatif. Indiquez un nom, ou au moins un joueur. Maximum : {max}.",
-      "members": "Membres",
+      "members": "Administrateurs",
       "makeAdmin": "Administrateur",
       "playoffs": "Play-offs",
       "playoffsHint": "Play-offs sur les 8 premières places (ou toutes les équipes si moins de 8). Tableau 1-8, 4-5, 2-7, 3-6 avec byes si besoin. Les matchs non joués n’empêchent pas la génération.",
       "playoffsDone": "Le tableau est déjà généré.",
       "playoffsReady": "Toutes les journées de championnat sont clôturées.",
       "playoffsWaiting": "Clôturez toutes les journées de championnat avant de générer le tableau.",
-      "formatPending": "La génération des rencontres de ce format n'est pas encore disponible. Les équipes, les membres et les paramètres peuvent déjà être préparés.",
+      "formatPending": "La génération des rencontres de ce format n'est pas encore disponible. Les équipes, les administrateurs et les paramètres peuvent déjà être préparés.",
       "roundHint": "Vérifiez les résultats du tour en cours, puis générez explicitement le tour suivant.",
       "finishHint": "Tous les tours sont joués. Vous pouvez terminer le tournoi.",
       "tournamentFinished": "Ce tournoi est terminé.",
@@ -2612,7 +2637,7 @@
       "draws_not_allowed": "Les matchs nuls ne sont pas autorisés dans ce tournoi.",
       "match_locked": "Un match suivant du tableau a déjà un résultat.",
       "user_not_found": "Cet utilisateur est introuvable.",
-      "member_exists": "Cet utilisateur est déjà membre.",
+      "member_exists": "Cet utilisateur est déjà administrateur.",
       "last_admin": "Le tournoi doit conserver au moins un administrateur.",
       "team_has_matches": "Cette équipe a déjà des matchs et ne peut pas être supprimée.",
       "teams_locked": "Le premier tour est commencé : on ne peut plus ajouter d'équipe.",
@@ -2623,7 +2648,12 @@
       "player_still_in_team": "Ce membre joue dans une équipe et reste inscrit au tournoi.",
       "member_not_found": "Cet utilisateur n'est pas membre du tournoi.",
       "unknown_day": "Cette journée est introuvable.",
-      "unknown_match": "Ce match est introuvable."
+      "unknown_match": "Ce match est introuvable.",
+      "invalid_melee_size": "Le Super Mêlée se joue en doublette ou en triplette.",
+      "invalid_melee_rounds": "Indiquez un nombre de tours entre 1 et 30.",
+      "melee_incomplete": "Il manque {count} joueur(s) pour constituer des matchs complets.",
+      "melee_roster_locked": "Les joueurs sont figés dès que le premier tour est généré.",
+      "melee_player_exists": "Ce joueur est déjà inscrit."
     }
   }
 }

@@ -12,6 +12,7 @@ use App\Dto\Request\RenameTournamentTeamRequest;
 use App\Dto\Request\UpdateTournamentTeamSeedingRequest;
 use App\Dto\Request\UpdateTournamentMemberRequest;
 use App\Dto\Request\UpdateTournamentRequest;
+use App\Service\Tournament\SuperMeleeRosterService;
 use App\Service\Tournament\TournamentCatalogService;
 use App\Service\Tournament\TournamentRosterService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -25,6 +26,7 @@ final class TournamentController extends AbstractController
         private TournamentHttp $http,
         private TournamentCatalogService $catalog,
         private TournamentRosterService $roster,
+        private SuperMeleeRosterService $meleeRoster,
     ) {
     }
 
@@ -108,6 +110,25 @@ final class TournamentController extends AbstractController
     {
         return $this->http->respond(
             fn () => $this->roster->removeMember($this->http->user($this->getUser()), $tournamentId, $userId),
+        );
+    }
+
+    #[Route('/api/tournaments/{tournamentId}/melee-players', name: 'api_tournaments_add_melee_player', methods: ['POST'], requirements: ['tournamentId' => '\d+'])]
+    public function addMeleePlayer(int $tournamentId, Request $request): Response
+    {
+        return $this->http->respond(function () use ($tournamentId, $request) {
+            /** @var AddTournamentTeamPlayerRequest $input */
+            $input = $this->http->body($request, AddTournamentTeamPlayerRequest::class);
+
+            return $this->meleeRoster->addPlayer($this->http->user($this->getUser()), $tournamentId, $input);
+        }, 201);
+    }
+
+    #[Route('/api/tournaments/{tournamentId}/melee-players/{playerId}', name: 'api_tournaments_remove_melee_player', methods: ['DELETE'], requirements: ['tournamentId' => '\d+', 'playerId' => '\d+'])]
+    public function removeMeleePlayer(int $tournamentId, int $playerId): Response
+    {
+        return $this->http->respond(
+            fn () => $this->meleeRoster->removePlayer($this->http->user($this->getUser()), $tournamentId, $playerId),
         );
     }
 

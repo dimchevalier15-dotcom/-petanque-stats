@@ -37,6 +37,7 @@ describe("visibleFormatFields", () => {
 		expect(visibleFormatFields("iba_swiss")).toEqual(["swissRounds"]);
 		expect(visibleFormatFields("masters")).toEqual(["masters"]);
 		expect(visibleFormatFields("slovak_masters")).toEqual(["slovak"]);
+		expect(visibleFormatFields("super_melee")).toEqual(["melee"]);
 	});
 
 	it("never offers a draw configuration", () => {
@@ -199,5 +200,21 @@ describe("tournamentCreatePayload", () => {
 		const championship = tournamentCreatePayload(readyDraft());
 		expect(championship.slovakGroupCount).toBeNull();
 		expect(championship.slovakDistribution).toBeNull();
+		expect(championship.meleeRounds).toBeNull();
+	});
+
+	it("stores Super Mêlée composition and round count", () => {
+		const melee = applyTournamentFormat(readyDraft(), "super_melee");
+		melee.meleeTeamSize = 3;
+		melee.meleeRounds = 6;
+		expect(validateTournamentCreateStep("format", melee)).toBeNull();
+		const payload = tournamentCreatePayload(melee);
+		expect(payload.format).toBe("super_melee");
+		expect(payload.minPlayersPerTeam).toBe(3);
+		expect(payload.maxPlayersPerTeam).toBe(3);
+		expect(payload.meleeRounds).toBe(6);
+		expect(payload.swissRounds).toBeNull();
+		expect(validateTournamentCreateStep("format", { ...melee, meleeRounds: 0 })).toBe("melee");
+		expect(validateTournamentCreateStep("format", { ...melee, meleeTeamSize: 4 as 2 })).toBe("melee");
 	});
 });

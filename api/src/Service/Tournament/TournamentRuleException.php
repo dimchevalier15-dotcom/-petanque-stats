@@ -10,6 +10,7 @@ final class TournamentRuleException extends \RuntimeException
         public readonly string $errorCode,
         string $message,
         public readonly int $statusCode = 409,
+        public readonly ?int $missing = null,
     ) {
         parent::__construct($message);
     }

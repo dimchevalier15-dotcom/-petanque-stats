@@ -22,7 +22,8 @@ export type TournamentFormatField =
 	| "byes"
 	| "fullRanking"
 	| "masters"
-	| "slovak";
+	| "slovak"
+	| "melee";
 
 export type TournamentCreateIssue =
 	| "name"
@@ -35,7 +36,8 @@ export type TournamentCreateIssue =
 	| "qualifiers"
 	| "lanes"
 	| "rules"
-	| "slovak";
+	| "slovak"
+	| "melee";
 
 export interface TournamentCreateDraft {
 	name: string;
@@ -51,6 +53,8 @@ export interface TournamentCreateDraft {
 	slovakTeamsPerGroup: number;
 	slovakQualifiersPerGroup: number;
 	slovakDistribution: SlovakDistribution;
+	meleeTeamSize: 2 | 3;
+	meleeRounds: number | null;
 	numberOfLanes: number;
 	excludedText: string;
 	startsAt: string;

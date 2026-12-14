@@ -14,6 +14,8 @@
         :slovak-teams-per-group="detail.slovakTeamsPerGroup"
         :slovak-qualifiers-per-group="detail.slovakQualifiersPerGroup"
         :slovak-distribution="detail.slovakDistribution"
+        :melee-rounds="detail.meleeRounds"
+        :players-per-team="detail.maxPlayersPerTeam"
       />
       <div v-if="tabs.length > 1" class="type-picker" :style="{ '--tab-count': String(tabs.length) }">
         <SelectButton v-model="tab" :options="tabs" option-label="label" option-value="value" />

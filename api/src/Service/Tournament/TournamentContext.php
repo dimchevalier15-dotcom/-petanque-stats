@@ -11,10 +11,10 @@ use App\Entity\TournamentTeam;
 use App\Entity\User;
 use App\Repository\TournamentDayRepository;
 use App\Repository\TournamentMatchRepository;
+use App\Repository\TournamentMeleeEntryRepository;
 use App\Repository\TournamentMemberRepository;
 use App\Repository\TournamentTeamPlayerRepository;
 use App\Repository\TournamentTeamRepository;
-use Doctrine\ORM\EntityManagerInterface;
 
 final class TournamentContext
 {
@@ -25,8 +25,7 @@ final class TournamentContext
         private TournamentDayRepository $days,
         private TournamentMatchRepository $matches,
         private TournamentTeamPlayerRepository $teamPlayers,
-        private TournamentMembershipSyncService $membershipSync,
-        private EntityManagerInterface $entityManager,
+        private TournamentMeleeEntryRepository $meleeEntries,
     ) {
     }
 
@@ -43,12 +42,8 @@ final class TournamentContext
     public function requireMember(User $user, int $tournamentId): Tournament
     {
         $tournament = $this->requireTournament($tournamentId);
-        if ($this->members->findOneByTournamentAndUser($tournament, $user) === null) {
-            if (!$this->membershipSync->userPlaysInTournament($user, $tournament)) {
-                throw new TournamentNotFoundException();
-            }
-            $this->membershipSync->ensureMember($tournament, $user);
-            $this->entityManager->flush();
+        if (!$this->viewerIsAdmin($user, $tournament) && !$this->participates($user, $tournament)) {
+            throw new TournamentNotFoundException();
         }
 
         return $tournament;
@@ -57,15 +52,14 @@ final class TournamentContext
     public function requireAdmin(User $user, int $tournamentId): Tournament
     {
         $tournament = $this->requireTournament($tournamentId);
-        $member = $this->members->findOneByTournamentAndUser($tournament, $user);
-        if ($member === null) {
-            throw new TournamentNotFoundException();
+        if ($this->viewerIsAdmin($user, $tournament)) {
+            return $tournament;
         }
-        if (!$member->isAdmin()) {
+        if ($this->participates($user, $tournament)) {
             throw new TournamentAccessException();
         }
 
-        return $tournament;
+        throw new TournamentNotFoundException();
     }
 
     public function requireTeam(Tournament $tournament, int $teamId): TournamentTeam
@@ -111,5 +105,11 @@ final class TournamentContext
     public function viewerIsAdmin(User $user, Tournament $tournament): bool
     {
         return $this->members->findOneByTournamentAndUser($tournament, $user)?->isAdmin() === true;
+    }
+
+    private function participates(User $user, Tournament $tournament): bool
+    {
+        return $this->teamPlayers->userPlaysInTournament($tournament, $user)
+            || $this->meleeEntries->userIsEntered($tournament, $user);
     }
 }

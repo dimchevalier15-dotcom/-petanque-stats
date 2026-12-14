@@ -24,6 +24,7 @@ final class TournamentRoundCompletion
         private KnockoutDraw $knockoutDraw,
         private FullRankingRound $fullRanking,
         private SlovakMastersSchedule $slovak,
+        private SuperMeleeSchedule $melee,
     ) {
     }
 
@@ -37,6 +38,7 @@ final class TournamentRoundCompletion
             TournamentFormat::SLOVAK_MASTERS => $this->slovak->isExhausted($tournament),
             TournamentFormat::KNOCKOUT_FULL_RANKING => $this->fullRankingExhausted($tournament),
             TournamentFormat::CHAMPIONSHIP_SINGLE_PLAYOFFS_8 => false,
+            TournamentFormat::SUPER_MELEE => $this->melee->isExhausted($tournament),
         };
     }
 

@@ -62,6 +62,29 @@ final class TournamentFormatPolicyTest extends TestCase
         self::assertNull($this->policy->playoffQualifiers(TournamentFormat::KNOCKOUT_FULL_RANKING, 8));
     }
 
+    public function testSuperMeleeAcceptsDoubletteTripletteAndARoundCount(): void
+    {
+        self::assertSame(2, $this->policy->meleeTeamSize(2, 2));
+        self::assertSame(3, $this->policy->meleeTeamSize(3, 3));
+        self::assertSame(7, $this->policy->meleeRounds(7));
+        self::assertSame(0, $this->policy->missingPlayers(8, 2));
+        self::assertSame(3, $this->policy->missingPlayers(5, 2));
+        self::assertSame(2, $this->policy->missingPlayers(4, 3));
+        self::assertSame(6, $this->policy->missingPlayers(0, 3));
+    }
+
+    public function testSuperMeleeRejectsAnIncoherentTeamSize(): void
+    {
+        $this->expectException(TournamentRuleException::class);
+        $this->policy->meleeTeamSize(2, 3);
+    }
+
+    public function testSuperMeleeRejectsARoundCountOutsideTheBounds(): void
+    {
+        $this->expectException(TournamentRuleException::class);
+        $this->policy->meleeRounds(0);
+    }
+
     public function testDrawsCannotBeEnabled(): void
     {
         $this->policy->assertDrawsDisabled(false);

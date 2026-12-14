@@ -2328,6 +2328,12 @@
       "players": "{min} bis {max} Spieler pro Team",
       "minPlayersHint": "Das Minimum ist nur ein Hinweis. Ein Team kann nur mit einem Namen oder mit Spielern ohne Namen erstellt und später ergänzt werden.",
       "teamsHint": "Teams jetzt oder später in der Turnierverwaltung hinzufügen. Gleiche Regeln: Name und/oder Spieler, bis zum Maximum pro Team.",
+      "meleeTeamSize": "Spieler pro Team",
+      "doublette": "Doublette (2 gegen 2)",
+      "triplette": "Triplette (3 gegen 3)",
+      "meleeRounds": "Anzahl der Runden",
+      "meleeHint": "Die Teams werden jede Runde neu gelost. Die Spieler werden danach eingetragen, vor der ersten Auslosung.",
+      "meleePlayersLater": "Das Turnier kann ohne Spieler erstellt werden. Sie werden in der Verwaltung bis zur ersten Runde hinzugefügt.",
       "teamsEmpty": "Noch keine Teams.",
       "addTeam": "Zur Liste hinzufügen",
       "editTeam": "Team bearbeiten",
@@ -2338,6 +2344,7 @@
         "lanes": "Bahnen",
         "rules": "Regeln",
         "teams": "Teams",
+        "players": "Spieler",
         "review": "Zusammenfassung"
       },
       "errors": {
@@ -2351,7 +2358,8 @@
         "qualifiers": "Die Anzahl der qualifizierten Teams muss 2, 4, 8, 16 oder 32 sein.",
         "slovak": "Die Gruppen müssen ein Tableau von 2, 4, 8, 16 oder 32 Teams ergeben, mit weniger Qualifikanten als Teams pro Gruppe.",
         "lanes": "Geben Sie zwischen 1 und 40 Bahnen ein.",
-        "rules": "Die Regeln dürfen 8000 Zeichen nicht überschreiten."
+        "rules": "Die Regeln dürfen 8000 Zeichen nicht überschreiten.",
+        "melee": "Wählen Sie Doublette oder Triplette und eine Rundenzahl zwischen 1 und 30."
       }
     },
     "formats": {
@@ -2389,10 +2397,16 @@
         "name": "Slowakische Masters",
         "summary": "Gruppenmeisterschaft, dann Halbfinale, Finale und Spiel um Platz drei.",
         "detail": "Gruppen, Teamzahl und Qualifikanten werden bei der Erstellung festgelegt. Das Seeding gehört zur Meldung und steuert die feste Verteilung."
+      },
+      "super_melee": {
+        "name": "Super Mêlée",
+        "summary": "Die Spieler wechseln jede Runde Partner und Gegner.",
+        "detail": "Doublette oder Triplette für das ganze Turnier. Die Rangliste ist individuell: Siege, dann Punktedifferenz, dann erzielte Punkte."
       }
     },
     "overview": {
-      "slovak": "{groups} Gruppe(n) zu {teams} Teams, {qualifiers} Qualifikant(en) pro Gruppe. {distribution}."
+      "slovak": "{groups} Gruppe(n) zu {teams} Teams, {qualifiers} Qualifikant(en) pro Gruppe. {distribution}.",
+      "melee": "{composition}, {rounds} Runde(n)."
     },
     "status": {
       "upcoming": "Demnächst",
@@ -2466,6 +2480,7 @@
       "phaseNav": "Turnierphase",
       "day": "Tag {number}",
       "round": "Runde {number}",
+      "meleeRounds": "Runden",
       "cadrage": "Vorrunde",
       "mastersOpen": "Gruppen · 1. Runde",
       "mastersCross": "Gruppen · Kreuzung",
@@ -2496,6 +2511,9 @@
     },
     "ranking": {
       "empty": "Kein Team in der Gesamtwertung.",
+      "emptyPlayers": "Kein Spieler in der Rangliste.",
+      "player": "Spieler",
+      "average": "P.A.",
       "groups": "Gruppen",
       "group": "Gruppe {number}",
       "mastersHint": "Platz 1 ist gesetzt. Platz 2 hat das Barrage gewonnen. Der grüne Punkt markiert ein qualifiziertes Team.",
@@ -2535,7 +2553,14 @@
       "present": "Mannschaften anwesend",
       "lanes": "Verfügbare Spuren",
       "teams": "Mannschaften",
+      "playerList": "Spieler",
       "playerHint": "Das mit dem Spieler verknüpfte Konto wird automatisch Turniermitglied.",
+      "addMeleePlayer": "Spieler hinzufügen",
+      "noMeleePlayers": "Kein Spieler eingetragen.",
+      "meleeCount": "{count} eingetragene Spieler",
+      "meleeReady": "{count} Spieler: die Spiele können erzeugt werden.",
+      "meleeLocked": "Die erste Runde ist erzeugt: die Spielerliste ist fest.",
+      "meleeProgress": "Runde {done} von {total} erzeugt.",
       "players": "Fügen Sie einen Spieler hinzu",
       "noTeams": "Kein Team.",
       "teamsLocked": "Die erste Runde hat begonnen. Bereits eingetragene Teams können weiterhin geändert werden.",
@@ -2548,14 +2573,14 @@
       "createPlayer": "Erstellen und hinzufügen",
       "removeTeam": "Team löschen",
       "teamSizeHint": "Das Minimum von {min} Spielern ist nur ein Hinweis. Geben Sie einen Namen oder mindestens einen Spieler an. Maximum: {max}.",
-      "members": "Mitglieder",
+      "members": "Administratoren",
       "makeAdmin": "Administratorin",
       "playoffs": "Play-offs",
       "playoffsHint": "Play-offs für die Top 8 (oder jedes Team, wenn weniger). Klammern Sie 1-8, 4-5, 2-7, 3-6 mit Byes, wenn nötig. Fehlende Meisterschaftsspiele blockieren nicht die Generierung.",
       "playoffsDone": "Die Klammer ist bereits generiert.",
       "playoffsReady": "Jeder Meisterschaftstag ist geschlossen.",
       "playoffsWaiting": "Schließen Sie jeden Meisterschaftstag ab, bevor Sie die Klammer erstellen.",
-      "formatPending": "Die Spielpaarung für dieses Format ist noch nicht verfügbar. Teams, Mitglieder und Einstellungen können bereits vorbereitet werden.",
+      "formatPending": "Die Spielpaarung für dieses Format ist noch nicht verfügbar. Teams, Administratoren und Einstellungen können bereits vorbereitet werden.",
       "roundHint": "Prüfen Sie die Ergebnisse der aktuellen Runde und erzeugen Sie danach ausdrücklich die nächste.",
       "finishHint": "Alle Runden sind gespielt. Sie können das Turnier beenden.",
       "tournamentFinished": "Dieses Turnier ist beendet.",
@@ -2615,7 +2640,7 @@
       "draws_not_allowed": "Unentschieden sind in diesem Turnier nicht erlaubt.",
       "match_locked": "Ein späteres Play-off-Spiel hat bereits ein Ergebnis.",
       "user_not_found": "Dieser Benutzer konnte nicht gefunden werden.",
-      "member_exists": "Dieser Benutzer ist bereits Mitglied.",
+      "member_exists": "Dieser Benutzer ist bereits Administrator.",
       "last_admin": "Das Turnier muss mindestens einen Administrator behalten.",
       "team_has_matches": "Dieses Team hat bereits Spiele und kann nicht gelöscht werden.",
       "teams_locked": "Die erste Runde hat begonnen: es kann kein Team mehr hinzugefügt werden.",
@@ -2626,7 +2651,12 @@
       "player_still_in_team": "Dieses Mitglied spielt in einem Team und bleibt im Turnier.",
       "member_not_found": "Dieser Benutzer ist kein Mitglied des Turniers.",
       "unknown_day": "Dieser Tag konnte nicht gefunden werden.",
-      "unknown_match": "Diese Übereinstimmung konnte nicht gefunden werden."
+      "unknown_match": "Diese Übereinstimmung konnte nicht gefunden werden.",
+      "invalid_melee_size": "Super Mêlée wird in Doublette oder Triplette gespielt.",
+      "invalid_melee_rounds": "Geben Sie eine Rundenzahl zwischen 1 und 30 ein.",
+      "melee_incomplete": "Es fehlen {count} Spieler, um vollständige Spiele zu bilden.",
+      "melee_roster_locked": "Die Spieler sind fest, sobald die erste Runde erzeugt ist.",
+      "melee_player_exists": "Dieser Spieler ist bereits eingetragen."
     }
   }
 }

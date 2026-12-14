@@ -42,6 +42,8 @@ function toDetail(dto: TournamentDetailResponse): TournamentDetail {
 		slovakTeamsPerGroup: dto.slovakTeamsPerGroup ?? null,
 		slovakQualifiersPerGroup: dto.slovakQualifiersPerGroup ?? null,
 		slovakDistribution: dto.slovakDistribution ?? null,
+		meleeRounds: dto.meleeRounds ?? null,
+		meleePlayers: (dto.meleePlayers ?? []).map((player) => ({ ...player })),
 		seedingLocked: dto.seedingLocked === true,
 		rules: dto.rules ?? null,
 		viewerIsAdmin: dto.viewerIsAdmin,
@@ -197,6 +199,19 @@ export const tournamentsService = {
 	): Promise<TournamentDetail> {
 		const { data } = await api.delete<TournamentDetailResponse>(
 			`/tournaments/${tournamentId}/teams/${teamId}`,
+		);
+		return toDetail(data);
+	},
+	async addMeleePlayer(tournamentId: number, playerId: number): Promise<TournamentDetail> {
+		const { data } = await api.post<TournamentDetailResponse>(
+			`/tournaments/${tournamentId}/melee-players`,
+			{ playerId },
+		);
+		return toDetail(data);
+	},
+	async removeMeleePlayer(tournamentId: number, playerId: number): Promise<TournamentDetail> {
+		const { data } = await api.delete<TournamentDetailResponse>(
+			`/tournaments/${tournamentId}/melee-players/${playerId}`,
 		);
 		return toDetail(data);
 	},

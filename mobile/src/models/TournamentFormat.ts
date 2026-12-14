@@ -6,6 +6,7 @@ export const TOURNAMENT_FORMATS = [
 	"iba_swiss",
 	"masters",
 	"slovak_masters",
+	"super_melee",
 ] as const;
 
 export type TournamentFormatId = (typeof TOURNAMENT_FORMATS)[number];
@@ -18,6 +19,12 @@ export const CHAMPIONSHIP_PLAYOFF_QUALIFIERS = 8;
 export const SWISS_ROUNDS_MIN = 1;
 
 export const SWISS_ROUNDS_MAX = 20;
+
+export const MELEE_ROUNDS_MIN = 1;
+
+export const MELEE_ROUNDS_MAX = 30;
+
+export const MELEE_TEAM_SIZES = [2, 3] as const;
 
 export const PLAYOFF_QUALIFIER_OPTIONS = [2, 4, 8, 16, 32] as const;
 

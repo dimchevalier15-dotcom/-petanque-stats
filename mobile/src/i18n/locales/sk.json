@@ -2266,6 +2266,12 @@
       "players": "{min} až {max} hráčov v tíme",
       "minPlayersHint": "Minimum je len orientačné. Tím možno vytvoriť len s názvom, alebo s hráčmi bez názvu, a doplniť ho neskôr.",
       "teamsHint": "Pridajte tímy teraz alebo neskôr v správe turnaja. Rovnaké pravidlá: názov a/alebo hráči, do maxima na tím.",
+      "meleeTeamSize": "Hráčov v tíme",
+      "doublette": "Doubletta (2 proti 2)",
+      "triplette": "Tripletta (3 proti 3)",
+      "meleeRounds": "Počet kôl",
+      "meleeHint": "Tímy sa žrebujú znova v každom kole. Hráči sa zapisujú potom, pred prvým žrebom.",
+      "meleePlayersLater": "Turnaj možno založiť bez hráčov. Pridáte ich v správe až do prvého kola.",
       "teamsEmpty": "Zatiaľ žiadne tímy.",
       "addTeam": "Pridať do zoznamu",
       "editTeam": "Upraviť tím",
@@ -2276,6 +2282,7 @@
         "lanes": "Ihriská",
         "rules": "Pravidlá",
         "teams": "Tímy",
+        "players": "Hráči",
         "review": "Súhrn"
       },
       "errors": {
@@ -2289,7 +2296,8 @@
         "qualifiers": "Počet postupujúcich tímov musí byť 2, 4, 8, 16 alebo 32.",
         "slovak": "Skupiny musia dať pavúk s 2, 4, 8, 16 alebo 32 tímami a menej postupujúcich, než je tímov v skupine.",
         "lanes": "Zadajte 1 až 40 ihrísk.",
-        "rules": "Pravidlá nesmú presiahnuť 8000 znakov."
+        "rules": "Pravidlá nesmú presiahnuť 8000 znakov.",
+        "melee": "Zvoľte doublettu alebo triplettu a počet kôl od 1 do 30."
       }
     },
     "formats": {
@@ -2327,10 +2335,16 @@
         "name": "Slovenské Masters",
         "summary": "Skupiny každý s každým, potom semifinále, finále a zápas o tretie miesto.",
         "detail": "Počet skupín, tímov a postupujúcich sa nastavuje pri založení. Nasadenie patrí k prihláške a riadi pevné rozdelenie."
+      },
+      "super_melee": {
+        "name": "Super Mêlée",
+        "summary": "Hráči menia spoluhráčov a súperov v každom kole.",
+        "detail": "Doubletta alebo tripletta na celý turnaj. Poradie je individuálne: výhry, potom rozdiel bodov, potom strelené body."
       }
     },
     "overview": {
-      "slovak": "{groups} skupín po {teams} tímoch, {qualifiers} postupujúcich zo skupiny. {distribution}."
+      "slovak": "{groups} skupín po {teams} tímoch, {qualifiers} postupujúcich zo skupiny. {distribution}.",
+      "melee": "{composition}, {rounds} kôl."
     },
     "status": {
       "upcoming": "Pripravuje sa",
@@ -2404,6 +2418,7 @@
       "phaseNav": "Fáza turnaja",
       "day": "Deň {number}",
       "round": "Kolo {number}",
+      "meleeRounds": "Kolá",
       "cadrage": "Predkolo",
       "mastersOpen": "Skupiny · 1. kolo",
       "mastersCross": "Skupiny · kríženie",
@@ -2434,6 +2449,9 @@
     },
     "ranking": {
       "empty": "V poradí zatiaľ nie je žiadny tím.",
+      "emptyPlayers": "V poradí nie je žiadny hráč.",
+      "player": "Hráč",
+      "average": "P.A.",
       "groups": "Skupiny",
       "group": "Skupina {number}",
       "mastersHint": "Prvé miesto je nasadené. Druhé vyhralo baráž. Zelená bodka označuje postupujúci tím.",
@@ -2473,7 +2491,14 @@
       "present": "Prítomné tímy",
       "lanes": "Dostupné ihriská",
       "teams": "Tímy",
+      "playerList": "Hráči",
       "playerHint": "Účet prepojený s hráčom sa automaticky stane členom turnaja.",
+      "addMeleePlayer": "Pridať hráča",
+      "noMeleePlayers": "Žiadny zapísaný hráč.",
+      "meleeCount": "{count} zapísaných hráčov",
+      "meleeReady": "{count} hráčov: zápasy možno vygenerovať.",
+      "meleeLocked": "Prvé kolo je vygenerované: zoznam hráčov je pevný.",
+      "meleeProgress": "Vygenerované kolo {done} z {total}.",
       "players": "Pridať hráča",
       "noTeams": "Žiadny tím.",
       "teamsLocked": "Prvé kolo sa začalo. Už zapísané tímy možno ďalej upravovať.",
@@ -2486,14 +2511,14 @@
       "createPlayer": "Vytvoriť a pridať",
       "removeTeam": "Odstrániť tím",
       "teamSizeHint": "Minimum {min} hráčov je len orientačné. Zadajte názov, alebo aspoň jedného hráča. Maximum: {max}.",
-      "members": "Členovia",
+      "members": "Správcovia",
       "makeAdmin": "Správca",
       "playoffs": "Play-off",
       "playoffsHint": "Play-off pre top 8 (alebo všetky tímy, ak ich je menej). Pavúk 1-8, 4-5, 2-7, 3-6 s voľnými kolmi podľa potreby. Chýbajúce zápasy v šampionáte neblokujú generovanie.",
       "playoffsDone": "Pavúk je už vygenerovaný.",
       "playoffsReady": "Všetky dni šampionátu sú uzavreté.",
       "playoffsWaiting": "Pred generovaním pavúka uzavrite všetky dni šampionátu.",
-      "formatPending": "Generovanie zápasov pre tento formát zatiaľ nie je dostupné. Tímy, členov a nastavenia už možno pripraviť.",
+      "formatPending": "Generovanie zápasov pre tento formát zatiaľ nie je dostupné. Tímy, správcov a nastavenia už možno pripraviť.",
       "roundHint": "Skontrolujte výsledky aktuálneho kola a ďalšie kolo vygenerujte ručne.",
       "finishHint": "Všetky kolá sú odohrané. Turnaj môžete ukončiť.",
       "tournamentFinished": "Tento turnaj je ukončený.",
@@ -2553,7 +2578,7 @@
       "draws_not_allowed": "Remízy nie sú v tomto turnaji povolené.",
       "match_locked": "Neskorší zápas pavúka už má výsledok.",
       "user_not_found": "Tento používateľ sa nenašiel.",
-      "member_exists": "Tento používateľ už je členom.",
+      "member_exists": "Tento používateľ už je správcom.",
       "last_admin": "Turnaj musí mať aspoň jedného správcu.",
       "team_has_matches": "Tento tím už má zápasy a nedá sa odstrániť.",
       "teams_locked": "Prvé kolo sa začalo: ďalší tím už nemožno pridať.",
@@ -2564,7 +2589,12 @@
       "player_still_in_team": "Tento člen hrá v tíme a zostáva v turnaji.",
       "member_not_found": "Tento používateľ nie je členom turnaja.",
       "unknown_day": "Tento deň sa nenašiel.",
-      "unknown_match": "Tento zápas sa nenašiel."
+      "unknown_match": "Tento zápas sa nenašiel.",
+      "invalid_melee_size": "Super Mêlée sa hrá v doublette alebo triplette.",
+      "invalid_melee_rounds": "Zadajte počet kôl od 1 do 30.",
+      "melee_incomplete": "Chýba {count} hráčov na úplné zápasy.",
+      "melee_roster_locked": "Hráči sú pevní, keď je vygenerované prvé kolo.",
+      "melee_player_exists": "Tento hráč je už zapísaný."
     }
   }
 }

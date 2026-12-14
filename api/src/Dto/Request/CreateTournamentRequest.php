@@ -81,4 +81,6 @@ final class CreateTournamentRequest
 
     #[Assert\Choice(callback: [SlovakDistribution::class, 'values'])]
     public ?string $slovakDistribution = null;
+
+    public ?int $meleeRounds = null;
 }

@@ -80,6 +80,9 @@ class Tournament
     #[ORM\Column(name: 'slovak_distribution', type: 'string', length: 32, nullable: true, enumType: SlovakDistribution::class)]
     private ?SlovakDistribution $slovakDistribution = null;
 
+    #[ORM\Column(name: 'melee_rounds', type: 'integer', nullable: true)]
+    private ?int $meleeRounds = null;
+
     #[ORM\Column(name: 'created_at', type: 'datetime_immutable')]
     private DateTimeImmutable $createdAt;
 
@@ -257,6 +260,16 @@ class Tournament
         $this->slovakTeamsPerGroup = $teamsPerGroup;
         $this->slovakQualifiersPerGroup = $qualifiersPerGroup;
         $this->slovakDistribution = $distribution;
+    }
+
+    public function getMeleeRounds(): ?int
+    {
+        return $this->meleeRounds;
+    }
+
+    public function configureMelee(int $rounds): void
+    {
+        $this->meleeRounds = $rounds;
     }
 
     /**

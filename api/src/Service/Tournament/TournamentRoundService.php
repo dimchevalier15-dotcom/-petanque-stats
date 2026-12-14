@@ -41,6 +41,7 @@ final class TournamentRoundService
         private MastersGroups $masters,
         private TournamentRoundCompletion $completion,
         private SlovakMastersSchedule $slovak,
+        private SuperMeleeSchedule $melee,
     ) {
     }
 
@@ -65,6 +66,15 @@ final class TournamentRoundService
             return $this->entityManager->wrapInTransaction(function () use ($user, $tournamentId): TournamentDetailResponse {
                 $tournament = $this->context->requireAdmin($user, $tournamentId);
                 $this->tournaments->lockById((int) $tournament->getId());
+                if ($tournament->getFormat() === TournamentFormat::SUPER_MELEE) {
+                    $this->melee->generate($tournament);
+                    if ($tournament->getStatus() === TournamentStatus::UPCOMING) {
+                        $tournament->setStatus(TournamentStatus::IN_PROGRESS);
+                    }
+                    $this->entityManager->flush();
+
+                    return $this->views->detail($user, $tournament);
+                }
                 $teams = $this->realTeams($tournament);
                 if (count($teams) < 2) {
                     throw new TournamentRuleException('not_enough_teams', 'At least two teams are required.', 422);
@@ -76,6 +86,7 @@ final class TournamentRoundService
                     TournamentFormat::MASTERS => $this->generateMasters($tournament, $teams),
                     TournamentFormat::SLOVAK_MASTERS => $this->slovak->generate($tournament, $teams),
                     TournamentFormat::CHAMPIONSHIP_SINGLE_PLAYOFFS_8 => throw new TournamentRuleException('format_not_ready', 'This format keeps its championship day generation.', 422),
+                    TournamentFormat::SUPER_MELEE => throw new TournamentRuleException('format_not_ready', 'Super Mêlée uses its own round generation.', 422),
                 };
                 if ($tournament->getStatus() === TournamentStatus::UPCOMING) {
                     $tournament->setStatus(TournamentStatus::IN_PROGRESS);

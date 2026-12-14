@@ -13,6 +13,7 @@ enum TournamentFormat: string
     case IBA_SWISS = 'iba_swiss';
     case MASTERS = 'masters';
     case SLOVAK_MASTERS = 'slovak_masters';
+    case SUPER_MELEE = 'super_melee';
 
     /**
      * @return list<string>

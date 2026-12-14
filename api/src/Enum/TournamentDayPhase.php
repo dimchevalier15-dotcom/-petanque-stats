@@ -12,4 +12,5 @@ enum TournamentDayPhase: string
     case SWISS = 'swiss';
     case KNOCKOUT = 'knockout';
     case GROUP = 'group';
+    case MELEE = 'melee';
 }

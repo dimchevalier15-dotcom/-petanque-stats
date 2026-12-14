@@ -15,7 +15,7 @@
             @click="go(index)"
           >
             <span class="dot">{{ index + 1 }}</span>
-            <span class="stepper-label">{{ t(`tournaments.createFlow.steps.${item}`) }}</span>
+            <span class="stepper-label">{{ stepLabel(item) }}</span>
           </button>
         </li>
       </ol>
@@ -127,6 +127,20 @@
             </label>
             <p class="hint">{{ t('tournaments.createFlow.slovakHint') }}</p>
           </template>
+          <template v-if="fields.includes('melee')">
+            <label class="app-field">
+              <span>{{ t('tournaments.createFlow.meleeTeamSize') }}</span>
+              <select v-model.number="draft.meleeTeamSize" class="field-input">
+                <option :value="2">{{ t('tournaments.createFlow.doublette') }}</option>
+                <option :value="3">{{ t('tournaments.createFlow.triplette') }}</option>
+              </select>
+            </label>
+            <label class="app-field">
+              <span>{{ t('tournaments.createFlow.meleeRounds') }}</span>
+              <InputText v-model.number="draft.meleeRounds" type="number" :min="meleeRoundsMin" :max="meleeRoundsMax" fluid />
+            </label>
+            <p class="hint">{{ t('tournaments.createFlow.meleeHint') }}</p>
+          </template>
         </div>
       </div>
 
@@ -150,6 +164,9 @@
         <p class="hint">{{ t('tournaments.createFlow.rulesHint') }}</p>
       </div>
 
+      <p v-else-if="step === 'teams' && draft.format === 'super_melee'" class="hint">
+        {{ t('tournaments.createFlow.meleePlayersLater') }}
+      </p>
       <TournamentCreateTeamsStep
         v-else-if="step === 'teams'"
         v-model:teams="draft.teams"
@@ -170,7 +187,11 @@
         <p v-if="draft.description.trim()" class="text">{{ draft.description.trim() }}</p>
         <p class="label">{{ t('tournaments.fields.admins') }}</p>
         <p>{{ draft.admins.map((admin) => admin.email).join(', ') }}</p>
-        <p>{{ t('tournaments.createFlow.players', { min: draft.minPlayers, max: draft.maxPlayers }) }}</p>
+        <p v-if="draft.format === 'super_melee'">
+          {{ draft.meleeTeamSize === 3 ? t('tournaments.createFlow.triplette') : t('tournaments.createFlow.doublette') }}
+          · {{ t('tournaments.createFlow.meleeRounds') }} : {{ draft.meleeRounds }}
+        </p>
+        <p v-else>{{ t('tournaments.createFlow.players', { min: draft.minPlayers, max: draft.maxPlayers }) }}</p>
         <div class="review-row">
           <div>
             <p class="label">{{ t('tournaments.createFlow.formatChoice') }}</p>
@@ -209,9 +230,9 @@
         </div>
         <div class="review-row">
           <div>
-            <p class="label">{{ t('tournaments.admin.teams') }}</p>
-            <p>{{ teamsReviewSummary }}</p>
-            <ul v-if="draft.teams.length" class="review-teams">
+            <p class="label">{{ draft.format === 'super_melee' ? t('tournaments.admin.playerList') : t('tournaments.admin.teams') }}</p>
+            <p>{{ draft.format === 'super_melee' ? t('tournaments.createFlow.meleePlayersLater') : teamsReviewSummary }}</p>
+            <ul v-if="draft.format !== 'super_melee' && draft.teams.length" class="review-teams">
               <li v-for="team in draft.teams" :key="team.localId">
                 {{ teamReviewName(team) }}
               </li>
@@ -259,6 +280,8 @@ import type { TournamentUserSearchResponse } from "../dto/tournament/TournamentU
 import { TOURNAMENT_CREATE_STEPS } from "../models/TournamentCreateDraft";
 import {
 	PLAYOFF_QUALIFIER_OPTIONS,
+	MELEE_ROUNDS_MAX,
+	MELEE_ROUNDS_MIN,
 	SWISS_ROUNDS_MAX,
 	SWISS_ROUNDS_MIN,
 	TOURNAMENT_FORMATS,
@@ -291,6 +314,8 @@ const formats = TOURNAMENT_FORMATS;
 const qualifierOptions = PLAYOFF_QUALIFIER_OPTIONS;
 const swissRoundsMin = SWISS_ROUNDS_MIN;
 const swissRoundsMax = SWISS_ROUNDS_MAX;
+const meleeRoundsMin = MELEE_ROUNDS_MIN;
+const meleeRoundsMax = MELEE_ROUNDS_MAX;
 const rulesMax = TOURNAMENT_RULES_MAX;
 const stepIndex = ref(0);
 const furthest = ref(0);
@@ -310,6 +335,13 @@ const teamsReviewSummary = computed(() =>
 		? t("tournaments.createFlow.teamsEmpty")
 		: t("tournaments.createFlow.teamsCount", { count: draft.teams.length }),
 );
+
+function stepLabel(item: (typeof TOURNAMENT_CREATE_STEPS)[number]): string {
+	if (item === "teams" && draft.format === "super_melee") {
+		return t("tournaments.createFlow.steps.players");
+	}
+	return t(`tournaments.createFlow.steps.${item}`);
+}
 
 function teamReviewName(team: TournamentPendingTeam): string {
 	return displayPendingTeamName(team);
@@ -402,7 +434,7 @@ async function onSubmit(): Promise<void> {
 	saving.value = true;
 	try {
 		const payload = tournamentCreatePayload(currentDraft());
-		const pendingTeams = [...draft.teams];
+		const pendingTeams = draft.format === "super_melee" ? [] : [...draft.teams];
 		let created = await tournamentsService.create(payload);
 		for (const team of pendingTeams) {
 			created = await tournamentsService.createTeam(
