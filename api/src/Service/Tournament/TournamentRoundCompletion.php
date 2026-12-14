@@ -23,6 +23,7 @@ final class TournamentRoundCompletion
         private TournamentMatchRepository $matches,
         private KnockoutDraw $knockoutDraw,
         private FullRankingRound $fullRanking,
+        private SlovakMastersSchedule $slovak,
     ) {
     }
 
@@ -33,6 +34,7 @@ final class TournamentRoundCompletion
             TournamentFormat::SWISS_PLAYOFFS => $this->swissPlayoffsExhausted($tournament),
             TournamentFormat::KNOCKOUT => $this->knockoutExhausted($tournament),
             TournamentFormat::MASTERS => $this->mastersExhausted($tournament),
+            TournamentFormat::SLOVAK_MASTERS => $this->slovak->isExhausted($tournament),
             TournamentFormat::KNOCKOUT_FULL_RANKING => $this->fullRankingExhausted($tournament),
             TournamentFormat::CHAMPIONSHIP_SINGLE_PLAYOFFS_8 => false,
         };

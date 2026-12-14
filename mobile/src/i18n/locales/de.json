@@ -2320,6 +2320,7 @@
       "byesHint": "Die Anzahl der Runden hängt von den gemeldeten Teams ab. Freilose füllen das Tableau, wenn die Anzahl keine Zweierpotenz ist.",
       "fullRankingHint": "Sieger und Verlierer spielen in der jeweiligen Ergebnisfolge weiter, bis jedes Team einen endgültigen Platz hat.",
       "mastersHint": "Gruppen zu 4 Teams. Die erste Runde wird gelost, dann spielen Sieger gegen Sieger und Verlierer gegen Verlierer. Zwei Siege ergeben einen gesetzten Platz. Ein Barrage trennt die beiden Teams mit einem Sieg. Zwei Niederlagen scheiden aus, ebenso die Barrage-Niederlage. Im Tableau spielt jeder Gesetzte gegen einen Barrage-Sieger, danach wird gelost.",
+      "slovakHint": "Eine Meisterschaft in jeder Gruppe, dann ein Tableau. Die Qualifikanten müssen 2, 4, 8, 16 oder 32 Teams ergeben.",
       "rulesLabel": "Turnierregeln",
       "rulesHint": "Tragen Sie hier besondere Regeln, praktische Hinweise oder Anweisungen ein, die die Teilnehmer kennen müssen.",
       "availableLanes": "Verfügbare Bahnen",
@@ -2348,6 +2349,7 @@
         "points": "Die Siegpunkte müssen zwischen 0 und 20 liegen.",
         "swissRounds": "Geben Sie eine Anzahl Swiss-Runden zwischen 1 und 20 ein.",
         "qualifiers": "Die Anzahl der qualifizierten Teams muss 2, 4, 8, 16 oder 32 sein.",
+        "slovak": "Die Gruppen müssen ein Tableau von 2, 4, 8, 16 oder 32 Teams ergeben, mit weniger Qualifikanten als Teams pro Gruppe.",
         "lanes": "Geben Sie zwischen 1 und 40 Bahnen ein.",
         "rules": "Die Regeln dürfen 8000 Zeichen nicht überschreiten."
       }
@@ -2382,7 +2384,15 @@
         "name": "Masters",
         "summary": "Gruppen zu 4, dann ein K.-o.-Tableau.",
         "detail": "Jede Gruppe beginnt mit einer Auslosung. Sieger treffen Sieger, Verlierer treffen Verlierer. Zwei Siege setzen das Team. Ein Barrage trennt die beiden Teams mit einem Sieg. Zwei Niederlagen scheiden aus. In der ersten K.-o.-Runde spielt jeder Gesetzte gegen einen Barrage-Sieger."
+      },
+      "slovak_masters": {
+        "name": "Slowakische Masters",
+        "summary": "Gruppenmeisterschaft, dann Halbfinale, Finale und Spiel um Platz drei.",
+        "detail": "Gruppen, Teamzahl und Qualifikanten werden bei der Erstellung festgelegt. Das Seeding gehört zur Meldung und steuert die feste Verteilung."
       }
+    },
+    "overview": {
+      "slovak": "{groups} Gruppe(n) zu {teams} Teams, {qualifiers} Qualifikant(en) pro Gruppe. {distribution}."
     },
     "status": {
       "upcoming": "Demnächst",
@@ -2409,6 +2419,13 @@
       "startsAt": "Startdatum",
       "endsAt": "Enddatum",
       "teamName": "Teamname",
+      "seeding": "Setzung",
+      "groupCount": "Anzahl der Gruppen",
+      "teamsPerGroup": "Teams pro Gruppe",
+      "qualifiersPerGroup": "Qualifikanten pro Gruppe",
+      "distribution": "Verteilung",
+      "fixedSeeding": "Feste Setzung",
+      "randomDraw": "Losverfahren",
       "fakeTeam": "Fiktives Team"
     },
     "actions": {
@@ -2419,6 +2436,7 @@
       "generate": "Generiere den Tag",
       "closeDay": "Schließen Sie den Tag ab",
       "deleteDay": "Löschen Sie den Tag",
+      "deleteTournament": "Turnier löschen",
       "editScore": "Partitur bearbeiten",
       "clearScore": "Klare Punktzahl",
       "exportDayPdf": "Als PDF exportieren",
@@ -2472,7 +2490,8 @@
         "round_of_16": "Achtelfinale",
         "quarter": "Viertelfinale",
         "semi": "Halbfinale",
-        "final": "Finale"
+        "final": "Finale",
+        "third_place": "Spiel um Platz drei"
       }
     },
     "ranking": {
@@ -2480,6 +2499,7 @@
       "groups": "Gruppen",
       "group": "Gruppe {number}",
       "mastersHint": "Platz 1 ist gesetzt. Platz 2 hat das Barrage gewonnen. Der grüne Punkt markiert ein qualifiziertes Team.",
+      "slovakHint": "Der grüne Punkt markiert einen Qualifikationsplatz. Gleichstände folgen Siegen, direkten Duellen und Punkten.",
       "tie": "Ein Unentschieden konnte mit den definierten Regeln nicht geteilt werden.",
       "position": "#",
       "team": "Team",
@@ -2519,6 +2539,7 @@
       "players": "Fügen Sie einen Spieler hinzu",
       "noTeams": "Kein Team.",
       "teamsLocked": "Die erste Runde hat begonnen. Bereits eingetragene Teams können weiterhin geändert werden.",
+      "seedingLocked": "Die Setzung ist fest, sobald die erste Runde erzeugt wurde.",
       "roundGenerated": "Die Runde wurde erzeugt.",
       "addTeam": "Fügen Sie ein Team hinzu",
       "playerCount": "{count} Spieler",
@@ -2539,6 +2560,8 @@
       "finishHint": "Alle Runden sind gespielt. Sie können das Turnier beenden.",
       "tournamentFinished": "Dieses Turnier ist beendet.",
       "settings": "Einstellungen",
+      "deleteHint": "Das Löschen entfernt das Turnier, seine Teams, seine Spiele und seine Rangliste. Das lässt sich nicht rückgängig machen.",
+      "confirmDelete": "Das Turnier „{name}“ löschen? Das lässt sich nicht rückgängig machen.",
       "catchUp": "Aufholjagd",
       "catchUpHint": "Für verpasste Begegnungen (Abwesenheiten). Zählt als Meisterschaftsspiel.",
       "catchUpBlocked": "Nicht verfügbar, nachdem Play-offs generiert wurden.",
@@ -2572,6 +2595,10 @@
       "tie_unresolved": "Der letzte Qualifikationsplatz ist punktgleich. Die Play-offs wurden nicht erzeugt.",
       "not_enough_teams": "Es gibt nicht genügend Teams für diese Operation.",
       "masters_team_count": "Masters braucht ein Vielfaches von 4 Teams, mindestens 4.",
+      "invalid_slovak_settings": "Diese Masters-Einstellungen ergeben kein ausgeglichenes Tableau.",
+      "slovak_team_count": "Die Teamzahl entspricht nicht den eingestellten Gruppen.",
+      "slovak_groups_locked": "Die Gruppeneinstellungen sind fest, sobald die erste Runde erzeugt wurde.",
+      "seeding_locked": "Die Setzung ist fest, sobald die erste Runde erzeugt wurde.",
       "no_valid_pairing": "Mit den ausgewählten Teams und den bereits geplanten Konfrontationen kann kein gültiger Tag generiert werden.",
       "not_enough_lanes": "Es sind nicht genügend Fahrspuren verfügbar.",
       "playoff_not_ready": "Schließen Sie jeden Meisterschaftstag ab, bevor Sie die Play-offs generieren.",

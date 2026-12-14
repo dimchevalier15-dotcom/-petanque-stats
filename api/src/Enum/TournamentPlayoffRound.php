@@ -11,4 +11,5 @@ enum TournamentPlayoffRound: string
     case QUARTER = 'quarter';
     case SEMI = 'semi';
     case FINAL = 'final';
+    case THIRD_PLACE = 'third_place';
 }

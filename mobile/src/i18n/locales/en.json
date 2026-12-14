@@ -2292,6 +2292,7 @@
       "byesHint": "The number of rounds depends on the entered teams. Byes fill the bracket when that number is not a power of two.",
       "fullRankingHint": "Winners and losers both continue, in the branch of their result, until every team has a final place.",
       "mastersHint": "Groups of 4. The first round is random, then winners meet and losers meet. Two wins make a seed. A play-off separates the two teams with one win. Two losses eliminate a team, as does losing the play-off. In the bracket, each seed plays a play-off winner, then later rounds are drawn at random.",
+      "slovakHint": "A round-robin in each group, then a knockout. Qualifiers must add up to 2, 4, 8, 16 or 32 teams.",
       "rulesLabel": "Tournament rules",
       "rulesHint": "Add the special rules, practical information or instructions participants need to know.",
       "availableLanes": "Available lanes",
@@ -2320,6 +2321,7 @@
         "points": "Win points must be between 0 and 20.",
         "swissRounds": "Enter a number of Swiss rounds between 1 and 20.",
         "qualifiers": "The number of qualified teams must be 2, 4, 8, 16 or 32.",
+        "slovak": "Groups must produce a final phase of 2, 4, 8, 16 or 32 teams, with fewer qualifiers than teams in each group.",
         "lanes": "Enter between 1 and 40 lanes.",
         "rules": "The rules cannot exceed 8000 characters."
       }
@@ -2354,7 +2356,15 @@
         "name": "Masters",
         "summary": "Groups of 4, then a knockout bracket.",
         "detail": "Each group opens with a random draw. Winners meet, and losers meet. Two wins qualify as a seed. A play-off separates the two teams with one win. Two losses eliminate. In the first knockout round, each seed plays a play-off winner."
+      },
+      "slovak_masters": {
+        "name": "Slovak Masters",
+        "summary": "Group round-robin, then semi-finals, a final and a third-place match.",
+        "detail": "Groups, team counts and qualifiers are set when the tournament is created. Seeding belongs to each entry and is used for the fixed draw."
       }
+    },
+    "overview": {
+      "slovak": "{groups} group(s) of {teams} teams, {qualifiers} qualifier(s) per group. {distribution}."
     },
     "status": {
       "upcoming": "Upcoming",
@@ -2381,6 +2391,13 @@
       "startsAt": "Start date",
       "endsAt": "End date",
       "teamName": "Team name",
+      "seeding": "Seeding",
+      "groupCount": "Number of groups",
+      "teamsPerGroup": "Teams per group",
+      "qualifiersPerGroup": "Qualifiers per group",
+      "distribution": "Assignment",
+      "fixedSeeding": "Fixed seeding",
+      "randomDraw": "Random draw",
       "fakeTeam": "Fictional team"
     },
     "actions": {
@@ -2391,6 +2408,7 @@
       "generate": "Generate the day",
       "closeDay": "Close the day",
       "deleteDay": "Delete the day",
+      "deleteTournament": "Delete the tournament",
       "editScore": "Edit score",
       "clearScore": "Clear score",
       "exportDayPdf": "Export as PDF",
@@ -2444,7 +2462,8 @@
         "round_of_16": "Round of 16",
         "quarter": "Quarter-final",
         "semi": "Semi-final",
-        "final": "Final"
+        "final": "Final",
+        "third_place": "Third-place match"
       }
     },
     "ranking": {
@@ -2452,6 +2471,7 @@
       "groups": "Groups",
       "group": "Group {number}",
       "mastersHint": "First place is the seed. Second place won the play-off. The green dot marks a qualified team.",
+      "slovakHint": "The green dot marks a qualifying place. Ties use wins, head-to-head meetings, then points.",
       "tie": "A tie could not be split with the defined rules.",
       "position": "#",
       "team": "Team",
@@ -2491,6 +2511,7 @@
       "players": "Add a player",
       "noTeams": "No team.",
       "teamsLocked": "The first round has started. Teams already entered can still be edited.",
+      "seedingLocked": "Seeding can no longer be changed: the first round has been generated.",
       "roundGenerated": "The round has been generated.",
       "addTeam": "Add a team",
       "playerCount": "{count} player(s)",
@@ -2511,6 +2532,8 @@
       "finishHint": "Every round has been played. You can finish the tournament.",
       "tournamentFinished": "This tournament is finished.",
       "settings": "Settings",
+      "deleteHint": "Deleting removes the tournament, its teams, its matches and its ranking. This cannot be undone.",
+      "confirmDelete": "Delete the tournament “{name}”? This cannot be undone.",
       "catchUp": "Catch-up",
       "catchUpHint": "For matchups that were missed (absences). Counts as a championship match.",
       "catchUpBlocked": "Not available after play-offs have been generated.",
@@ -2544,6 +2567,10 @@
       "tie_unresolved": "The last qualifying place is tied. Playoffs were not generated.",
       "not_enough_teams": "There are not enough teams for this operation.",
       "masters_team_count": "Masters needs a multiple of 4 teams, at least 4.",
+      "invalid_slovak_settings": "This Slovak Masters setup does not produce a balanced knockout.",
+      "slovak_team_count": "The number of teams does not match the configured groups.",
+      "slovak_groups_locked": "Group settings are fixed once the first round is generated.",
+      "seeding_locked": "Seeding is fixed once the first round is generated.",
       "no_valid_pairing": "No valid day can be generated with the selected teams and the confrontations already planned.",
       "not_enough_lanes": "There are not enough available lanes.",
       "playoff_not_ready": "Close every championship day before generating the play-offs.",

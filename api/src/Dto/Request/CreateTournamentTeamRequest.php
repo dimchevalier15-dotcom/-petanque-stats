@@ -16,4 +16,7 @@ final class CreateTournamentTeamRequest
      */
     #[Assert\All([new Assert\Positive()])]
     public array $playerIds = [];
+
+    #[Assert\Range(min: 0, max: 1000000)]
+    public ?int $seeding = null;
 }

@@ -32,6 +32,7 @@ describe("tournamentTeamDraft", () => {
 				localId: "a",
 				name: "",
 				players,
+				seeding: null,
 			}),
 		).toBe("Jojo / Jean");
 		expect(
@@ -39,14 +40,15 @@ describe("tournamentTeamDraft", () => {
 				localId: "b",
 				name: "Équipe club",
 				players: [],
+				seeding: null,
 			}),
 		).toBe("Équipe club");
 	});
 
 	it("lists roster ids without duplicates across teams", () => {
 		const ids = rosterPlayerIdsFromPending([
-			{ localId: "1", name: "A", players: [player(1), player(2)] },
-			{ localId: "2", name: "B", players: [player(3)] },
+			{ localId: "1", name: "A", players: [player(1), player(2)], seeding: null },
+			{ localId: "2", name: "B", players: [player(3)], seeding: null },
 		]);
 		expect(ids).toEqual([1, 2, 3]);
 	});

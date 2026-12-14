@@ -29,6 +29,9 @@ class TournamentTeam
     #[ORM\Column(name: 'created_at', type: 'datetime_immutable')]
     private DateTimeImmutable $createdAt;
 
+    #[ORM\Column(name: 'seeding_weight', type: 'integer', nullable: true)]
+    private ?int $seedingWeight = null;
+
     /**
      * @var Collection<int, TournamentTeamPlayer>
      */
@@ -91,6 +94,16 @@ class TournamentTeam
     public function getCreatedAt(): DateTimeImmutable
     {
         return $this->createdAt;
+    }
+
+    public function getSeedingWeight(): ?int
+    {
+        return $this->seedingWeight;
+    }
+
+    public function setSeedingWeight(?int $seedingWeight): void
+    {
+        $this->seedingWeight = $seedingWeight;
     }
 
     /**

@@ -2,7 +2,7 @@
   <AppPage>
     <PageHeader :title="t('tournaments.create')" :back-to="{ name: 'tournaments' }" />
 
-    <form v-if="isMaster" class="app-form app-card form-card" @submit.prevent="onSubmit">
+    <form v-if="canCreate" class="app-form app-card form-card" @submit.prevent="onSubmit">
       <p class="progress">{{ t('tournaments.createFlow.progress', { current: stepIndex + 1, total: steps.length }) }}</p>
       <ol class="stepper" :style="{ '--step-count': String(steps.length) }">
         <li v-for="(item, index) in steps" :key="item">
@@ -105,6 +105,28 @@
           <p v-if="fields.includes('byes')" class="hint">{{ t('tournaments.createFlow.byesHint') }}</p>
           <p v-if="fields.includes('fullRanking')" class="hint">{{ t('tournaments.createFlow.fullRankingHint') }}</p>
           <p v-if="fields.includes('masters')" class="hint">{{ t('tournaments.createFlow.mastersHint') }}</p>
+          <template v-if="fields.includes('slovak')">
+            <label class="app-field">
+              <span>{{ t('tournaments.fields.groupCount') }}</span>
+              <InputText v-model.number="draft.slovakGroupCount" type="number" min="1" max="16" fluid />
+            </label>
+            <label class="app-field">
+              <span>{{ t('tournaments.fields.teamsPerGroup') }}</span>
+              <InputText v-model.number="draft.slovakTeamsPerGroup" type="number" min="2" max="16" fluid />
+            </label>
+            <label class="app-field">
+              <span>{{ t('tournaments.fields.qualifiersPerGroup') }}</span>
+              <InputText v-model.number="draft.slovakQualifiersPerGroup" type="number" min="1" max="15" fluid />
+            </label>
+            <label class="app-field">
+              <span>{{ t('tournaments.fields.distribution') }}</span>
+              <select v-model="draft.slovakDistribution" class="field-input">
+                <option value="fixed_seeding">{{ t('tournaments.fields.fixedSeeding') }}</option>
+                <option value="random">{{ t('tournaments.fields.randomDraw') }}</option>
+              </select>
+            </label>
+            <p class="hint">{{ t('tournaments.createFlow.slovakHint') }}</p>
+          </template>
         </div>
       </div>
 
@@ -133,6 +155,7 @@
         v-model:teams="draft.teams"
         :min-players-per-team="draft.minPlayers"
         :max-players-per-team="draft.maxPlayers"
+        :show-seeding="draft.format === 'slovak_masters'"
         @error="onTeamsStepError"
       />
 
@@ -160,6 +183,12 @@
             <p v-if="fields.includes('byes')">{{ t('tournaments.createFlow.byesHint') }}</p>
             <p v-if="fields.includes('fullRanking')">{{ t('tournaments.createFlow.fullRankingHint') }}</p>
             <p v-if="fields.includes('masters')">{{ t('tournaments.createFlow.mastersHint') }}</p>
+            <p v-if="fields.includes('slovak')">
+              {{ t('tournaments.fields.groupCount') }} : {{ draft.slovakGroupCount }}
+              · {{ t('tournaments.fields.teamsPerGroup') }} : {{ draft.slovakTeamsPerGroup }}
+              · {{ t('tournaments.fields.qualifiersPerGroup') }} : {{ draft.slovakQualifiersPerGroup }}
+              · {{ draft.slovakDistribution === 'random' ? t('tournaments.fields.randomDraw') : t('tournaments.fields.fixedSeeding') }}
+            </p>
           </div>
           <Button type="button" :label="t('tournaments.createFlow.edit')" text @click="go(1)" />
         </div>
@@ -226,7 +255,6 @@ import PageHeader from "../components/layout/PageHeader.vue";
 import TournamentCreateTeamsStep from "../components/tournament/TournamentCreateTeamsStep.vue";
 import TournamentUserAutocomplete from "../components/tournament/TournamentUserAutocomplete.vue";
 import type { TournamentPendingTeam } from "../models/TournamentPendingTeam";
-import { useIsAdmin } from "../composables/useIsAdmin";
 import type { TournamentUserSearchResponse } from "../dto/tournament/TournamentUserSearchResponse";
 import { TOURNAMENT_CREATE_STEPS } from "../models/TournamentCreateDraft";
 import {
@@ -238,7 +266,7 @@ import {
 	isTournamentFormatId,
 	type TournamentFormatId,
 } from "../models/TournamentFormat";
-import { userHasMasterAccess } from "../models/UserRole";
+import { userCanCreateTournaments } from "../models/UserRole";
 import { tournamentsService } from "../services/tournaments";
 import { useAuthStore } from "../stores/auth";
 import {
@@ -256,7 +284,7 @@ import { parseLaneNumbers, usableLaneNumbers } from "../utils/tournamentLanes";
 const { t, te } = useI18n();
 const router = useRouter();
 const auth = useAuthStore();
-const isMaster = useIsAdmin();
+const canCreate = computed(() => userCanCreateTournaments(auth.user));
 const draft = reactive(emptyTournamentCreateDraft());
 const steps = TOURNAMENT_CREATE_STEPS;
 const formats = TOURNAMENT_FORMATS;
@@ -294,7 +322,7 @@ function onTeamsStepError(caught: unknown): void {
 watch(
 	() => auth.user,
 	(user) => {
-		if (user && !userHasMasterAccess(user)) {
+		if (user && !userCanCreateTournaments(user)) {
 			void router.replace({ name: "tournaments" });
 		}
 	},
@@ -381,6 +409,7 @@ async function onSubmit(): Promise<void> {
 				created.id,
 				team.name,
 				team.players.map((player) => player.id),
+				draft.format === "slovak_masters" ? team.seeding ?? 0 : null,
 			);
 		}
 		await router.push({ name: "tournamentDetail", params: { id: created.id } });

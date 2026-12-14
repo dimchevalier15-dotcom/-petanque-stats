@@ -1,5 +1,5 @@
 import type { TournamentUserSearchResponse } from "../dto/tournament/TournamentUserSearchResponse";
-import type { TournamentFormatId } from "./TournamentFormat";
+import type { SlovakDistribution, TournamentFormatId } from "./TournamentFormat";
 import type { TournamentPendingTeam } from "./TournamentPendingTeam";
 
 export const TOURNAMENT_CREATE_STEPS = [
@@ -21,7 +21,8 @@ export type TournamentFormatField =
 	| "noDraws"
 	| "byes"
 	| "fullRanking"
-	| "masters";
+	| "masters"
+	| "slovak";
 
 export type TournamentCreateIssue =
 	| "name"
@@ -33,7 +34,8 @@ export type TournamentCreateIssue =
 	| "swissRounds"
 	| "qualifiers"
 	| "lanes"
-	| "rules";
+	| "rules"
+	| "slovak";
 
 export interface TournamentCreateDraft {
 	name: string;
@@ -45,6 +47,10 @@ export interface TournamentCreateDraft {
 	pointsForWin: number;
 	swissRounds: number | null;
 	playoffQualifiers: number | null;
+	slovakGroupCount: number;
+	slovakTeamsPerGroup: number;
+	slovakQualifiersPerGroup: number;
+	slovakDistribution: SlovakDistribution;
 	numberOfLanes: number;
 	excludedText: string;
 	startsAt: string;

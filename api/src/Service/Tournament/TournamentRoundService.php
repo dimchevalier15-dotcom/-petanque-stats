@@ -40,6 +40,7 @@ final class TournamentRoundService
         private FullRankingRound $fullRanking,
         private MastersGroups $masters,
         private TournamentRoundCompletion $completion,
+        private SlovakMastersSchedule $slovak,
     ) {
     }
 
@@ -73,6 +74,7 @@ final class TournamentRoundService
                     TournamentFormat::KNOCKOUT => $this->generateKnockout($tournament, $teams),
                     TournamentFormat::KNOCKOUT_FULL_RANKING => $this->generateFullRanking($tournament, $teams),
                     TournamentFormat::MASTERS => $this->generateMasters($tournament, $teams),
+                    TournamentFormat::SLOVAK_MASTERS => $this->slovak->generate($tournament, $teams),
                     TournamentFormat::CHAMPIONSHIP_SINGLE_PLAYOFFS_8 => throw new TournamentRuleException('format_not_ready', 'This format keeps its championship day generation.', 422),
                 };
                 if ($tournament->getStatus() === TournamentStatus::UPCOMING) {

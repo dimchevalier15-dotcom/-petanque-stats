@@ -13,6 +13,7 @@ use App\Entity\Tournament;
 use App\Entity\TournamentMember;
 use App\Entity\User;
 use App\Enum\TournamentFormat;
+use App\Repository\TournamentDayRepository;
 use App\Repository\TournamentMemberRepository;
 use App\Repository\TournamentRepository;
 use App\Repository\UserRepository;
@@ -30,6 +31,7 @@ final class TournamentCatalogService
         private TournamentViewFactory $views,
         private TournamentLaneCatalog $lanes,
         private TournamentFormatPolicy $formats,
+        private TournamentDayRepository $days,
     ) {
     }
 
@@ -63,7 +65,7 @@ final class TournamentCatalogService
 
     public function create(User $user, CreateTournamentRequest $input): TournamentDetailResponse
     {
-        if (!$user->isMaster()) {
+        if (!$user->canCreateTournaments()) {
             throw new TournamentAccessException();
         }
         $this->assertSettings($input->minPlayersPerTeam, $input->maxPlayersPerTeam, $input->startsAt, $input->endsAt);
@@ -89,6 +91,20 @@ final class TournamentCatalogService
             $this->formats->playoffQualifiers($format, $input->playoffQualifiers),
             $this->nullableText($input->rules),
         );
+        if ($format === TournamentFormat::SLOVAK_MASTERS) {
+            $slovak = $this->slovakSettings(
+                $input->slovakGroupCount,
+                $input->slovakTeamsPerGroup,
+                $input->slovakQualifiersPerGroup,
+                $input->slovakDistribution,
+            );
+            $tournament->configureSlovak(
+                $slovak->groupCount,
+                $slovak->teamsPerGroup,
+                $slovak->qualifiersPerGroup,
+                $slovak->distribution,
+            );
+        }
         $this->entityManager->persist($tournament);
         foreach ($this->uniqueIds($input->administratorUserIds) as $userId) {
             $administrator = $this->requireUser($userId);
@@ -118,9 +134,21 @@ final class TournamentCatalogService
             $this->date($input->endsAt),
             $this->nullableText($input->rules),
         );
+        $this->updateSlovakSettings($tournament, $input);
         $this->entityManager->flush();
 
         return $this->views->detail($user, $tournament);
+    }
+
+    public function delete(User $user, int $tournamentId): void
+    {
+        $this->entityManager->wrapInTransaction(function () use ($user, $tournamentId): void {
+            $tournament = $this->context->requireAdmin($user, $tournamentId);
+            $id = (int) $tournament->getId();
+            $this->tournaments->lockById($id);
+            $this->tournaments->deleteById($id);
+        });
+        $this->entityManager->clear();
     }
 
     /**
@@ -128,7 +156,7 @@ final class TournamentCatalogService
      */
     public function searchUsers(User $user, string $query): array
     {
-        if (!$user->isMaster() && !$this->members->userIsAdminSomewhere($user)) {
+        if (!$user->canCreateTournaments() && !$this->members->userIsAdminSomewhere($user)) {
             throw new TournamentAccessException();
         }
         $prefix = trim($query);
@@ -190,6 +218,40 @@ final class TournamentCatalogService
         }
 
         return array_values($unique);
+    }
+
+    private function updateSlovakSettings(Tournament $tournament, UpdateTournamentRequest $input): void
+    {
+        if ($tournament->getFormat() !== TournamentFormat::SLOVAK_MASTERS || $input->slovakGroupCount === null) {
+            return;
+        }
+        $slovak = $this->slovakSettings(
+            $input->slovakGroupCount,
+            $input->slovakTeamsPerGroup,
+            $input->slovakQualifiersPerGroup,
+            $input->slovakDistribution,
+        );
+        $unchanged = $tournament->getSlovakGroupCount() === $slovak->groupCount
+            && $tournament->getSlovakTeamsPerGroup() === $slovak->teamsPerGroup
+            && $tournament->getSlovakQualifiersPerGroup() === $slovak->qualifiersPerGroup
+            && $tournament->getSlovakDistribution() === $slovak->distribution->value;
+        if ($this->days->countForTournament($tournament) > 0 && !$unchanged) {
+            throw new TournamentRuleException('slovak_groups_locked', 'The group settings are fixed once the first round is generated.', 409);
+        }
+        if ($unchanged) {
+            return;
+        }
+        $tournament->configureSlovak(
+            $slovak->groupCount,
+            $slovak->teamsPerGroup,
+            $slovak->qualifiersPerGroup,
+            $slovak->distribution,
+        );
+    }
+
+    private function slovakSettings(?int $groupCount, ?int $teamsPerGroup, ?int $qualifiers, ?string $distribution): SlovakMastersSettings
+    {
+        return SlovakMastersSettings::parse($groupCount ?? 0, $teamsPerGroup ?? 0, $qualifiers ?? 0, $distribution ?? '');
     }
 
     private function format(string $value): TournamentFormat

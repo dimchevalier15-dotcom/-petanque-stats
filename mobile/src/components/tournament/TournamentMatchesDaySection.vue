@@ -5,6 +5,9 @@
     <p v-if="exemptNames.length" class="round-note">
       {{ t("tournaments.matches.exempts") }} {{ exemptNames.join(", ") }}
     </p>
+    <p v-if="restingNames.length" class="round-note">
+      {{ t("tournaments.matches.resting") }} {{ restingNames.join(", ") }}
+    </p>
     <DayMatches
       :day="day"
       :teams="teams"
@@ -87,9 +90,12 @@ function teamName(teamId: number): string {
 }
 
 const exemptNames = computed(() => (props.day.exemptTeamIds ?? []).map(teamName));
+const restingNames = computed(() =>
+	props.day.bracketKey === "slovak-rr" ? (props.day.byeTeamIds ?? []).map(teamName) : [],
+);
 const branchLabel = computed(() => {
 	const key = props.day.bracketKey;
-	if (!key || key === "R" || key.startsWith("ko-") || key.startsWith("playoff-")) {
+	if (!key || key === "R" || key.startsWith("ko-") || key.startsWith("playoff-") || key.startsWith("slovak")) {
 		return "";
 	}
 	return key

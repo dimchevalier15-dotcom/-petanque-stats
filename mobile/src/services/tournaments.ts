@@ -38,6 +38,11 @@ function toDetail(dto: TournamentDetailResponse): TournamentDetail {
 		excludedLaneNumbers: [...dto.excludedLaneNumbers],
 		swissRounds: dto.swissRounds ?? null,
 		playoffQualifiers: dto.playoffQualifiers ?? null,
+		slovakGroupCount: dto.slovakGroupCount ?? null,
+		slovakTeamsPerGroup: dto.slovakTeamsPerGroup ?? null,
+		slovakQualifiersPerGroup: dto.slovakQualifiersPerGroup ?? null,
+		slovakDistribution: dto.slovakDistribution ?? null,
+		seedingLocked: dto.seedingLocked === true,
 		rules: dto.rules ?? null,
 		viewerIsAdmin: dto.viewerIsAdmin,
 		viewerTeamId: dto.viewerTeamId,
@@ -47,6 +52,7 @@ function toDetail(dto: TournamentDetailResponse): TournamentDetail {
 			id: team.id,
 			name: team.name,
 			customName: team.customName ?? "",
+			seeding: team.seeding ?? null,
 			players: team.players.map((player) => ({ ...player })),
 		})),
 		members: dto.members?.map((member) => ({ ...member })) ?? null,
@@ -152,10 +158,22 @@ export const tournamentsService = {
 		tournamentId: number,
 		name: string,
 		playerIds: number[],
+		seeding?: number | null,
 	): Promise<TournamentDetail> {
 		const { data } = await api.post<TournamentDetailResponse>(
 			`/tournaments/${tournamentId}/teams`,
-			{ name, playerIds },
+			{ name, playerIds, ...(seeding === undefined || seeding === null ? {} : { seeding }) },
+		);
+		return toDetail(data);
+	},
+	async updateSeeding(
+		tournamentId: number,
+		teamId: number,
+		seeding: number,
+	): Promise<TournamentDetail> {
+		const { data } = await api.put<TournamentDetailResponse>(
+			`/tournaments/${tournamentId}/teams/${teamId}/seeding`,
+			{ seeding },
 		);
 		return toDetail(data);
 	},
@@ -169,6 +187,9 @@ export const tournamentsService = {
 			{ name },
 		);
 		return toDetail(data);
+	},
+	async delete(tournamentId: number): Promise<void> {
+		await api.delete(`/tournaments/${tournamentId}`);
 	},
 	async deleteTeam(
 		tournamentId: number,

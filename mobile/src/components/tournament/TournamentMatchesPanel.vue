@@ -393,6 +393,9 @@ function dayTabTitle(day: TournamentDay): string {
 		return t("tournaments.matches.catchUpDay");
 	}
 	if (day.phase === "group") {
+		if (day.bracketKey === "slovak-rr") {
+			return t("tournaments.matches.day", { number: day.number });
+		}
 		if (day.bracketKey === "masters-cross") {
 			return t("tournaments.matches.mastersCross");
 		}
@@ -402,6 +405,11 @@ function dayTabTitle(day: TournamentDay): string {
 		return t("tournaments.matches.mastersOpen");
 	}
 	if (day.phase === "knockout") {
+		if (day.bracketKey === "slovak-ko" || day.bracketKey === "slovak-third") {
+			return day.playoffRound
+				? t(`tournaments.matches.rounds.${day.playoffRound}`)
+				: t("tournaments.matches.round", { number: day.number });
+		}
 		const preliminary =
 			(day.byeTeamIds?.length ?? 0) > 0 || (day.exemptTeamIds?.length ?? 0) > 0;
 		if (preliminary) {

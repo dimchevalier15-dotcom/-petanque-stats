@@ -112,6 +112,11 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this->role === UserRole::MASTER;
     }
 
+    public function canCreateTournaments(): bool
+    {
+        return $this->isMaster() || $this->role === UserRole::TOURNAMENT_ORGANIZER;
+    }
+
     public function getCoachForClub(): ?Club
     {
         return $this->coachForClub;

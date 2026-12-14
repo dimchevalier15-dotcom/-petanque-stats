@@ -9,6 +9,7 @@ use App\Dto\Request\AddTournamentTeamPlayerRequest;
 use App\Dto\Request\CreateTournamentRequest;
 use App\Dto\Request\CreateTournamentTeamRequest;
 use App\Dto\Request\RenameTournamentTeamRequest;
+use App\Dto\Request\UpdateTournamentTeamSeedingRequest;
 use App\Dto\Request\UpdateTournamentMemberRequest;
 use App\Dto\Request\UpdateTournamentRequest;
 use App\Service\Tournament\TournamentCatalogService;
@@ -57,6 +58,16 @@ final class TournamentController extends AbstractController
     public function show(int $tournamentId): Response
     {
         return $this->http->respond(fn () => $this->catalog->detail($this->http->user($this->getUser()), $tournamentId));
+    }
+
+    #[Route('/api/tournaments/{tournamentId}', name: 'api_tournaments_delete', methods: ['DELETE'], requirements: ['tournamentId' => '\d+'])]
+    public function delete(int $tournamentId): Response
+    {
+        return $this->http->respond(function () use ($tournamentId): null {
+            $this->catalog->delete($this->http->user($this->getUser()), $tournamentId);
+
+            return null;
+        }, 204);
     }
 
     #[Route('/api/tournaments/{tournamentId}', name: 'api_tournaments_update', methods: ['PUT'], requirements: ['tournamentId' => '\d+'])]
@@ -109,6 +120,17 @@ final class TournamentController extends AbstractController
 
             return $this->roster->createTeam($this->http->user($this->getUser()), $tournamentId, $input);
         }, 201);
+    }
+
+    #[Route('/api/tournaments/{tournamentId}/teams/{teamId}/seeding', name: 'api_tournaments_team_seeding', methods: ['PUT'], requirements: ['tournamentId' => '\d+', 'teamId' => '\d+'])]
+    public function updateSeeding(int $tournamentId, int $teamId, Request $request): Response
+    {
+        return $this->http->respond(function () use ($tournamentId, $teamId, $request) {
+            /** @var UpdateTournamentTeamSeedingRequest $input */
+            $input = $this->http->body($request, UpdateTournamentTeamSeedingRequest::class);
+
+            return $this->roster->updateSeeding($this->http->user($this->getUser()), $tournamentId, $teamId, $input);
+        });
     }
 
     #[Route('/api/tournaments/{tournamentId}/teams/{teamId}', name: 'api_tournaments_rename_team', methods: ['PATCH'], requirements: ['tournamentId' => '\d+', 'teamId' => '\d+'])]

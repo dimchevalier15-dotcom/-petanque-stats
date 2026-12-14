@@ -11,4 +11,5 @@ export interface TournamentTeam {
 	name: string;
 	customName?: string;
 	players: TournamentTeamPlayer[];
+	seeding?: number | null;
 }

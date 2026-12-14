@@ -14,6 +14,7 @@ final class TournamentTeamResponse
         public string $name,
         public array $players,
         public string $customName = '',
+        public ?int $seeding = null,
     ) {
     }
 }

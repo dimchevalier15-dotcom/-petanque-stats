@@ -15,6 +15,10 @@
         :format="detail.format"
         :description="detail.description"
         :rules="detail.rules"
+        :slovak-group-count="detail.slovakGroupCount"
+        :slovak-teams-per-group="detail.slovakTeamsPerGroup"
+        :slovak-qualifiers-per-group="detail.slovakQualifiersPerGroup"
+        :slovak-distribution="detail.slovakDistribution"
       />
       <div v-if="tabs.length > 1" class="type-picker" :style="{ '--tab-count': String(tabs.length) }">
         <SelectButton v-model="tab" :options="tabs" option-label="label" option-value="value" />
@@ -31,7 +35,7 @@
         :save-day="noopSave"
         :delete-day="noopDeleteDay"
       />
-      <TournamentRankingPanel v-else :ranking="detail.ranking" />
+      <TournamentRankingPanel v-else :ranking="detail.ranking" :format="detail.format" />
     </template>
   </AppPage>
 </template>

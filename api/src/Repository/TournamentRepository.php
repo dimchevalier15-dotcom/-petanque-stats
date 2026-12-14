@@ -34,6 +34,31 @@ final class TournamentRepository extends ServiceEntityRepository
         );
     }
 
+    public function deleteById(int $id): void
+    {
+        $connection = $this->getEntityManager()->getConnection();
+        $connection->executeStatement(
+            'UPDATE tournament_matches SET home_source_match_id = NULL, away_source_match_id = NULL WHERE tournament_id = ?',
+            [$id],
+        );
+        $connection->executeStatement('DELETE FROM tournament_championship_pairings WHERE tournament_id = ?', [$id]);
+        $connection->executeStatement(
+            'DELETE slot FROM tournament_day_team_slots slot INNER JOIN tournament_days day ON day.id = slot.day_id WHERE day.tournament_id = ?',
+            [$id],
+        );
+        $connection->executeStatement('DELETE FROM tournament_matches WHERE tournament_id = ?', [$id]);
+        $connection->executeStatement(
+            'DELETE fake FROM tournament_day_fake_teams fake INNER JOIN tournament_days day ON day.id = fake.day_id WHERE day.tournament_id = ?',
+            [$id],
+        );
+        $connection->executeStatement('DELETE FROM tournament_days WHERE tournament_id = ?', [$id]);
+        $connection->executeStatement('DELETE FROM tournament_slovak_slots WHERE tournament_id = ?', [$id]);
+        $connection->executeStatement('DELETE FROM tournament_team_players WHERE tournament_id = ?', [$id]);
+        $connection->executeStatement('DELETE FROM tournament_teams WHERE tournament_id = ?', [$id]);
+        $connection->executeStatement('DELETE FROM tournament_members WHERE tournament_id = ?', [$id]);
+        $connection->executeStatement('DELETE FROM tournaments WHERE id = ?', [$id]);
+    }
+
     /**
      * @return list<Tournament>
      */

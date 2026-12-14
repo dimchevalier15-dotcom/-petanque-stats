@@ -72,6 +72,22 @@ final class TournamentHttpTest extends WebDatabaseTestCase
         self::assertSame([], $this->payload($client));
     }
 
+    public function testTournamentOrganizerCanCreateATournamentWithoutMasterAccess(): void
+    {
+        $client = $this->createDatabaseClient();
+        $suffix = $this->suffix();
+        $organizer = $this->user('organizer-'.$suffix, UserRole::TOURNAMENT_ORGANIZER);
+        $admin = $this->user('admin-organizer-'.$suffix, UserRole::SIMPLE_PLAYER);
+        $this->em()->flush();
+
+        $this->json($client, 'GET', '/api/tournaments/user-search?q='.rawurlencode(substr($admin->getEmail(), 0, 8)), $this->token($organizer));
+        self::assertSame(200, $client->getResponse()->getStatusCode(), (string) $client->getResponse()->getContent());
+
+        $this->json($client, 'POST', '/api/tournaments', $this->token($organizer), $this->settings([(int) $admin->getId(), (int) $organizer->getId()]));
+        self::assertSame(201, $client->getResponse()->getStatusCode(), (string) $client->getResponse()->getContent());
+        self::assertTrue($this->payload($client)['viewerIsAdmin']);
+    }
+
     public function testTeamLimitsAndAPlayerCanJoinSeveralTournamentsButNotTwoTeams(): void
     {
         $client = $this->createDatabaseClient();
@@ -696,6 +712,58 @@ final class TournamentHttpTest extends WebDatabaseTestCase
         self::assertSame('day_already_started', $this->payload($client)['error']);
     }
 
+    public function testAdminCanDeleteATournamentAndAMemberCannot(): void
+    {
+        $client = $this->createDatabaseClient();
+        $suffix = $this->suffix();
+        $master = $this->user('master-delete-tournament-'.$suffix, UserRole::MASTER);
+        $admin = $this->user('admin-delete-tournament-'.$suffix, UserRole::SIMPLE_PLAYER);
+        $member = $this->user('member-delete-tournament-'.$suffix, UserRole::SIMPLE_PLAYER);
+        $players = [];
+        for ($index = 0; $index < 2; ++$index) {
+            $players[] = new Player('Del'.$index, 'Nom', 'Del'.$index.$suffix);
+            $this->em()->persist($players[$index]);
+        }
+        $this->em()->flush();
+        $tournamentId = $this->createTournament($client, $master, [$admin->getId()], 1, 2, ['numberOfLanes' => 2]);
+        $this->json($client, 'POST', '/api/tournaments/'.$tournamentId.'/members', $this->token($admin), [
+            'userId' => $member->getId(),
+            'admin' => false,
+        ]);
+        self::assertSame(201, $client->getResponse()->getStatusCode());
+        foreach ($players as $index => $player) {
+            $this->json($client, 'POST', '/api/tournaments/'.$tournamentId.'/teams', $this->token($admin), [
+                'name' => 'Equipe '.$index,
+                'playerIds' => [$player->getId()],
+            ]);
+            self::assertSame(201, $client->getResponse()->getStatusCode());
+        }
+        $day = $this->generate($client, $admin, $tournamentId, []);
+        $this->json($client, 'PATCH', '/api/tournaments/'.$tournamentId.'/matches/'.$day['matches'][0]['id'].'/score', $this->token($admin), [
+            'score1' => 13,
+            'score2' => 7,
+        ]);
+        self::assertSame(200, $client->getResponse()->getStatusCode());
+        $publicUuid = $this->show($client, $admin, $tournamentId)['publicUuid'];
+
+        $this->json($client, 'DELETE', '/api/tournaments/'.$tournamentId, $this->token($member));
+        self::assertSame(403, $client->getResponse()->getStatusCode());
+
+        $client->request('GET', '/api/tournaments/'.$tournamentId, server: ['HTTP_AUTHORIZATION' => 'Bearer '.$this->token($admin)]);
+        self::assertSame(200, $client->getResponse()->getStatusCode());
+
+        $this->json($client, 'DELETE', '/api/tournaments/'.$tournamentId, $this->token($admin));
+        self::assertSame(204, $client->getResponse()->getStatusCode(), (string) $client->getResponse()->getContent());
+
+        $client->request('GET', '/api/tournaments/'.$tournamentId, server: ['HTTP_AUTHORIZATION' => 'Bearer '.$this->token($admin)]);
+        self::assertSame(404, $client->getResponse()->getStatusCode());
+        $client->request('GET', '/api/public/tournaments/'.$publicUuid);
+        self::assertSame(404, $client->getResponse()->getStatusCode());
+        $client->request('GET', '/api/tournaments', server: ['HTTP_AUTHORIZATION' => 'Bearer '.$this->token($admin)]);
+        $ids = array_map(static fn (array $row): int => $row['id'], $this->payload($client));
+        self::assertNotContains($tournamentId, $ids);
+    }
+
     public function testAdminCanCreateCatchUpMatchCountedInChampionship(): void
     {
         $client = $this->createDatabaseClient();
@@ -1315,6 +1383,221 @@ final class TournamentHttpTest extends WebDatabaseTestCase
         $places = array_column($this->show($client, $admin, $rankingId)['ranking']['rows'], 'position');
         sort($places);
         self::assertSame([1, 2, 3, 4], $places);
+    }
+
+    public function testSlovakMastersKeepsItsOwnGroupsSeedingAndKnockout(): void
+    {
+        $client = $this->createDatabaseClient();
+        $suffix = $this->suffix();
+        $master = $this->user('master-slovak-'.$suffix, UserRole::MASTER);
+        $admin = $this->user('admin-slovak-'.$suffix, UserRole::SIMPLE_PLAYER);
+        $players = [];
+        for ($index = 1; $index <= 6; ++$index) {
+            $players[$index] = new Player('Joueur', (string) $index, 'sk'.$suffix.$index);
+            $this->em()->persist($players[$index]);
+        }
+        $this->em()->flush();
+
+        $this->json($client, 'POST', '/api/tournaments', $this->token($master), $this->settings([$admin->getId()], [
+            'name' => 'Incohérent '.$suffix,
+            'format' => 'slovak_masters',
+            'minPlayersPerTeam' => 1,
+            'maxPlayersPerTeam' => 1,
+            'slovakGroupCount' => 2,
+            'slovakTeamsPerGroup' => 8,
+            'slovakQualifiersPerGroup' => 3,
+            'slovakDistribution' => 'fixed_seeding',
+        ]));
+        self::assertSame(422, $client->getResponse()->getStatusCode());
+        self::assertSame('invalid_slovak_settings', $this->payload($client)['error']);
+
+        $women = $this->createTournament($client, $master, [$admin->getId()], 1, 1, [
+            'name' => 'Féminin '.$suffix,
+            'format' => 'slovak_masters',
+            'slovakGroupCount' => 1,
+            'slovakTeamsPerGroup' => 8,
+            'slovakQualifiersPerGroup' => 4,
+            'slovakDistribution' => 'fixed_seeding',
+        ]);
+        $womenDetail = $this->show($client, $admin, $women);
+        self::assertSame(1, $womenDetail['slovakGroupCount']);
+        self::assertSame(8, $womenDetail['slovakTeamsPerGroup']);
+        self::assertSame(4, $womenDetail['slovakQualifiersPerGroup']);
+        self::assertSame('fixed_seeding', $womenDetail['slovakDistribution']);
+        self::assertFalse($womenDetail['seedingLocked']);
+
+        $men = $this->createTournament($client, $master, [$admin->getId()], 1, 1, [
+            'name' => 'Masculin '.$suffix,
+            'format' => 'slovak_masters',
+            'slovakGroupCount' => 2,
+            'slovakTeamsPerGroup' => 8,
+            'slovakQualifiersPerGroup' => 2,
+            'slovakDistribution' => 'random',
+        ]);
+        self::assertSame('random', $this->show($client, $admin, $men)['slovakDistribution']);
+
+        $this->json($client, 'POST', '/api/tournaments/'.$women.'/teams', $this->token($admin), [
+            'name' => 'Même joueur',
+            'playerIds' => [$players[1]->getId()],
+            'seeding' => 4,
+        ]);
+        self::assertSame(201, $client->getResponse()->getStatusCode());
+        self::assertSame(4, $this->payload($client)['teams'][0]['seeding']);
+        $this->json($client, 'POST', '/api/tournaments/'.$men.'/teams', $this->token($admin), [
+            'name' => 'Même joueur',
+            'playerIds' => [$players[1]->getId()],
+            'seeding' => 12,
+        ]);
+        self::assertSame(201, $client->getResponse()->getStatusCode());
+        self::assertSame(12, $this->payload($client)['teams'][0]['seeding']);
+        self::assertSame(4, $this->show($client, $admin, $women)['teams'][0]['seeding']);
+
+        $played = $this->createTournament($client, $master, [$admin->getId()], 1, 1, [
+            'name' => 'Joué '.$suffix,
+            'format' => 'slovak_masters',
+            'numberOfLanes' => 1,
+            'slovakGroupCount' => 2,
+            'slovakTeamsPerGroup' => 3,
+            'slovakQualifiersPerGroup' => 2,
+            'slovakDistribution' => 'fixed_seeding',
+        ]);
+        $teamIds = [];
+        foreach ($players as $index => $player) {
+            $this->json($client, 'POST', '/api/tournaments/'.$played.'/teams', $this->token($admin), [
+                'name' => 'T'.$index,
+                'playerIds' => [$player->getId()],
+                'seeding' => $index,
+            ]);
+            self::assertSame(201, $client->getResponse()->getStatusCode(), (string) $client->getResponse()->getContent());
+            $createdTeams = $this->payload($client)['teams'];
+            $teamIds[$index] = $createdTeams[array_key_last($createdTeams)]['id'];
+        }
+        $firstTeam = $teamIds[1];
+        $this->json($client, 'PUT', '/api/tournaments/'.$played.'/teams/'.$firstTeam.'/seeding', $this->token($admin), [
+            'seeding' => 20,
+        ]);
+        self::assertSame(200, $client->getResponse()->getStatusCode(), (string) $client->getResponse()->getContent());
+
+        $this->json($client, 'POST', '/api/tournaments/'.$played.'/rounds', $this->token($admin), []);
+        self::assertSame(201, $client->getResponse()->getStatusCode(), (string) $client->getResponse()->getContent());
+        $generated = $this->payload($client);
+        self::assertTrue($generated['seedingLocked']);
+        self::assertCount(3, $generated['days']);
+        $groupSets = [];
+        foreach ($generated['ranking']['groups'] as $group) {
+            self::assertCount(3, $group['rows']);
+            $ids = array_column($group['rows'], 'teamId');
+            sort($ids);
+            $groupSets[] = $ids;
+        }
+        $reloaded = $this->show($client, $admin, $played);
+        $reloadedSets = [];
+        foreach ($reloaded['ranking']['groups'] as $group) {
+            $ids = array_column($group['rows'], 'teamId');
+            sort($ids);
+            $reloadedSets[] = $ids;
+        }
+        self::assertSame($groupSets, $reloadedSets);
+        $waves = [];
+        foreach ($generated['days'][0]['matches'] as $match) {
+            $waves[$match['wave']] = true;
+            self::assertSame(1, $match['laneNumber']);
+        }
+        self::assertGreaterThan(1, count($waves));
+
+        $this->json($client, 'PUT', '/api/tournaments/'.$played.'/teams/'.$firstTeam.'/seeding', $this->token($admin), [
+            'seeding' => 1,
+        ]);
+        self::assertSame(409, $client->getResponse()->getStatusCode());
+        self::assertSame('seeding_locked', $this->payload($client)['error']);
+
+        $this->json($client, 'POST', '/api/tournaments/'.$played.'/rounds', $this->token($admin), []);
+        self::assertSame(422, $client->getResponse()->getStatusCode());
+        self::assertSame('round_not_ready', $this->payload($client)['error']);
+        self::assertCount(3, $this->show($client, $admin, $played)['days']);
+
+        $firstMatch = $generated['days'][0]['matches'][0];
+        $this->json($client, 'PATCH', '/api/tournaments/'.$played.'/matches/'.$firstMatch['id'].'/score', $this->token($admin), [
+            'score1' => 13,
+            'score2' => 13,
+        ]);
+        self::assertSame(422, $client->getResponse()->getStatusCode());
+
+        $seeds = [];
+        foreach ($this->show($client, $admin, $played)['teams'] as $team) {
+            $seeds[$team['id']] = $team['seeding'];
+        }
+        foreach ($this->show($client, $admin, $played)['days'] as $day) {
+            if ($day['phase'] !== 'group') {
+                continue;
+            }
+            foreach ($day['matches'] as $match) {
+                $left = $match['team1']['teamId'];
+                $right = $match['team2']['teamId'];
+                $leftWins = $seeds[$left] > $seeds[$right];
+                $this->json($client, 'PATCH', '/api/tournaments/'.$played.'/matches/'.$match['id'].'/score', $this->token($admin), [
+                    'score1' => $leftWins ? 13 : 0,
+                    'score2' => $leftWins ? 0 : 13,
+                ]);
+                self::assertSame(200, $client->getResponse()->getStatusCode(), (string) $client->getResponse()->getContent());
+            }
+        }
+        $ranked = $this->show($client, $admin, $played);
+        $qualified = [];
+        foreach ($ranked['ranking']['groups'] as $group) {
+            self::assertTrue($group['rows'][0]['qualifiedForPlayoffs']);
+            self::assertTrue($group['rows'][1]['qualifiedForPlayoffs']);
+            self::assertFalse($group['rows'][2]['qualifiedForPlayoffs']);
+            $qualified[] = [$group['rows'][0]['teamId'], $group['rows'][1]['teamId']];
+        }
+
+        $this->json($client, 'POST', '/api/tournaments/'.$played.'/rounds', $this->token($admin), []);
+        self::assertSame(201, $client->getResponse()->getStatusCode(), (string) $client->getResponse()->getContent());
+        $semis = array_values(array_filter(
+            $this->payload($client)['days'],
+            static fn (array $day): bool => $day['playoffRound'] === 'semi',
+        ));
+        self::assertCount(1, $semis);
+        $pairs = [];
+        foreach ($semis[0]['matches'] as $match) {
+            $pair = [$match['team1']['teamId'], $match['team2']['teamId']];
+            sort($pair);
+            $pairs[] = $pair;
+        }
+        $expected = [
+            [$qualified[0][0], $qualified[1][1]],
+            [$qualified[1][0], $qualified[0][1]],
+        ];
+        foreach ($expected as &$pair) {
+            sort($pair);
+        }
+        unset($pair);
+        sort($pairs);
+        sort($expected);
+        self::assertSame($expected, $pairs);
+
+        foreach ($semis[0]['matches'] as $match) {
+            $this->json($client, 'PATCH', '/api/tournaments/'.$played.'/matches/'.$match['id'].'/score', $this->token($admin), [
+                'score1' => 13,
+                'score2' => 7,
+            ]);
+            self::assertSame(200, $client->getResponse()->getStatusCode());
+        }
+        $this->json($client, 'POST', '/api/tournaments/'.$played.'/rounds', $this->token($admin), []);
+        self::assertSame(201, $client->getResponse()->getStatusCode(), (string) $client->getResponse()->getContent());
+        $podium = $this->payload($client)['days'];
+        $finals = array_values(array_filter($podium, static fn (array $day): bool => $day['playoffRound'] === 'final'));
+        $thirds = array_values(array_filter($podium, static fn (array $day): bool => $day['playoffRound'] === 'third_place'));
+        self::assertCount(1, $finals);
+        self::assertCount(1, $thirds);
+        self::assertSame(
+            [$semis[0]['matches'][0]['team1']['teamId'], $semis[0]['matches'][1]['team1']['teamId']],
+            [$finals[0]['matches'][0]['team1']['teamId'], $finals[0]['matches'][0]['team2']['teamId']],
+        );
+        self::assertSame(
+            [$semis[0]['matches'][0]['team2']['teamId'], $semis[0]['matches'][1]['team2']['teamId']],
+            [$thirds[0]['matches'][0]['team1']['teamId'], $thirds[0]['matches'][0]['team2']['teamId']],
+        );
     }
 
     /**

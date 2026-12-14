@@ -96,6 +96,8 @@
           :min-players-per-team="detail.minPlayersPerTeam"
           :max-players-per-team="detail.maxPlayersPerTeam"
           :exclude-ids="rosterPlayerIds"
+          :show-seeding="detail.format === 'slovak_masters'"
+          :seeding-locked="detail.seedingLocked"
           :title="t('tournaments.admin.addTeam')"
           :submit-label="t('tournaments.actions.save')"
           show-cancel
@@ -113,9 +115,26 @@
         <summary class="team-summary">
           <span class="team-summary-name">{{ team.name }}</span>
           <span class="team-summary-meta">{{ t('tournaments.admin.playerCount', { count: team.players.length }) }}</span>
+          <span v-if="detail.format === 'slovak_masters'" class="team-summary-meta">{{ t('tournaments.fields.seeding') }} {{ team.seeding ?? 0 }}</span>
           <i class="pi pi-chevron-down team-chevron" aria-hidden="true" />
         </summary>
         <div class="team-body">
+          <label v-if="detail.format === 'slovak_masters'" class="app-field rename-field">
+            <span>{{ t('tournaments.fields.seeding') }}</span>
+            <div class="rename-row">
+              <InputText v-model.number="teamSeedings[team.id]" type="number" min="0" fluid :disabled="detail.seedingLocked" />
+              <Button
+                type="button"
+                icon="pi pi-check"
+                text
+                rounded
+                :aria-label="t('tournaments.actions.save')"
+                :disabled="detail.seedingLocked"
+                @click="saveSeeding(team.id)"
+              />
+            </div>
+            <span v-if="detail.seedingLocked" class="hint">{{ t('tournaments.admin.seedingLocked') }}</span>
+          </label>
           <label class="app-field rename-field">
             <span>{{ t('tournaments.fields.teamName') }}</span>
             <div class="rename-row">
@@ -249,6 +268,27 @@
         <Textarea v-model="settings.rules" rows="4" auto-resize :maxlength="8000" fluid />
         <span class="hint">{{ t('tournaments.createFlow.rulesHint') }}</span>
       </label>
+      <template v-if="detail.format === 'slovak_masters'">
+        <label class="app-field">
+          <span>{{ t('tournaments.fields.groupCount') }}</span>
+          <InputText v-model.number="settings.slovakGroupCount" type="number" min="1" max="16" fluid :disabled="detail.seedingLocked" />
+        </label>
+        <label class="app-field">
+          <span>{{ t('tournaments.fields.teamsPerGroup') }}</span>
+          <InputText v-model.number="settings.slovakTeamsPerGroup" type="number" min="2" max="16" fluid :disabled="detail.seedingLocked" />
+        </label>
+        <label class="app-field">
+          <span>{{ t('tournaments.fields.qualifiersPerGroup') }}</span>
+          <InputText v-model.number="settings.slovakQualifiersPerGroup" type="number" min="1" max="15" fluid :disabled="detail.seedingLocked" />
+        </label>
+        <label class="app-field">
+          <span>{{ t('tournaments.fields.distribution') }}</span>
+          <select v-model="settings.slovakDistribution" class="native-select" :disabled="detail.seedingLocked">
+            <option value="fixed_seeding">{{ t('tournaments.fields.fixedSeeding') }}</option>
+            <option value="random">{{ t('tournaments.fields.randomDraw') }}</option>
+          </select>
+        </label>
+      </template>
       <label class="app-field">
         <span>{{ t('tournaments.fields.lanes') }}</span>
         <InputText v-model.number="settings.numberOfLanes" type="number" min="1" fluid />
@@ -259,6 +299,17 @@
       </label>
       <Button type="submit" :label="t('tournaments.actions.save')" />
     </form>
+
+    <section v-show="activeSection === 'settings'" class="block app-card">
+      <p class="hint">{{ t('tournaments.admin.deleteHint') }}</p>
+      <Button
+        type="button"
+        severity="danger"
+        :label="t('tournaments.actions.deleteTournament')"
+        :loading="deleting"
+        @click="removeTournament"
+      />
+    </section>
   </section>
 </template>
 
@@ -268,6 +319,7 @@ import InputText from "primevue/inputtext";
 import Textarea from "primevue/textarea";
 import { computed, nextTick, reactive, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
+import { useRouter } from "vue-router";
 import { useIsAdmin } from "../../composables/useIsAdmin";
 import type { Player } from "../../models/Player";
 import type { TournamentDetail } from "../../models/TournamentDetail";
@@ -301,12 +353,14 @@ const emit = defineEmits<{
 }>();
 
 const { t, te } = useI18n();
+const router = useRouter();
 const toast = useToast();
 const isMaster = useIsAdmin();
 const sectionTrack = ref<HTMLElement | null>(null);
 const activeSection = ref<AdminSection>("share");
 const publicUrl = computed(() => buildTournamentPublicUrl(props.detail.publicUuid));
 const busy = ref(false);
+const deleting = ref(false);
 const roundBusy = ref(false);
 const catchUpBusy = ref(false);
 const catchUpTeam1Id = ref(0);
@@ -317,6 +371,7 @@ const createFormReset = ref(0);
 const createTeamBusy = ref(false);
 const present = reactive<Record<number, boolean>>({});
 const teamNames = reactive<Record<number, string>>({});
+const teamSeedings = reactive<Record<number, number>>({});
 const fakeName = ref("");
 const fakes = ref<string[]>([]);
 const excluded = ref<number[]>([]);
@@ -333,6 +388,10 @@ const settings = reactive({
 	startsAt: "",
 	endsAt: "",
 	rules: "",
+	slovakGroupCount: 1,
+	slovakTeamsPerGroup: 8,
+	slovakQualifiersPerGroup: 4,
+	slovakDistribution: "fixed_seeding" as "fixed_seeding" | "random",
 });
 
 const championship = computed(() => isChampionshipFormat(props.detail.format));
@@ -366,6 +425,7 @@ watch(
 				present[team.id] = true;
 			}
 			teamNames[team.id] = team.customName ?? "";
+			teamSeedings[team.id] = team.seeding ?? 0;
 		}
 		excluded.value = [...detail.excludedLaneNumbers];
 		settings.name = detail.name;
@@ -378,6 +438,10 @@ watch(
 		settings.startsAt = detail.startsAt ?? "";
 		settings.endsAt = detail.endsAt ?? "";
 		settings.rules = detail.rules ?? "";
+		settings.slovakGroupCount = detail.slovakGroupCount ?? 1;
+		settings.slovakTeamsPerGroup = detail.slovakTeamsPerGroup ?? 8;
+		settings.slovakQualifiersPerGroup = detail.slovakQualifiersPerGroup ?? 4;
+		settings.slovakDistribution = detail.slovakDistribution === "random" ? "random" : "fixed_seeding";
 	},
 	{ immediate: true },
 );
@@ -563,6 +627,7 @@ function cancelCreateTeam(): void {
 async function createTeamFromForm(payload: {
 	name: string;
 	players: Player[];
+	seeding: number | null;
 }): Promise<void> {
 	createTeamBusy.value = true;
 	try {
@@ -572,6 +637,7 @@ async function createTeamFromForm(payload: {
 				props.detail.id,
 				payload.name,
 				payload.players.map((player) => player.id),
+				props.detail.format === "slovak_masters" ? payload.seeding ?? 0 : null,
 			),
 		);
 		cancelCreateTeam();
@@ -604,6 +670,18 @@ async function removePlayer(teamId: number, playerId: number): Promise<void> {
 	}
 }
 
+async function saveSeeding(teamId: number): Promise<void> {
+	const seeding = teamSeedings[teamId];
+	if (!Number.isInteger(seeding) || seeding < 0) {
+		return;
+	}
+	try {
+		emit("updated", await tournamentsService.updateSeeding(props.detail.id, teamId, seeding));
+	} catch (error) {
+		fail(error);
+	}
+}
+
 async function renameTeam(teamId: number): Promise<void> {
 	const name = teamNames[teamId]?.trim() ?? "";
 	try {
@@ -613,6 +691,21 @@ async function renameTeam(teamId: number): Promise<void> {
 		);
 	} catch (error) {
 		fail(error);
+	}
+}
+
+async function removeTournament(): Promise<void> {
+	if (!window.confirm(t("tournaments.admin.confirmDelete", { name: props.detail.name }))) {
+		return;
+	}
+	deleting.value = true;
+	try {
+		await tournamentsService.delete(props.detail.id);
+		await router.push({ name: "tournaments" });
+	} catch (error) {
+		fail(error);
+	} finally {
+		deleting.value = false;
 	}
 }
 
@@ -697,6 +790,14 @@ async function saveSettings(): Promise<void> {
 				startsAt: settings.startsAt || null,
 				endsAt: settings.endsAt || null,
 				rules: settings.rules.trim() || null,
+				...(props.detail.format === "slovak_masters"
+					? {
+							slovakGroupCount: settings.slovakGroupCount,
+							slovakTeamsPerGroup: settings.slovakTeamsPerGroup,
+							slovakQualifiersPerGroup: settings.slovakQualifiersPerGroup,
+							slovakDistribution: settings.slovakDistribution,
+						}
+					: {}),
 			}),
 		);
 	} catch (error) {

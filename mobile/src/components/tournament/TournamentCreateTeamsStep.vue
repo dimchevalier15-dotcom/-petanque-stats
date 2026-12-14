@@ -27,6 +27,7 @@
               :min-players-per-team="minPlayersPerTeam"
               :max-players-per-team="maxPlayersPerTeam"
               :exclude-ids="excludeIdsForTeam(team.localId)"
+              :show-seeding="showSeeding"
               :initial-draft="teamDraft(team)"
               :reset-key="editResetKeys[team.localId] ?? 0"
               :submit-label="t('tournaments.actions.save')"
@@ -46,6 +47,7 @@
         :min-players-per-team="minPlayersPerTeam"
         :max-players-per-team="maxPlayersPerTeam"
         :exclude-ids="rosterIds"
+        :show-seeding="showSeeding"
         :title="t('tournaments.admin.addTeam')"
         :submit-label="t('tournaments.createFlow.addTeam')"
         :reset-key="addFormResetKey"
@@ -69,11 +71,15 @@ import {
 } from "../../utils/tournamentTeamDraft";
 import TournamentTeamCreateForm from "./TournamentTeamCreateForm.vue";
 
-const props = defineProps<{
-	teams: TournamentPendingTeam[];
-	minPlayersPerTeam: number;
-	maxPlayersPerTeam: number;
-}>();
+const props = withDefaults(
+	defineProps<{
+		teams: TournamentPendingTeam[];
+		minPlayersPerTeam: number;
+		maxPlayersPerTeam: number;
+		showSeeding?: boolean;
+	}>(),
+	{ showSeeding: false },
+);
 
 const emit = defineEmits<{
 	"update:teams": [teams: TournamentPendingTeam[]];
@@ -95,8 +101,9 @@ function displayName(team: TournamentPendingTeam): string {
 function teamDraft(team: TournamentPendingTeam): {
 	name: string;
 	players: Player[];
+	seeding: number | null;
 } {
-	return { name: team.name, players: [...team.players] };
+	return { name: team.name, players: [...team.players], seeding: team.seeding };
 }
 
 function excludeIdsForTeam(localId: string): number[] {
@@ -123,26 +130,27 @@ function closeExpand(): void {
 
 function saveTeam(
 	localId: string,
-	payload: { name: string; players: Player[] },
+	payload: { name: string; players: Player[]; seeding: number | null },
 ): void {
 	expandedId.value = null;
 	emit(
 		"update:teams",
 		props.teams.map((team) =>
 			team.localId === localId
-				? { ...team, name: payload.name, players: payload.players }
+				? { ...team, name: payload.name, players: payload.players, seeding: payload.seeding }
 				: team,
 		),
 	);
 }
 
-function addTeam(payload: { name: string; players: Player[] }): void {
+function addTeam(payload: { name: string; players: Player[]; seeding: number | null }): void {
 	emit("update:teams", [
 		...props.teams,
 		{
 			localId: newPendingTeamId(),
 			name: payload.name,
 			players: payload.players,
+			seeding: payload.seeding,
 		},
 	]);
 	addFormResetKey.value += 1;

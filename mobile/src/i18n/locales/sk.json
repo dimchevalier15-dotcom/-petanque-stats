@@ -2258,6 +2258,7 @@
       "byesHint": "Počet kôl závisí od prihlásených tímov. Voľný los doplní pavúka, ak počet nie je mocnina dvoch.",
       "fullRankingHint": "Víťazi aj porazení pokračujú vo vetve podľa svojho výsledku, kým nemá každý tím konečné miesto.",
       "mastersHint": "Skupiny po 4 tímoch. Prvé kolo je žrebované, potom hrajú víťazi proti sebe a porazení proti sebe. Dve výhry znamenajú nasadenie. Baráž rozhodne medzi dvoma tímami s jednou výhrou. Dve prehry vyradia, rovnako ako prehra v baráži. V pavúku hrá každý nasadený s víťazom baráže, ďalšie kolá sa žrebujú.",
+      "slovakHint": "Každý s každým v skupine, potom pavúk. Postupujúci musia dať 2, 4, 8, 16 alebo 32 tímov.",
       "rulesLabel": "Pravidlá turnaja",
       "rulesHint": "Doplňte zvláštne pravidlá, praktické informácie alebo pokyny, ktoré majú účastníci poznať.",
       "availableLanes": "Dostupné ihriská",
@@ -2286,6 +2287,7 @@
         "points": "Body za výhru musia byť od 0 do 20.",
         "swissRounds": "Zadajte počet švajčiarskych kôl od 1 do 20.",
         "qualifiers": "Počet postupujúcich tímov musí byť 2, 4, 8, 16 alebo 32.",
+        "slovak": "Skupiny musia dať pavúk s 2, 4, 8, 16 alebo 32 tímami a menej postupujúcich, než je tímov v skupine.",
         "lanes": "Zadajte 1 až 40 ihrísk.",
         "rules": "Pravidlá nesmú presiahnuť 8000 znakov."
       }
@@ -2320,7 +2322,15 @@
         "name": "Masters",
         "summary": "Skupiny po 4, potom pavúk.",
         "detail": "Každá skupina začína žrebom. Víťazi hrajú proti sebe, porazení tiež. Dve výhry nasadia tím. Baráž rozhodne medzi tímami s jednou výhrou. Dve prehry vyradia. V prvom kole pavúka hrá každý nasadený s víťazom baráže."
+      },
+      "slovak_masters": {
+        "name": "Slovenské Masters",
+        "summary": "Skupiny každý s každým, potom semifinále, finále a zápas o tretie miesto.",
+        "detail": "Počet skupín, tímov a postupujúcich sa nastavuje pri založení. Nasadenie patrí k prihláške a riadi pevné rozdelenie."
       }
+    },
+    "overview": {
+      "slovak": "{groups} skupín po {teams} tímoch, {qualifiers} postupujúcich zo skupiny. {distribution}."
     },
     "status": {
       "upcoming": "Pripravuje sa",
@@ -2347,6 +2357,13 @@
       "startsAt": "Dátum začiatku",
       "endsAt": "Dátum konca",
       "teamName": "Názov tímu",
+      "seeding": "Nasadenie",
+      "groupCount": "Počet skupín",
+      "teamsPerGroup": "Tímov v skupine",
+      "qualifiersPerGroup": "Postupujúcich zo skupiny",
+      "distribution": "Rozdelenie",
+      "fixedSeeding": "Pevné nasadenie",
+      "randomDraw": "Žreb",
       "fakeTeam": "Fiktívny tím"
     },
     "actions": {
@@ -2357,6 +2374,7 @@
       "generate": "Vygenerovať deň",
       "closeDay": "Uzavrieť deň",
       "deleteDay": "Zmazať deň",
+      "deleteTournament": "Zmazať turnaj",
       "editScore": "Upraviť skóre",
       "clearScore": "Vymazať skóre",
       "exportDayPdf": "Exportovať do PDF",
@@ -2410,7 +2428,8 @@
         "round_of_16": "Osemfinále",
         "quarter": "Štvrťfinále",
         "semi": "Semifinále",
-        "final": "Finále"
+        "final": "Finále",
+        "third_place": "Zápas o tretie miesto"
       }
     },
     "ranking": {
@@ -2418,6 +2437,7 @@
       "groups": "Skupiny",
       "group": "Skupina {number}",
       "mastersHint": "Prvé miesto je nasadené. Druhé vyhralo baráž. Zelená bodka označuje postupujúci tím.",
+      "slovakHint": "Zelená bodka značí postupové miesto. Zhoda sa rieši výhrami, vzájomnými zápasmi a bodmi.",
       "tie": "Remízu sa nepodarilo rozhodnúť podľa daných pravidiel.",
       "position": "#",
       "team": "Tím",
@@ -2457,6 +2477,7 @@
       "players": "Pridať hráča",
       "noTeams": "Žiadny tím.",
       "teamsLocked": "Prvé kolo sa začalo. Už zapísané tímy možno ďalej upravovať.",
+      "seedingLocked": "Nasadenie už nemožno meniť: prvé kolo je vygenerované.",
       "roundGenerated": "Kolo bolo vygenerované.",
       "addTeam": "Pridať tím",
       "playerCount": "{count} hráč(ov)",
@@ -2477,6 +2498,8 @@
       "finishHint": "Všetky kolá sú odohrané. Turnaj môžete ukončiť.",
       "tournamentFinished": "Tento turnaj je ukončený.",
       "settings": "Nastavenia",
+      "deleteHint": "Zmazanie odstráni turnaj, jeho tímy, zápasy aj poradie. Túto akciu nemožno vrátiť.",
+      "confirmDelete": "Zmazať turnaj « {name} »? Túto akciu nemožno vrátiť.",
       "catchUp": "Dohrávky",
       "catchUpHint": "Pre neodohrané zápasy (neprítomnosti). Počítajú sa do šampionátu.",
       "catchUpBlocked": "Po vygenerovaní play-off už nie je možné.",
@@ -2510,6 +2533,10 @@
       "tie_unresolved": "Posledné postupové miesto je nerozhodné. Play-off nebolo vygenerované.",
       "not_enough_teams": "Na túto operáciu nie je dosť tímov.",
       "masters_team_count": "Formát Masters vyžaduje počet tímov deliteľný 4, najmenej 4.",
+      "invalid_slovak_settings": "Toto nastavenie Masters nedá vyrovnaný pavúk.",
+      "slovak_team_count": "Počet tímov nezodpovedá nastaveným skupinám.",
+      "slovak_groups_locked": "Nastavenie skupín je pevné, keď je vygenerované prvé kolo.",
+      "seeding_locked": "Nasadenie je pevné, keď je vygenerované prvé kolo.",
       "no_valid_pairing": "S vybranými tímami a už naplánovanými konfrontáciami nie je možné vygenerovať platný deň.",
       "not_enough_lanes": "Nie je dosť dostupných ihrísk.",
       "playoff_not_ready": "Pred generovaním play-off uzavrite všetky dni šampionátu.",

@@ -11,4 +11,8 @@ export interface UpdateTournamentRequest {
 	startsAt: string | null;
 	endsAt: string | null;
 	rules: string | null;
+	slovakGroupCount?: number | null;
+	slovakTeamsPerGroup?: number | null;
+	slovakQualifiersPerGroup?: number | null;
+	slovakDistribution?: string | null;
 }

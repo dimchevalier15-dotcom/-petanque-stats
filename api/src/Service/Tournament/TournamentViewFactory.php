@@ -29,6 +29,7 @@ use App\Enum\TournamentMatchPhase;
 use App\Repository\TournamentDayRepository;
 use App\Repository\TournamentMatchRepository;
 use App\Repository\TournamentMemberRepository;
+use App\Repository\TournamentSlovakSlotRepository;
 use App\Repository\TournamentTeamPlayerRepository;
 use App\Repository\TournamentTeamRepository;
 
@@ -47,6 +48,8 @@ final class TournamentViewFactory
         private KnockoutPlaces $knockoutPlaces,
         private FullRankingRound $fullRanking,
         private TournamentRoundCompletion $completion,
+        private TournamentSlovakSlotRepository $slovakSlots,
+        private SlovakMastersRanking $slovakRanking,
     ) {
     }
 
@@ -122,6 +125,11 @@ final class TournamentViewFactory
             $members,
             $this->dayResponses($tournament, $viewerTeamId, $viewerIsAdmin),
             $this->ranking($tournament),
+            $tournament->getSlovakGroupCount(),
+            $tournament->getSlovakTeamsPerGroup(),
+            $tournament->getSlovakQualifiersPerGroup(),
+            $tournament->getSlovakDistribution(),
+            $tournament->getFormat() === TournamentFormat::SLOVAK_MASTERS && $this->days->countForTournament($tournament) > 0,
         );
     }
 
@@ -148,6 +156,7 @@ final class TournamentViewFactory
             TournamentFormat::SWISS_PLAYOFFS, TournamentFormat::IBA_SWISS => $this->swissRanking($tournament),
             TournamentFormat::KNOCKOUT => $this->knockoutRanking($tournament),
             TournamentFormat::MASTERS => $this->mastersRanking($tournament),
+            TournamentFormat::SLOVAK_MASTERS => $this->slovakGroupRanking($tournament),
             TournamentFormat::KNOCKOUT_FULL_RANKING => $this->fullRankingRows($tournament),
             TournamentFormat::CHAMPIONSHIP_SINGLE_PLAYOFFS_8 => $this->championshipRanking($tournament),
         };
@@ -204,6 +213,74 @@ final class TournamentViewFactory
                 );
             }
             $groups[] = new TournamentRankingGroupResponse($index + 1, $rows, false);
+        }
+
+        return new TournamentRankingResponse([], false, $groups);
+    }
+
+    private function slovakGroupRanking(Tournament $tournament): TournamentRankingResponse
+    {
+        $names = [];
+        foreach ($this->teams->findForTournament($tournament) as $team) {
+            $names[(int) $team->getId()] = $this->label($team);
+        }
+        $byGroup = [];
+        $tieBreak = [];
+        foreach ($this->slovakSlots->findForTournament($tournament) as $slot) {
+            $teamId = (int) $slot->getTeam()->getId();
+            $byGroup[$slot->getGroupNumber()][] = $teamId;
+            $tieBreak[$teamId] = $slot->getTieBreakOrder();
+        }
+        if ($byGroup === []) {
+            return new TournamentRankingResponse([], false, []);
+        }
+        $matchesByGroup = [];
+        foreach ($this->days->findForTournament($tournament) as $day) {
+            if ($day->getBracketKey() !== 'slovak-rr') {
+                continue;
+            }
+            foreach ($this->matches->findForDay($day) as $match) {
+                $home = $match->getTeam1();
+                $away = $match->getTeam2();
+                if ($home === null || $away === null || !$match->hasScore()) {
+                    continue;
+                }
+                $homeId = (int) $home->getId();
+                $groupNumber = 0;
+                foreach ($byGroup as $number => $teamIds) {
+                    if (in_array($homeId, $teamIds, true)) {
+                        $groupNumber = $number;
+                    }
+                }
+                if ($groupNumber === 0) {
+                    continue;
+                }
+                $matchesByGroup[$groupNumber][] = [$homeId, (int) $away->getId(), (int) $match->getScore1(), (int) $match->getScore2()];
+            }
+        }
+        $qualifiers = $tournament->getSlovakQualifiersPerGroup() ?? 0;
+        $groups = [];
+        ksort($byGroup);
+        foreach ($byGroup as $number => $teamIds) {
+            $rows = [];
+            foreach ($this->slovakRanking->rank($teamIds, $matchesByGroup[$number] ?? [], $tieBreak) as $row) {
+                $rows[] = new TournamentStandingResponse(
+                    $row['position'],
+                    $row['teamId'],
+                    $names[$row['teamId']] ?? (string) $row['teamId'],
+                    $row['played'],
+                    $row['wins'],
+                    0,
+                    $row['losses'],
+                    $row['wins'],
+                    $row['pointsFor'],
+                    $row['pointsAgainst'],
+                    $row['pointsDifference'],
+                    false,
+                    $row['position'] <= $qualifiers,
+                );
+            }
+            $groups[] = new TournamentRankingGroupResponse($number, $rows, false);
         }
 
         return new TournamentRankingResponse([], false, $groups);
@@ -536,7 +613,13 @@ final class TournamentViewFactory
             );
         }
 
-        return new TournamentTeamResponse((int) $team->getId(), $team->displayName($playerEntities), $players, $team->getName());
+        return new TournamentTeamResponse(
+            (int) $team->getId(),
+            $team->displayName($playerEntities),
+            $players,
+            $team->getName(),
+            $team->getSeedingWeight(),
+        );
     }
 
     /**

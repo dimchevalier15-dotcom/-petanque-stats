@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Entity;
 
+use App\Enum\SlovakDistribution;
 use App\Enum\TournamentFormat;
 use App\Enum\TournamentStatus;
 use App\Repository\TournamentRepository;
@@ -66,6 +67,18 @@ class Tournament
 
     #[ORM\Column(type: 'text', nullable: true)]
     private ?string $rules = null;
+
+    #[ORM\Column(name: 'slovak_group_count', type: 'integer', nullable: true)]
+    private ?int $slovakGroupCount = null;
+
+    #[ORM\Column(name: 'slovak_teams_per_group', type: 'integer', nullable: true)]
+    private ?int $slovakTeamsPerGroup = null;
+
+    #[ORM\Column(name: 'slovak_qualifiers_per_group', type: 'integer', nullable: true)]
+    private ?int $slovakQualifiersPerGroup = null;
+
+    #[ORM\Column(name: 'slovak_distribution', type: 'string', length: 32, nullable: true, enumType: SlovakDistribution::class)]
+    private ?SlovakDistribution $slovakDistribution = null;
 
     #[ORM\Column(name: 'created_at', type: 'datetime_immutable')]
     private DateTimeImmutable $createdAt;
@@ -212,6 +225,38 @@ class Tournament
     public function getRules(): ?string
     {
         return $this->rules;
+    }
+
+    public function getSlovakGroupCount(): ?int
+    {
+        return $this->slovakGroupCount;
+    }
+
+    public function getSlovakTeamsPerGroup(): ?int
+    {
+        return $this->slovakTeamsPerGroup;
+    }
+
+    public function getSlovakQualifiersPerGroup(): ?int
+    {
+        return $this->slovakQualifiersPerGroup;
+    }
+
+    public function getSlovakDistribution(): ?string
+    {
+        return $this->slovakDistribution?->value;
+    }
+
+    public function configureSlovak(
+        int $groupCount,
+        int $teamsPerGroup,
+        int $qualifiersPerGroup,
+        SlovakDistribution $distribution,
+    ): void {
+        $this->slovakGroupCount = $groupCount;
+        $this->slovakTeamsPerGroup = $teamsPerGroup;
+        $this->slovakQualifiersPerGroup = $qualifiersPerGroup;
+        $this->slovakDistribution = $distribution;
     }
 
     /**

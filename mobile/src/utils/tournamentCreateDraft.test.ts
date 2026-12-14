@@ -36,6 +36,7 @@ describe("visibleFormatFields", () => {
 		]);
 		expect(visibleFormatFields("iba_swiss")).toEqual(["swissRounds"]);
 		expect(visibleFormatFields("masters")).toEqual(["masters"]);
+		expect(visibleFormatFields("slovak_masters")).toEqual(["slovak"]);
 	});
 
 	it("never offers a draw configuration", () => {
@@ -174,5 +175,29 @@ describe("tournamentCreatePayload", () => {
 		blankRules.rules = "   ";
 		expect(tournamentCreatePayload(blankRules).rules).toBeNull();
 		expect(firstCreateIssue(readyDraft())).toBeNull();
+	});
+
+	it("stores Slovak Masters settings and rejects a knockout that is not a power of two", () => {
+		const women = applyTournamentFormat(readyDraft(), "slovak_masters");
+		expect(women.slovakGroupCount).toBe(1);
+		expect(women.slovakTeamsPerGroup).toBe(8);
+		expect(women.slovakQualifiersPerGroup).toBe(4);
+		expect(validateTournamentCreateStep("format", women)).toBeNull();
+		const payload = tournamentCreatePayload(women);
+		expect(payload.format).toBe("slovak_masters");
+		expect(payload.slovakGroupCount).toBe(1);
+		expect(payload.slovakQualifiersPerGroup).toBe(4);
+		expect(payload.slovakDistribution).toBe("fixed_seeding");
+		expect(payload.swissRounds).toBeNull();
+		expect(payload.playoffQualifiers).toBeNull();
+
+		const men = { ...women, slovakGroupCount: 2, slovakQualifiersPerGroup: 2 };
+		expect(validateTournamentCreateStep("format", men)).toBeNull();
+		const uneven = { ...women, slovakGroupCount: 2, slovakQualifiersPerGroup: 3 };
+		expect(validateTournamentCreateStep("format", uneven)).toBe("slovak");
+
+		const championship = tournamentCreatePayload(readyDraft());
+		expect(championship.slovakGroupCount).toBeNull();
+		expect(championship.slovakDistribution).toBeNull();
 	});
 });

@@ -11,7 +11,9 @@ import {
 	CHAMPIONSHIP_PLAYOFF_QUALIFIERS,
 	formatUsesSwissRounds,
 	formatUsesWinPoints,
+	isSlovakKnockoutSize,
 	PLAYOFF_QUALIFIER_OPTIONS,
+	slovakQualifiedCount,
 	SWISS_ROUNDS_MAX,
 	SWISS_ROUNDS_MIN,
 	TOURNAMENT_RULES_MAX,
@@ -30,6 +32,10 @@ export function emptyTournamentCreateDraft(): TournamentCreateDraft {
 		pointsForWin: 1,
 		swissRounds: null,
 		playoffQualifiers: null,
+		slovakGroupCount: 1,
+		slovakTeamsPerGroup: 8,
+		slovakQualifiersPerGroup: 4,
+		slovakDistribution: "fixed_seeding",
 		numberOfLanes: 8,
 		excludedText: "",
 		startsAt: "",
@@ -55,6 +61,8 @@ export function visibleFormatFields(
 			return ["swissRounds"];
 		case "masters":
 			return ["masters"];
+		case "slovak_masters":
+			return ["slovak"];
 	}
 }
 
@@ -80,6 +88,17 @@ export function applyTournamentFormat(
 	}
 	if (!formatUsesWinPoints(format)) {
 		next.pointsForWin = 1;
+	}
+	if (format === "slovak_masters") {
+		if (!Number.isInteger(next.slovakGroupCount) || next.slovakGroupCount < 1) {
+			next.slovakGroupCount = 1;
+		}
+		if (!Number.isInteger(next.slovakTeamsPerGroup) || next.slovakTeamsPerGroup < 2) {
+			next.slovakTeamsPerGroup = 8;
+		}
+		if (!Number.isInteger(next.slovakQualifiersPerGroup) || next.slovakQualifiersPerGroup < 1) {
+			next.slovakQualifiersPerGroup = 4;
+		}
 	}
 	return next;
 }
@@ -171,6 +190,11 @@ export function tournamentCreatePayload(
 				: format === CHAMPIONSHIP_FORMAT
 					? CHAMPIONSHIP_PLAYOFF_QUALIFIERS
 					: null,
+		slovakGroupCount: format === "slovak_masters" ? draft.slovakGroupCount : null,
+		slovakTeamsPerGroup: format === "slovak_masters" ? draft.slovakTeamsPerGroup : null,
+		slovakQualifiersPerGroup:
+			format === "slovak_masters" ? draft.slovakQualifiersPerGroup : null,
+		slovakDistribution: format === "slovak_masters" ? draft.slovakDistribution : null,
 		rules: trimToNull(draft.rules),
 	};
 }
@@ -224,7 +248,22 @@ function validateFormat(
 	) {
 		return "qualifiers";
 	}
+	if (draft.format === "slovak_masters" && !isCoherentSlovakDraft(draft)) {
+		return "slovak";
+	}
 	return null;
+}
+
+function isCoherentSlovakDraft(draft: TournamentCreateDraft): boolean {
+	return (
+		isIntInRange(draft.slovakGroupCount, 1, 16) &&
+		isIntInRange(draft.slovakTeamsPerGroup, 2, 16) &&
+		isIntInRange(draft.slovakQualifiersPerGroup, 1, draft.slovakTeamsPerGroup - 1) &&
+		isSlovakKnockoutSize(
+			slovakQualifiedCount(draft.slovakGroupCount, draft.slovakQualifiersPerGroup),
+		) &&
+		(draft.slovakDistribution === "fixed_seeding" || draft.slovakDistribution === "random")
+	);
 }
 
 function validateLanes(draft: TournamentCreateDraft): TournamentCreateIssue | null {

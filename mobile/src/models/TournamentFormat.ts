@@ -5,6 +5,7 @@ export const TOURNAMENT_FORMATS = [
 	"knockout_full_ranking",
 	"iba_swiss",
 	"masters",
+	"slovak_masters",
 ] as const;
 
 export type TournamentFormatId = (typeof TOURNAMENT_FORMATS)[number];
@@ -21,6 +22,22 @@ export const SWISS_ROUNDS_MAX = 20;
 export const PLAYOFF_QUALIFIER_OPTIONS = [2, 4, 8, 16, 32] as const;
 
 export const TOURNAMENT_RULES_MAX = 8000;
+
+export const SLOVAK_DISTRIBUTIONS = ["fixed_seeding", "random"] as const;
+
+export type SlovakDistribution = (typeof SLOVAK_DISTRIBUTIONS)[number];
+
+export function isSlovakDistribution(value: string): value is SlovakDistribution {
+	return (SLOVAK_DISTRIBUTIONS as readonly string[]).includes(value);
+}
+
+export function slovakQualifiedCount(groupCount: number, qualifiersPerGroup: number): number {
+	return groupCount * qualifiersPerGroup;
+}
+
+export function isSlovakKnockoutSize(qualified: number): boolean {
+	return qualified >= 2 && qualified <= 32 && (qualified & (qualified - 1)) === 0;
+}
 
 export function isTournamentFormatId(value: string): value is TournamentFormatId {
 	return (TOURNAMENT_FORMATS as readonly string[]).includes(value);

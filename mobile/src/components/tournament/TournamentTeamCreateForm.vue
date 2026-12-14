@@ -23,6 +23,10 @@
         @click="removePlayer(player.id)"
       />
     </div>
+    <label v-if="showSeeding" class="app-field">
+      <span>{{ t('tournaments.fields.seeding') }}</span>
+      <InputText v-model.number="seeding" type="number" min="0" max="1000000" fluid :disabled="seedingLocked" />
+    </label>
     <p class="hint">{{ teamSizeHint }}</p>
     <div class="team-create-actions">
       <Button
@@ -65,23 +69,28 @@ const props = withDefaults(
 		showCancel?: boolean;
 		loading?: boolean;
 		resetKey?: number;
-		initialDraft?: { name: string; players: Player[] } | null;
+		initialDraft?: { name: string; players: Player[]; seeding?: number | null } | null;
+		showSeeding?: boolean;
+		seedingLocked?: boolean;
 	}>(),
 	{
 		showCancel: false,
 		loading: false,
 		initialDraft: null,
+		showSeeding: false,
+		seedingLocked: false,
 	},
 );
 
 const emit = defineEmits<{
-	submit: [payload: { name: string; players: Player[] }];
+	submit: [payload: { name: string; players: Player[]; seeding: number | null }];
 	cancel: [];
 	error: [error: unknown];
 }>();
 
 const { t } = useI18n();
 const teamName = ref("");
+const seeding = ref<number | null>(null);
 const selectedPlayers = ref<Player[]>([]);
 const playerAddKey = ref(0);
 
@@ -112,9 +121,11 @@ watch(
 		if (props.initialDraft) {
 			teamName.value = props.initialDraft.name;
 			selectedPlayers.value = [...props.initialDraft.players];
+			seeding.value = props.initialDraft.seeding ?? null;
 		} else {
 			teamName.value = "";
 			selectedPlayers.value = [];
+			seeding.value = null;
 		}
 		playerAddKey.value += 1;
 	},
@@ -126,6 +137,7 @@ watch(
 		if (draft) {
 			teamName.value = draft.name;
 			selectedPlayers.value = [...draft.players];
+			seeding.value = draft.seeding ?? null;
 		}
 	},
 	{ immediate: true },
@@ -154,6 +166,7 @@ function removePlayer(playerId: number): void {
 function reset(): void {
 	teamName.value = "";
 	selectedPlayers.value = [];
+	seeding.value = null;
 	playerAddKey.value += 1;
 }
 
@@ -161,9 +174,11 @@ function submit(): void {
 	if (!canSubmit.value) {
 		return;
 	}
+	const weight = seeding.value;
 	emit("submit", {
 		name: teamName.value.trim(),
 		players: [...selectedPlayers.value],
+		seeding: props.showSeeding && typeof weight === "number" && Number.isInteger(weight) ? weight : null,
 	});
 	reset();
 }

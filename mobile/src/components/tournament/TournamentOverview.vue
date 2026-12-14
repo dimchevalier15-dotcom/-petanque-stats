@@ -1,6 +1,7 @@
 <template>
   <section class="overview app-card">
     <p class="format">{{ formatName }}</p>
+    <p v-if="slovakSummary" class="text">{{ slovakSummary }}</p>
     <p v-if="description" class="text">{{ description }}</p>
     <div v-if="rules" class="rules-block">
       <h2>{{ t('tournaments.createFlow.rulesLabel') }}</h2>
@@ -17,6 +18,10 @@ const props = defineProps<{
 	format: string;
 	description: string | null;
 	rules: string | null;
+	slovakGroupCount?: number | null;
+	slovakTeamsPerGroup?: number | null;
+	slovakQualifiersPerGroup?: number | null;
+	slovakDistribution?: string | null;
 }>();
 
 const { t, te } = useI18n();
@@ -24,6 +29,26 @@ const formatKey = computed(() => `tournaments.formats.${props.format}.name`);
 const formatName = computed(() =>
 	te(formatKey.value) ? t(formatKey.value) : props.format,
 );
+const slovakSummary = computed(() => {
+	if (
+		props.format !== "slovak_masters" ||
+		props.slovakGroupCount == null ||
+		props.slovakTeamsPerGroup == null ||
+		props.slovakQualifiersPerGroup == null
+	) {
+		return "";
+	}
+	const distribution =
+		props.slovakDistribution === "random"
+			? t("tournaments.fields.randomDraw")
+			: t("tournaments.fields.fixedSeeding");
+	return t("tournaments.overview.slovak", {
+		groups: props.slovakGroupCount,
+		teams: props.slovakTeamsPerGroup,
+		qualifiers: props.slovakQualifiersPerGroup,
+		distribution,
+	});
+});
 </script>
 
 <style scoped>

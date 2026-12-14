@@ -12,6 +12,7 @@ enum TournamentFormat: string
     case KNOCKOUT_FULL_RANKING = 'knockout_full_ranking';
     case IBA_SWISS = 'iba_swiss';
     case MASTERS = 'masters';
+    case SLOVAK_MASTERS = 'slovak_masters';
 
     /**
      * @return list<string>

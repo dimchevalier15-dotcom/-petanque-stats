@@ -15,6 +15,11 @@ export interface TournamentDetail extends TournamentSummary {
 	excludedLaneNumbers: number[];
 	swissRounds: number | null;
 	playoffQualifiers: number | null;
+	slovakGroupCount: number | null;
+	slovakTeamsPerGroup: number | null;
+	slovakQualifiersPerGroup: number | null;
+	slovakDistribution: string | null;
+	seedingLocked: boolean;
 	rules: string | null;
 	viewerIsAdmin: boolean;
 	viewerTeamId: number | null;

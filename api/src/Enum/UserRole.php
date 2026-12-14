@@ -7,6 +7,7 @@ namespace App\Enum;
 enum UserRole: string
 {
     case SIMPLE_PLAYER = 'SIMPLE_PLAYER';
+    case TOURNAMENT_ORGANIZER = 'TOURNAMENT_ORGANIZER';
     case MASTER = 'MASTER';
 
     /**

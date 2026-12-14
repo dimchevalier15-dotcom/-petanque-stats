@@ -15,7 +15,7 @@
           {{ t('tournaments.ranking.group', { number: group.number }) }}
         </button>
       </nav>
-      <p class="hint">{{ t('tournaments.ranking.mastersHint') }}</p>
+      <p class="hint">{{ groupHint }}</p>
     </template>
 
     <p v-if="visibleRows.length === 0" class="empty">{{ t('tournaments.ranking.empty') }}</p>
@@ -82,9 +82,15 @@ import type { TournamentRanking, TournamentStanding } from "../../models/Tournam
 
 const props = defineProps<{
 	ranking: TournamentRanking;
+	format?: string;
 }>();
 
 const { t } = useI18n();
+const groupHint = computed(() =>
+	props.format === "slovak_masters"
+		? t("tournaments.ranking.slovakHint")
+		: t("tournaments.ranking.mastersHint"),
+);
 const activeGroup = ref(props.ranking.groups[0]?.number ?? 1);
 
 watch(

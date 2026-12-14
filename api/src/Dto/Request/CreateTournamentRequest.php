@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Dto\Request;
 
+use App\Enum\SlovakDistribution;
 use App\Enum\TournamentFormat;
 use Symfony\Component\Validator\Constraints as Assert;
 
@@ -68,4 +69,16 @@ final class CreateTournamentRequest
 
     #[Assert\Length(max: 8000)]
     public ?string $rules = null;
+
+    #[Assert\Range(min: 1, max: 16)]
+    public ?int $slovakGroupCount = null;
+
+    #[Assert\Range(min: 2, max: 16)]
+    public ?int $slovakTeamsPerGroup = null;
+
+    #[Assert\Range(min: 1, max: 15)]
+    public ?int $slovakQualifiersPerGroup = null;
+
+    #[Assert\Choice(callback: [SlovakDistribution::class, 'values'])]
+    public ?string $slovakDistribution = null;
 }

@@ -2317,6 +2317,7 @@
       "byesHint": "Le nombre de tours dépend des équipes inscrites. Des exempts sont prévus si ce nombre n'est pas une puissance de deux.",
       "fullRankingHint": "Vainqueurs et perdants poursuivent dans des branches de classement, jusqu'à une place pour chaque équipe.",
       "mastersHint": "Poules de 4 équipes. Premier tour au hasard, puis les vainqueurs se rencontrent et les perdants aussi. L'équipe à deux victoires est tête de série. Un barrage départage les deux équipes à une victoire. L'équipe à deux défaites est éliminée, comme le perdant du barrage. En tableau, chaque tête de série affronte un barragiste, puis les tours suivants sont tirés au sort.",
+      "slovakHint": "Un championnat dans chaque groupe, puis un tableau. Le nombre de qualifiés doit donner 2, 4, 8, 16 ou 32 équipes en phase finale.",
       "rulesLabel": "Règles du tournoi",
       "rulesHint": "Ajoutez ici les règles particulières, les informations pratiques ou les consignes que les participants doivent connaître.",
       "availableLanes": "Terrains disponibles",
@@ -2345,6 +2346,7 @@
         "points": "Les points de victoire doivent être compris entre 0 et 20.",
         "swissRounds": "Indiquez un nombre de tours Swiss entre 1 et 20.",
         "qualifiers": "Le nombre d'équipes qualifiées doit être 2, 4, 8, 16 ou 32.",
+        "slovak": "Les groupes doivent laisser un tableau de 2, 4, 8, 16 ou 32 qualifiés, avec moins de qualifiés que d'équipes par groupe.",
         "lanes": "Indiquez entre 1 et 40 terrains.",
         "rules": "Les règles ne peuvent pas dépasser 8000 caractères."
       }
@@ -2379,7 +2381,15 @@
         "name": "Masters",
         "summary": "Poules de 4, puis un tableau à élimination directe.",
         "detail": "Dans chaque poule, un tirage au sort ouvre le tournoi. Les vainqueurs se rencontrent, les perdants aussi. Deux victoires qualifient en tête de série. Un barrage départage les deux équipes à une victoire. Deux défaites éliminent. Au premier tour du tableau, chaque tête de série joue un barragiste."
+      },
+      "slovak_masters": {
+        "name": "Masters slovaques",
+        "summary": "Championnat par groupes, puis demi-finales, finale et match pour la troisième place.",
+        "detail": "Le nombre de groupes, d'équipes et de qualifiés se règle à la création. Les équipes sont d'un seul joueur si vous le choisissez. Le seeding de chaque inscription sert à la répartition fixe."
       }
+    },
+    "overview": {
+      "slovak": "{groups} groupe(s) de {teams} équipes, {qualifiers} qualifié(s) par groupe. {distribution}."
     },
     "status": {
       "upcoming": "À venir",
@@ -2406,6 +2416,13 @@
       "startsAt": "Date de début",
       "endsAt": "Date de fin",
       "teamName": "Nom de l'équipe",
+      "seeding": "Seeding",
+      "groupCount": "Nombre de groupes",
+      "teamsPerGroup": "Équipes par groupe",
+      "qualifiersPerGroup": "Qualifiés par groupe",
+      "distribution": "Répartition",
+      "fixedSeeding": "Seeding fixe",
+      "randomDraw": "Tirage aléatoire",
       "fakeTeam": "Équipe fictive"
     },
     "actions": {
@@ -2416,6 +2433,7 @@
       "generate": "Générer la journée",
       "closeDay": "Clôturer la journée",
       "deleteDay": "Supprimer la journée",
+      "deleteTournament": "Supprimer le tournoi",
       "editScore": "Modifier le score",
       "clearScore": "Effacer le score",
       "exportDayPdf": "Exporter en PDF",
@@ -2469,7 +2487,8 @@
         "round_of_16": "Huitièmes de finale",
         "quarter": "Quart de finale",
         "semi": "Demi-finale",
-        "final": "Finale"
+        "final": "Finale",
+        "third_place": "Match pour la troisième place"
       }
     },
     "ranking": {
@@ -2477,6 +2496,7 @@
       "groups": "Poules",
       "group": "Groupe {number}",
       "mastersHint": "La première est tête de série. La deuxième a gagné le barrage. Le point vert marque une équipe qualifiée.",
+      "slovakHint": "Le point vert marque une place qualificative. Le départage suit les victoires, les confrontations directes, puis les points.",
       "tie": "Une égalité n'a pas pu être départagée par les critères prévus.",
       "position": "#",
       "team": "Équipe",
@@ -2516,6 +2536,7 @@
       "players": "Ajouter un joueur",
       "noTeams": "Aucune équipe.",
       "teamsLocked": "Le premier tour est commencé. Les équipes déjà inscrites peuvent encore être modifiées.",
+      "seedingLocked": "Le seeding ne peut plus être modifié : le premier tour est généré.",
       "roundGenerated": "Le tour a été généré.",
       "addTeam": "Ajouter une équipe",
       "playerCount": "{count} joueur(s)",
@@ -2536,6 +2557,8 @@
       "finishHint": "Tous les tours sont joués. Vous pouvez terminer le tournoi.",
       "tournamentFinished": "Ce tournoi est terminé.",
       "settings": "Paramètres",
+      "deleteHint": "La suppression retire le tournoi, ses équipes, ses matchs et son classement. Elle est définitive.",
+      "confirmDelete": "Supprimer le tournoi « {name} » ? Cette action est définitive.",
       "catchUp": "Rattrapage",
       "catchUpHint": "Pour les confrontations non jouées (absences). Comptent comme un match de championnat.",
       "catchUpBlocked": "Impossible après la génération des play-offs.",
@@ -2569,6 +2592,10 @@
       "tie_unresolved": "La dernière place qualificative est à égalité. Les play-offs ne sont pas générés.",
       "not_enough_teams": "Il n'y a pas assez d'équipes pour cette opération.",
       "masters_team_count": "Le format Masters demande un nombre d'équipes multiple de 4, au moins 4.",
+      "invalid_slovak_settings": "La configuration des Masters slovaques ne permet pas un tableau équilibré.",
+      "slovak_team_count": "Le nombre d'équipes ne correspond pas aux groupes configurés.",
+      "slovak_groups_locked": "Les groupes sont figés dès que le premier tour est généré.",
+      "seeding_locked": "Le seeding est figé dès que le premier tour est généré.",
       "no_valid_pairing": "Aucune journée valide ne peut être générée avec les équipes sélectionnées et les confrontations déjà planifiées.",
       "not_enough_lanes": "Il n'y a pas assez de terrains disponibles.",
       "playoff_not_ready": "Clôturez toutes les journées de championnat avant de générer les play-offs.",

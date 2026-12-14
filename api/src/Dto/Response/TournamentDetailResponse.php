@@ -39,6 +39,11 @@ final class TournamentDetailResponse
         public ?array $members,
         public array $days,
         public TournamentRankingResponse $ranking,
+        public ?int $slovakGroupCount = null,
+        public ?int $slovakTeamsPerGroup = null,
+        public ?int $slovakQualifiersPerGroup = null,
+        public ?string $slovakDistribution = null,
+        public bool $seedingLocked = false,
     ) {
     }
 }

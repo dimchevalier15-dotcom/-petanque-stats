@@ -7,6 +7,7 @@ namespace App\Service\Tournament;
 use App\Dto\Request\AddTournamentMemberRequest;
 use App\Dto\Request\AddTournamentTeamPlayerRequest;
 use App\Dto\Request\CreateTournamentTeamRequest;
+use App\Dto\Request\UpdateTournamentTeamSeedingRequest;
 use App\Dto\Request\RenameTournamentTeamRequest;
 use App\Dto\Response\TournamentDetailResponse;
 use App\Entity\Player;
@@ -15,6 +16,7 @@ use App\Entity\TournamentMember;
 use App\Entity\TournamentTeam;
 use App\Entity\TournamentTeamPlayer;
 use App\Entity\User;
+use App\Enum\TournamentFormat;
 use App\Enum\TournamentStatus;
 use App\Repository\PlayerRepository;
 use App\Repository\TournamentDayRepository;
@@ -111,10 +113,29 @@ final class TournamentRosterService
         $this->assertTeamIdentity($name, count($playerIds));
         $this->assertTeamSize($tournament, count($playerIds));
         $team = new TournamentTeam($tournament, $name);
+        if ($tournament->getFormat() === TournamentFormat::SLOVAK_MASTERS) {
+            $team->setSeedingWeight($input->seeding ?? 0);
+        }
         $this->entityManager->persist($team);
         foreach ($playerIds as $playerId) {
             $this->entityManager->persist(new TournamentTeamPlayer($team, $this->claimPlayer($tournament, $playerId)));
         }
+        $this->entityManager->flush();
+
+        return $this->views->detail($actor, $tournament);
+    }
+
+    public function updateSeeding(User $actor, int $tournamentId, int $teamId, UpdateTournamentTeamSeedingRequest $input): TournamentDetailResponse
+    {
+        $tournament = $this->context->requireAdmin($actor, $tournamentId);
+        if ($tournament->getFormat() !== TournamentFormat::SLOVAK_MASTERS) {
+            throw new TournamentRuleException('format_not_ready', 'Seeding belongs to Slovak Masters.', 422);
+        }
+        if ($this->days->countForTournament($tournament) > 0) {
+            throw new TournamentRuleException('seeding_locked', 'Seeding is fixed once the first round is generated.', 409);
+        }
+        $team = $this->context->requireTeam($tournament, $teamId);
+        $team->setSeedingWeight($input->seeding);
         $this->entityManager->flush();
 
         return $this->views->detail($actor, $tournament);
