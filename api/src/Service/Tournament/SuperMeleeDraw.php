@@ -7,8 +7,9 @@ namespace App\Service\Tournament;
 /**
  * Builds one round of Super Mêlée.
  *
- * Partner repeats are avoided before opponent repeats. Several random starts
- * keep a draw when a perfect variety is impossible.
+ * Everyone plays. As many matches as possible use the chosen format.
+ * A 1 versus 1 is only used to cover a remainder. Partner repeats are avoided
+ * before opponent repeats.
  */
 final class SuperMeleeDraw
 {
@@ -16,33 +17,49 @@ final class SuperMeleeDraw
 
     private const OPPONENT_WEIGHT = 1;
 
+    private const BYE_WEIGHT = 10000;
+
     private const ATTEMPTS = 48;
 
     private const IMPROVEMENTS = 40;
+
+    public function __construct(private SuperMeleeTable $tables = new SuperMeleeTable())
+    {
+    }
 
     /**
      * @param list<int> $playerIds
      * @param array<string, int> $partnerCounts
      * @param array<string, int> $opponentCounts
+     * @param array<int, int> $byeCounts
      * @return list<array{home: list<int>, away: list<int>}>
      */
-    public function arrange(array $playerIds, int $playersPerTeam, array $partnerCounts, array $opponentCounts): array
-    {
+    public function arrange(
+        array $playerIds,
+        int $playersPerTeam,
+        array $partnerCounts,
+        array $opponentCounts,
+        array $byeCounts = [],
+    ): array {
         $players = array_values($playerIds);
-        $groupSize = $playersPerTeam * 2;
-        if ($playersPerTeam < 2 || $players === [] || count($players) % $groupSize !== 0 || count($players) !== count(array_unique($players))) {
+        $plan = $this->tables->plan(count($players), $playersPerTeam);
+        if ($playersPerTeam < 2 || $plan['groups'] === [] || count($players) !== count(array_unique($players))) {
             throw new \InvalidArgumentException('Player count does not fill complete matches.');
         }
         $best = null;
         $bestCost = PHP_INT_MAX;
         for ($attempt = 0; $attempt < self::ATTEMPTS; ++$attempt) {
-            shuffle($players);
+            $byes = $this->chooseByes($players, $plan['byes'], $byeCounts);
+            $playing = array_values(array_diff($players, $byes));
+            shuffle($playing);
             $arranged = [];
-            foreach (array_chunk($players, $groupSize) as $group) {
-                $arranged[] = $this->bestSplit($group, $playersPerTeam, $partnerCounts, $opponentCounts);
+            $offset = 0;
+            foreach ($plan['groups'] as $groupSize) {
+                $arranged[] = $this->bestSplit(array_slice($playing, $offset, $groupSize), $partnerCounts, $opponentCounts);
+                $offset += $groupSize;
             }
-            $arranged = $this->improve($arranged, $playersPerTeam, $partnerCounts, $opponentCounts);
-            $cost = $this->costOf($arranged, $partnerCounts, $opponentCounts);
+            $arranged = $this->improve($arranged, $partnerCounts, $opponentCounts);
+            $cost = $this->costOf($arranged, $partnerCounts, $opponentCounts) + $this->byeCost($byes, $byeCounts);
             if ($cost < $bestCost) {
                 $best = $arranged;
                 $bestCost = $cost;
@@ -59,27 +76,77 @@ final class SuperMeleeDraw
     }
 
     /**
+     * Players with fewer previous byes sit out first only when a bye is unavoidable.
+     * Equal counts stay random.
+     *
+     * @param list<int> $playerIds
+     * @param array<int, int> $byeCounts
+     * @return list<int>
+     */
+    private function chooseByes(array $playerIds, int $byeCount, array $byeCounts): array
+    {
+        if ($byeCount === 0) {
+            return [];
+        }
+        $ranked = [];
+        foreach ($playerIds as $playerId) {
+            $ranked[] = [$byeCounts[$playerId] ?? 0, random_int(0, PHP_INT_MAX), $playerId];
+        }
+        usort($ranked, static fn (array $left, array $right): int => $left[0] <=> $right[0] ?: $left[1] <=> $right[1]);
+        $byes = [];
+        foreach (array_slice($ranked, 0, $byeCount) as $row) {
+            $byes[] = $row[2];
+        }
+
+        return $byes;
+    }
+
+    /**
+     * @param list<int> $playerIds
+     * @param array<int, int> $byeCounts
+     */
+    private function byeCost(array $playerIds, array $byeCounts): int
+    {
+        $cost = 0;
+        foreach ($playerIds as $playerId) {
+            $cost += ($byeCounts[$playerId] ?? 0) * self::BYE_WEIGHT;
+        }
+
+        return $cost;
+    }
+
+    /**
      * @param list<int> $group
      * @param array<string, int> $partnerCounts
      * @param array<string, int> $opponentCounts
      * @return array{home: list<int>, away: list<int>}
      */
-    private function bestSplit(array $group, int $playersPerTeam, array $partnerCounts, array $opponentCounts): array
+    private function bestSplit(array $group, array $partnerCounts, array $opponentCounts): array
     {
         $group = array_values($group);
+        $homeSizes = match (count($group)) {
+            2 => [1],
+            3 => [1, 2],
+            4 => [2],
+            5 => [2, 3],
+            6 => [3],
+            default => throw new \InvalidArgumentException('A match could not be split.'),
+        };
         $anchor = $group[0];
         $best = null;
         $bestCost = PHP_INT_MAX;
-        foreach ($this->choose(array_slice($group, 1), $playersPerTeam - 1) as $partners) {
-            $home = [$anchor, ...$partners];
-            $candidate = [
-                'home' => $home,
-                'away' => array_values(array_diff($group, $home)),
-            ];
-            $cost = $this->matchCost($candidate, $partnerCounts, $opponentCounts);
-            if ($cost < $bestCost) {
-                $best = $candidate;
-                $bestCost = $cost;
+        foreach ($homeSizes as $homeSize) {
+            foreach ($this->choose(array_slice($group, 1), $homeSize - 1) as $partners) {
+                $home = [$anchor, ...$partners];
+                $candidate = [
+                    'home' => $home,
+                    'away' => array_values(array_diff($group, $home)),
+                ];
+                $cost = $this->matchCost($candidate, $partnerCounts, $opponentCounts);
+                if ($cost < $bestCost) {
+                    $best = $candidate;
+                    $bestCost = $cost;
+                }
             }
         }
         if ($best === null) {
@@ -97,7 +164,7 @@ final class SuperMeleeDraw
      * @param array<string, int> $opponentCounts
      * @return list<array{home: list<int>, away: list<int>}>
      */
-    private function improve(array $matches, int $playersPerTeam, array $partnerCounts, array $opponentCounts): array
+    private function improve(array $matches, array $partnerCounts, array $opponentCounts): array
     {
         if (count($matches) < 2) {
             return $matches;
@@ -115,8 +182,8 @@ final class SuperMeleeDraw
             $indexB = array_rand($groupB);
             [$groupA[$indexA], $groupB[$indexB]] = [$groupB[$indexB], $groupA[$indexA]];
             $candidate = $matches;
-            $candidate[$left] = $this->bestSplit($groupA, $playersPerTeam, $partnerCounts, $opponentCounts);
-            $candidate[$right] = $this->bestSplit($groupB, $playersPerTeam, $partnerCounts, $opponentCounts);
+            $candidate[$left] = $this->bestSplit($groupA, $partnerCounts, $opponentCounts);
+            $candidate[$right] = $this->bestSplit($groupB, $partnerCounts, $opponentCounts);
             $nextCost = $this->costOf($candidate, $partnerCounts, $opponentCounts);
             if ($nextCost < $cost) {
                 $matches = $candidate;

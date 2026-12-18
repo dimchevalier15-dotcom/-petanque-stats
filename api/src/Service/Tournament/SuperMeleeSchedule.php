@@ -66,14 +66,14 @@ final class SuperMeleeSchedule
         if ($missing > 0) {
             throw new TournamentRuleException(
                 'melee_incomplete',
-                sprintf('%d players are missing to complete the matches.', $missing),
+                sprintf('%d players are missing to form a match.', $missing),
                 422,
                 $missing,
             );
         }
-        [$partners, $opponents] = $this->history($tournament);
+        [$partners, $opponents, $byes] = $this->history($tournament, array_keys($players));
         try {
-            $arranged = $this->draw->arrange(array_keys($players), $teamSize, $partners, $opponents);
+            $arranged = $this->draw->arrange(array_keys($players), $teamSize, $partners, $opponents, $byes);
         } catch (\InvalidArgumentException) {
             throw new TournamentRuleException('invalid_settings', 'The round could not be drawn.', 422);
         }
@@ -129,16 +129,22 @@ final class SuperMeleeSchedule
     }
 
     /**
-     * @return array{0: array<string, int>, 1: array<string, int>}
+     * @param list<int> $playerIds
+     * @return array{0: array<string, int>, 1: array<string, int>, 2: array<int, int>}
      */
-    private function history(Tournament $tournament): array
+    private function history(Tournament $tournament, array $playerIds): array
     {
         /** @var array<int, array{home: list<int>, away: list<int>}> $matches */
         $matches = [];
+        /** @var array<int, array<int, true>> $playingByDay */
+        $playingByDay = [];
         foreach ($this->assignments->findForTournament($tournament) as $assignment) {
-            $matchId = (int) $assignment->getMatch()->getId();
+            $match = $assignment->getMatch();
+            $matchId = (int) $match->getId();
+            $playerId = (int) $assignment->getPlayer()->getId();
             $side = $assignment->getSide() === 1 ? 'home' : 'away';
-            $matches[$matchId][$side][] = (int) $assignment->getPlayer()->getId();
+            $matches[$matchId][$side][] = $playerId;
+            $playingByDay[(int) $match->getDay()->getId()][$playerId] = true;
         }
         $partners = [];
         $opponents = [];
@@ -151,8 +157,16 @@ final class SuperMeleeSchedule
                 }
             }
         }
+        $byeCounts = [];
+        foreach ($playingByDay as $playing) {
+            foreach ($playerIds as $playerId) {
+                if (!isset($playing[$playerId])) {
+                    $byeCounts[$playerId] = ($byeCounts[$playerId] ?? 0) + 1;
+                }
+            }
+        }
 
-        return [$partners, $opponents];
+        return [$partners, $opponents, $byeCounts];
     }
 
     /**
@@ -161,26 +175,35 @@ final class SuperMeleeSchedule
      */
     private function assertComplete(array $arranged, array $playerIds, int $teamSize): void
     {
+        $plan = (new SuperMeleeTable())->plan(count($playerIds), $teamSize);
         $seen = [];
         foreach ($arranged as $match) {
             $home = $match['home'];
             $away = $match['away'];
-            if (count($home) !== $teamSize || count($away) !== $teamSize) {
+            if (!$this->sideIsPlayable($home) || !$this->sideIsPlayable($away) || array_intersect($home, $away) !== []) {
                 throw new TournamentRuleException('invalid_settings', 'A generated team is incomplete.', 422);
             }
             foreach ([...$home, ...$away] as $playerId) {
-                if (isset($seen[$playerId])) {
+                if (isset($seen[$playerId]) || !in_array($playerId, $playerIds, true)) {
                     throw new TournamentRuleException('invalid_settings', 'A player appears twice in the round.', 422);
                 }
                 $seen[$playerId] = true;
             }
         }
-        sort($playerIds);
-        $drawn = array_keys($seen);
-        sort($drawn);
-        if ($drawn !== $playerIds) {
-            throw new TournamentRuleException('invalid_settings', 'The round does not include every registered player.', 422);
+        $byes = array_diff($playerIds, array_keys($seen));
+        if (count($byes) !== $plan['byes']) {
+            throw new TournamentRuleException('invalid_settings', 'The round leaves the wrong number of players out.', 422);
         }
+    }
+
+    /**
+     * @param list<int> $playerIds
+     */
+    private function sideIsPlayable(array $playerIds): bool
+    {
+        $count = count($playerIds);
+
+        return $count >= 1 && $count <= 3;
     }
 
     /**
@@ -194,6 +217,15 @@ final class SuperMeleeSchedule
             throw new TournamentRuleException('not_enough_lanes', 'There is no available lane.', 422);
         }
         $day = new TournamentDay($tournament, $number, TournamentDayPhase::MELEE, $tournament->getExcludedLaneNumbers());
+        $playing = [];
+        foreach ($arranged as $sides) {
+            foreach ([...$sides['home'], ...$sides['away']] as $playerId) {
+                $playing[$playerId] = true;
+            }
+        }
+        $byes = array_values(array_diff(array_keys($players), array_keys($playing)));
+        sort($byes);
+        $day->replaceByeTeamIds($byes);
         $this->entityManager->persist($day);
         $laneCount = count($usable);
         foreach ($arranged as $index => $sides) {

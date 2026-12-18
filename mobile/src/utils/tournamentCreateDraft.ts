@@ -230,13 +230,6 @@ function validateGeneral(
 	if (draft.admins.length < 1) {
 		return "admins";
 	}
-	if (
-		!isIntInRange(draft.minPlayers, 1, 10) ||
-		!isIntInRange(draft.maxPlayers, 1, 10) ||
-		draft.maxPlayers < draft.minPlayers
-	) {
-		return "players";
-	}
 	if (draft.startsAt && draft.endsAt && draft.endsAt < draft.startsAt) {
 		return "dates";
 	}
@@ -268,6 +261,14 @@ function validateFormat(
 	}
 	if (draft.format === "slovak_masters" && !isCoherentSlovakDraft(draft)) {
 		return "slovak";
+	}
+	if (
+		draft.format !== "super_melee" &&
+		(!isIntInRange(draft.minPlayers, 1, 10) ||
+			!isIntInRange(draft.maxPlayers, 1, 10) ||
+			draft.maxPlayers < draft.minPlayers)
+	) {
+		return "players";
 	}
 	if (
 		draft.format === "super_melee" &&

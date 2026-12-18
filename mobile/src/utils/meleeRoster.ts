@@ -1,13 +1,15 @@
-export function meleePlayersMissing(playerCount: number, playersPerTeam: number): number {
-	const groupSize = playersPerTeam * 2;
-	if (groupSize < 1) {
+const MIN_PLAYERS = 2;
+
+export function meleePlayersMissing(playerCount: number, _playersPerTeam: number): number {
+	if (playerCount >= MIN_PLAYERS) {
 		return 0;
 	}
-	if (playerCount > 0 && playerCount % groupSize === 0) {
+	return MIN_PLAYERS - Math.max(0, playerCount);
+}
+
+export function meleeSittingOut(playerCount: number, _playersPerTeam: number): number {
+	if (playerCount >= MIN_PLAYERS) {
 		return 0;
 	}
-	if (playerCount < groupSize) {
-		return groupSize - playerCount;
-	}
-	return groupSize - (playerCount % groupSize);
+	return Math.max(0, playerCount);
 }

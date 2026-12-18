@@ -31,6 +31,7 @@
         :tournament-name="detail.name"
         :days="detail.days"
         :teams="detail.teams"
+        :melee-players="detail.meleePlayers"
         :playoffs-generated="detail.playoffsGenerated"
         :admin="false"
         :save-score="noopSave"

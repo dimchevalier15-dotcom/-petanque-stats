@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Service\Tournament;
 
 use App\Service\Tournament\SuperMeleeDraw;
+use App\Service\Tournament\SuperMeleeTable;
 use PHPUnit\Framework\TestCase;
 
 final class SuperMeleeDrawTest extends TestCase
@@ -82,6 +83,99 @@ final class SuperMeleeDrawTest extends TestCase
         self::assertGreaterThan(0, $this->repeats($matches, $history, true));
     }
 
+    public function testFiveDoublettePlayersMakeOneUnevenMatch(): void
+    {
+        $matches = $this->draw->arrange([1, 2, 3, 4, 5], 2, [], []);
+
+        self::assertCount(1, $matches);
+        $this->assertSides($matches[0], [2, 3]);
+        $this->assertPlayers([1, 2, 3, 4, 5], $matches, []);
+    }
+
+    public function testSixDoublettePlayersKeepOneDoubletteAndOneSinglesMatch(): void
+    {
+        $matches = $this->draw->arrange(range(1, 6), 2, [], []);
+        $sizes = $this->matchSizes($matches);
+        sort($sizes);
+
+        self::assertSame([2, 4], $sizes);
+        $this->assertPlayers(range(1, 6), $matches, []);
+    }
+
+    public function testSevenPlayersPlayThreeAgainstTwoAndOneAgainstOne(): void
+    {
+        foreach ([2, 3] as $teamSize) {
+            $matches = $this->draw->arrange(range(1, 7), $teamSize, [], []);
+            $sizes = $this->matchSizes($matches);
+            sort($sizes);
+
+            self::assertSame([2, 5], $sizes);
+            $this->assertPlayers(range(1, 7), $matches, []);
+            $sides = [];
+            foreach ($matches as $match) {
+                $sideSizes = [count($match['home']), count($match['away'])];
+                sort($sideSizes);
+                $sides[] = $sideSizes;
+            }
+            self::assertContains([1, 1], $sides);
+            self::assertContains([2, 3], $sides);
+        }
+    }
+
+    public function testTenDoublettePlayersKeepTwoDoublettes(): void
+    {
+        $matches = $this->draw->arrange(range(1, 10), 2, [], []);
+        $sizes = $this->matchSizes($matches);
+        sort($sizes);
+
+        self::assertSame([2, 4, 4], $sizes);
+        $this->assertPlayers(range(1, 10), $matches, []);
+    }
+
+    public function testFourTriplettePlayersPlayADoublette(): void
+    {
+        $matches = $this->draw->arrange([1, 2, 3, 4], 3, [], []);
+
+        self::assertCount(1, $matches);
+        $this->assertSides($matches[0], [2, 2]);
+    }
+
+    public function testEightTriplettePlayersKeepOneTriplette(): void
+    {
+        $matches = $this->draw->arrange(range(1, 8), 3, [], []);
+        $sizes = $this->matchSizes($matches);
+        sort($sizes);
+
+        self::assertSame([2, 6], $sizes);
+        $this->assertPlayers(range(1, 8), $matches, []);
+    }
+
+    public function testThreePlayersPlayTwoAgainstOne(): void
+    {
+        $matches = $this->draw->arrange([1, 2, 3], 2, [], []);
+
+        self::assertCount(1, $matches);
+        $this->assertSides($matches[0], [1, 2]);
+        $this->assertPlayers([1, 2, 3], $matches, []);
+    }
+
+    public function testTableUsesTheChosenFormatFirstAndStillPlaysEveryone(): void
+    {
+        $table = new SuperMeleeTable();
+
+        self::assertSame([5], $table->plan(5, 2)['groups']);
+        self::assertSame([4, 5], $table->plan(9, 2)['groups']);
+        self::assertSame([4, 5], $table->plan(9, 3)['groups']);
+        self::assertSame([5, 2], $table->plan(7, 2)['groups']);
+        self::assertSame([5, 2], $table->plan(7, 3)['groups']);
+        self::assertSame([6, 4], $table->plan(10, 3)['groups']);
+        self::assertSame([4, 4, 2], $table->plan(10, 2)['groups']);
+        self::assertSame([6, 2], $table->plan(8, 3)['groups']);
+        self::assertSame([3], $table->plan(3, 3)['groups']);
+        self::assertSame(0, $table->plan(7, 2)['byes']);
+        self::assertSame(1, $table->plan(1, 2)['missing']);
+    }
+
     /**
      * @param list<int> $players
      * @param list<array{home: list<int>, away: list<int>}> $matches
@@ -103,6 +197,54 @@ final class SuperMeleeDrawTest extends TestCase
         $expected = $players;
         sort($expected);
         self::assertSame($expected, $drawn);
+    }
+
+    /**
+     * @param array{home: list<int>, away: list<int>} $match
+     * @param list<int> $sizes
+     */
+    private function assertSides(array $match, array $sizes): void
+    {
+        $actual = [count($match['home']), count($match['away'])];
+        sort($actual);
+        $expected = $sizes;
+        sort($expected);
+        self::assertSame($expected, $actual);
+        self::assertSame([], array_intersect($match['home'], $match['away']));
+    }
+
+    /**
+     * @param list<int> $players
+     * @param list<array{home: list<int>, away: list<int>}> $matches
+     * @param list<int> $byes
+     */
+    private function assertPlayers(array $players, array $matches, array $byes): void
+    {
+        $seen = $byes;
+        foreach ($matches as $match) {
+            foreach ([...$match['home'], ...$match['away']] as $playerId) {
+                self::assertNotContains($playerId, $seen);
+                $seen[] = $playerId;
+            }
+        }
+        sort($seen);
+        $expected = $players;
+        sort($expected);
+        self::assertSame($expected, $seen);
+    }
+
+    /**
+     * @param list<array{home: list<int>, away: list<int>}> $matches
+     * @return list<int>
+     */
+    private function matchSizes(array $matches): array
+    {
+        $sizes = [];
+        foreach ($matches as $match) {
+            $sizes[] = count($match['home']) + count($match['away']);
+        }
+
+        return $sizes;
     }
 
     /**

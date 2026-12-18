@@ -2329,7 +2329,7 @@
       "doublette": "Doublette (2 contre 2)",
       "triplette": "Triplette (3 contre 3)",
       "meleeRounds": "Nombre de tours",
-      "meleeHint": "Les équipes sont tirées au sort à chaque tour. Les joueurs s'inscrivent ensuite, avant le premier tirage.",
+      "meleeHint": "Les équipes sont tirées au sort à chaque tour. Le tirage vise un maximum de la formule choisie et fait jouer tout le monde : un 2 contre 3 est possible, un 1 contre 1 seulement en dernier recours.",
       "meleePlayersLater": "Le tournoi peut être créé sans joueur. Vous les ajouterez dans l'administration, jusqu'au premier tour.",
       "teamsEmpty": "Aucune équipe pour l'instant.",
       "addTeam": "Ajouter à la liste",
@@ -2556,6 +2556,7 @@
       "noMeleePlayers": "Aucun joueur inscrit.",
       "meleeCount": "{count} joueur(s) inscrit(s)",
       "meleeReady": "{count} joueur(s) : les matchs peuvent être générés.",
+      "meleeByes": "{count} joueur(s) seront au repos sur ce tour.",
       "meleeLocked": "Le premier tour est généré : la liste des joueurs est figée.",
       "meleeProgress": "Tour {done} généré sur {total}.",
       "players": "Ajouter un joueur",
@@ -2651,7 +2652,7 @@
       "unknown_match": "Ce match est introuvable.",
       "invalid_melee_size": "Le Super Mêlée se joue en doublette ou en triplette.",
       "invalid_melee_rounds": "Indiquez un nombre de tours entre 1 et 30.",
-      "melee_incomplete": "Il manque {count} joueur(s) pour constituer des matchs complets.",
+      "melee_incomplete": "Il manque {count} joueur(s) pour constituer un match.",
       "melee_roster_locked": "Les joueurs sont figés dès que le premier tour est généré.",
       "melee_player_exists": "Ce joueur est déjà inscrit."
     }

@@ -38,6 +38,9 @@
         <p v-if="melee && meleeMissing > 0" class="hint">
           {{ t('tournaments.errors.melee_incomplete', { count: meleeMissing }) }}
         </p>
+        <p v-else-if="melee && meleeByes > 0" class="hint">
+          {{ t('tournaments.admin.meleeByes', { count: meleeByes }) }}
+        </p>
         <p v-else-if="melee && detail.days.length < (detail.meleeRounds ?? 0)" class="hint">
           {{ t('tournaments.admin.meleeReady', { count: detail.meleePlayers.length }) }}
         </p>
@@ -100,6 +103,7 @@
         />
       </header>
       <p v-if="meleeMissing > 0" class="hint">{{ t('tournaments.errors.melee_incomplete', { count: meleeMissing }) }}</p>
+      <p v-else-if="meleeByes > 0" class="hint">{{ t('tournaments.admin.meleeByes', { count: meleeByes }) }}</p>
       <p v-else class="hint">{{ t('tournaments.admin.meleeReady', { count: detail.meleePlayers.length }) }}</p>
       <p v-if="!meleeRosterOpen" class="hint">{{ t('tournaments.admin.meleeLocked') }}</p>
       <div v-if="meleeRosterOpen && showMeleeAdd" class="team-create app-card melee-card">
@@ -378,7 +382,7 @@ import type { TournamentDetail } from "../../models/TournamentDetail";
 import { isChampionshipFormat } from "../../models/TournamentFormat";
 import { tournamentsService } from "../../services/tournaments";
 import { useToast } from "primevue/usetoast";
-import { meleePlayersMissing } from "../../utils/meleeRoster";
+import { meleePlayersMissing, meleeSittingOut } from "../../utils/meleeRoster";
 import { tournamentErrorMessage } from "../../utils/tournamentError";
 import {
 	parseLaneNumbers,
@@ -452,6 +456,11 @@ const melee = computed(() => props.detail.format === "super_melee");
 const meleeMissing = computed(() =>
 	melee.value
 		? meleePlayersMissing(props.detail.meleePlayers.length, props.detail.maxPlayersPerTeam)
+		: 0,
+);
+const meleeByes = computed(() =>
+	melee.value
+		? meleeSittingOut(props.detail.meleePlayers.length, props.detail.maxPlayersPerTeam)
 		: 0,
 );
 const meleeRosterOpen = computed(

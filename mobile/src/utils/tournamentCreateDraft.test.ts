@@ -78,15 +78,16 @@ describe("applyTournamentFormat", () => {
 });
 
 describe("validateTournamentCreateStep", () => {
-	it("requires a name, an administrator and coherent team sizes", () => {
+	it("requires a name and an administrator before the team sizes", () => {
 		const draft = emptyTournamentCreateDraft();
 		expect(validateTournamentCreateStep("general", draft)).toBe("name");
 		draft.name = "Coupe";
 		expect(validateTournamentCreateStep("general", draft)).toBe("admins");
 		draft.admins = [{ id: 1, email: "a@b.c" }];
+		expect(validateTournamentCreateStep("general", draft)).toBeNull();
 		draft.maxPlayers = 1;
 		draft.minPlayers = 2;
-		expect(validateTournamentCreateStep("general", draft)).toBe("players");
+		expect(validateTournamentCreateStep("format", draft)).toBe("players");
 	});
 
 	it("rejects Swiss rounds and playoff qualifiers outside the allowed values", () => {
@@ -207,6 +208,8 @@ describe("tournamentCreatePayload", () => {
 		const melee = applyTournamentFormat(readyDraft(), "super_melee");
 		melee.meleeTeamSize = 3;
 		melee.meleeRounds = 6;
+		melee.minPlayers = 9;
+		melee.maxPlayers = 1;
 		expect(validateTournamentCreateStep("format", melee)).toBeNull();
 		const payload = tournamentCreatePayload(melee);
 		expect(payload.format).toBe("super_melee");

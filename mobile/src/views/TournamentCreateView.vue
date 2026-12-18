@@ -54,17 +54,6 @@
         </div>
         <div class="pair">
           <label class="app-field">
-            <span>{{ t('tournaments.fields.minPlayers') }}</span>
-            <InputText v-model.number="draft.minPlayers" type="number" min="1" max="10" fluid />
-          </label>
-          <label class="app-field">
-            <span>{{ t('tournaments.fields.maxPlayers') }}</span>
-            <InputText v-model.number="draft.maxPlayers" type="number" min="1" max="10" fluid />
-          </label>
-        </div>
-        <p class="hint">{{ t('tournaments.createFlow.minPlayersHint') }}</p>
-        <div class="pair">
-          <label class="app-field">
             <span>{{ t('tournaments.fields.startsAt') }}</span>
             <input v-model="draft.startsAt" type="date" class="field-input" />
           </label>
@@ -85,6 +74,19 @@
           </select>
         </label>
         <p class="hint">{{ t(`tournaments.formats.${draft.format}.summary`) }} {{ t(`tournaments.formats.${draft.format}.detail`) }}</p>
+        <template v-if="draft.format !== 'super_melee'">
+          <div class="pair">
+            <label class="app-field">
+              <span>{{ t('tournaments.fields.minPlayers') }}</span>
+              <InputText v-model.number="draft.minPlayers" type="number" min="1" max="10" fluid />
+            </label>
+            <label class="app-field">
+              <span>{{ t('tournaments.fields.maxPlayers') }}</span>
+              <InputText v-model.number="draft.maxPlayers" type="number" min="1" max="10" fluid />
+            </label>
+          </div>
+          <p class="hint">{{ t('tournaments.createFlow.minPlayersHint') }}</p>
+        </template>
         <div v-if="hasFormatSettings" class="settings">
           <label v-if="fields.includes('pointsForWin')" class="app-field">
             <span>{{ t('tournaments.fields.pointsWin') }}</span>
@@ -322,6 +324,7 @@ const furthest = ref(0);
 const stepError = ref("");
 const error = ref("");
 const saving = ref(false);
+const creatorAdminSeeded = ref(false);
 
 const step = computed(() => steps[stepIndex.value]);
 const fields = computed(() => visibleFormatFields(draft.format));
@@ -356,7 +359,15 @@ watch(
 	(user) => {
 		if (user && !userCanCreateTournaments(user)) {
 			void router.replace({ name: "tournaments" });
+			return;
 		}
+		if (!user || creatorAdminSeeded.value) {
+			return;
+		}
+		if (!draft.admins.some((admin) => admin.id === user.id)) {
+			draft.admins.unshift({ id: user.id, email: user.email });
+		}
+		creatorAdminSeeded.value = true;
 	},
 	{ immediate: true },
 );

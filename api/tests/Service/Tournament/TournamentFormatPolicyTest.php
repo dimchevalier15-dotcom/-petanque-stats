@@ -68,9 +68,10 @@ final class TournamentFormatPolicyTest extends TestCase
         self::assertSame(3, $this->policy->meleeTeamSize(3, 3));
         self::assertSame(7, $this->policy->meleeRounds(7));
         self::assertSame(0, $this->policy->missingPlayers(8, 2));
-        self::assertSame(3, $this->policy->missingPlayers(5, 2));
-        self::assertSame(2, $this->policy->missingPlayers(4, 3));
-        self::assertSame(6, $this->policy->missingPlayers(0, 3));
+        self::assertSame(0, $this->policy->missingPlayers(5, 2));
+        self::assertSame(0, $this->policy->missingPlayers(3, 2));
+        self::assertSame(1, $this->policy->missingPlayers(1, 3));
+        self::assertSame(2, $this->policy->missingPlayers(0, 3));
     }
 
     public function testSuperMeleeRejectsAnIncoherentTeamSize(): void

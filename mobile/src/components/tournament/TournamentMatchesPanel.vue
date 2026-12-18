@@ -26,6 +26,7 @@
           v-if="selectedPlayoffDay"
           :day="selectedPlayoffDay"
           :teams="teams"
+          :melee-players="meleePlayers"
           :admin="admin"
           :deleting-day="deletingDay"
           :save-score="saveScore"
@@ -58,6 +59,7 @@
           v-if="selectedChampionshipDay"
           :day="selectedChampionshipDay"
           :teams="teams"
+          :melee-players="meleePlayers"
           :admin="admin"
           :deleting-day="deletingDay"
           :save-score="saveScore"
@@ -120,6 +122,7 @@
           v-if="selectedPlayoffDay"
           :day="selectedPlayoffDay"
           :teams="teams"
+          :melee-players="meleePlayers"
           :admin="admin"
           :deleting-day="deletingDay"
           :save-score="saveScore"
@@ -151,6 +154,7 @@
           v-if="selectedChampionshipDay"
           :day="selectedChampionshipDay"
           :teams="teams"
+          :melee-players="meleePlayers"
           :admin="admin"
           :deleting-day="deletingDay"
           :save-score="saveScore"
@@ -171,7 +175,7 @@
 import { computed, nextTick, onMounted, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import type { TournamentDay } from "../../models/TournamentDay";
-import type { TournamentTeam } from "../../models/TournamentTeam";
+import type { TournamentTeam, TournamentTeamPlayer } from "../../models/TournamentTeam";
 import { downloadTournamentDayPdf } from "../../utils/exportTournamentDayPdf";
 import { formatTournamentMatchSideName } from "../../utils/tournamentMatchSideName";
 import {
@@ -187,6 +191,7 @@ const props = defineProps<{
 	tournamentName: string;
 	days: TournamentDay[];
 	teams: TournamentTeam[];
+	meleePlayers?: TournamentTeamPlayer[];
 	playoffsGenerated: boolean;
 	admin: boolean;
 	saveScore: (

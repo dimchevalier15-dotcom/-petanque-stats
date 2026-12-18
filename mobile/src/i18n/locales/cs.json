@@ -2332,7 +2332,7 @@
       "doublette": "Doubletta (2 proti 2)",
       "triplette": "Tripletta (3 proti 3)",
       "meleeRounds": "Počet kol",
-      "meleeHint": "Týmy se losují znovu v každém kole. Hráči se zapisují potom, před prvním losem.",
+      "meleeHint": "Týmy se losují znovu v každém kole. Losování použije co nejvíc zápasů zvoleného formátu a hrají všichni: 2 proti 3 je možné, 1 proti 1 jen jako poslední možnost.",
       "meleePlayersLater": "Turnaj lze založit bez hráčů. Přidáte je ve správě až do prvního kola.",
       "teamsEmpty": "Zatím žádné týmy.",
       "addTeam": "Přidat do seznamu",
@@ -2559,6 +2559,7 @@
       "noMeleePlayers": "Žádný zapsaný hráč.",
       "meleeCount": "{count} zapsaných hráčů",
       "meleeReady": "{count} hráčů: zápasy lze vygenerovat.",
+      "meleeByes": "{count} hráčů bude v tomto kole odpočívat.",
       "meleeLocked": "První kolo je vygenerované: seznam hráčů je pevný.",
       "meleeProgress": "Vygenerováno kolo {done} z {total}.",
       "players": "Přidat hráče",
@@ -2654,7 +2655,7 @@
       "unknown_match": "Tato shoda nebyla nalezena.",
       "invalid_melee_size": "Super Mêlée se hraje v doublettě nebo triplettě.",
       "invalid_melee_rounds": "Zadejte počet kol od 1 do 30.",
-      "melee_incomplete": "Chybí {count} hráčů pro úplné zápasy.",
+      "melee_incomplete": "Chybí {count} hráčů pro sestavení zápasu.",
       "melee_roster_locked": "Hráči jsou pevní, jakmile je vygenerováno první kolo.",
       "melee_player_exists": "Tento hráč už je zapsaný."
     }

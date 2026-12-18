@@ -49,12 +49,13 @@ import Button from "primevue/button";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import type { TournamentDay } from "../../models/TournamentDay";
-import type { TournamentTeam } from "../../models/TournamentTeam";
+import type { TournamentTeam, TournamentTeamPlayer } from "../../models/TournamentTeam";
 import DayMatches from "./TournamentDayMatches.vue";
 
 const props = defineProps<{
 	day: TournamentDay;
 	teams: TournamentTeam[];
+	meleePlayers?: TournamentTeamPlayer[];
 	admin: boolean;
 	deletingDay: boolean;
 	showPdf?: boolean;
@@ -89,10 +90,22 @@ function teamName(teamId: number): string {
 	return props.teams.find((team) => team.id === teamId)?.name ?? String(teamId);
 }
 
+function playerName(playerId: number): string {
+	const player = (props.meleePlayers ?? []).find((item) => item.id === playerId);
+	if (!player) {
+		return String(playerId);
+	}
+	const name = `${player.firstName} ${player.lastName}`.trim();
+	return name !== "" ? name : player.nickname || String(playerId);
+}
+
 const exemptNames = computed(() => (props.day.exemptTeamIds ?? []).map(teamName));
-const restingNames = computed(() =>
-	props.day.bracketKey === "slovak-rr" ? (props.day.byeTeamIds ?? []).map(teamName) : [],
-);
+const restingNames = computed(() => {
+	if (props.day.phase === "melee") {
+		return (props.day.byeTeamIds ?? []).map(playerName);
+	}
+	return props.day.bracketKey === "slovak-rr" ? (props.day.byeTeamIds ?? []).map(teamName) : [];
+});
 const branchLabel = computed(() => {
 	const key = props.day.bracketKey;
 	if (!key || key === "R" || key.startsWith("ko-") || key.startsWith("playoff-") || key.startsWith("slovak")) {
