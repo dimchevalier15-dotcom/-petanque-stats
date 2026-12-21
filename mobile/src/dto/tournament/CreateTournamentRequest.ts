@@ -1,3 +1,8 @@
+export interface CreateTournamentStageRequest {
+	system: string;
+	settings: Record<string, number | string>;
+}
+
 export interface CreateTournamentRequest {
 	name: string;
 	description: string | null;
@@ -11,13 +16,6 @@ export interface CreateTournamentRequest {
 	excludedLaneNumbers: number[];
 	startsAt: string | null;
 	endsAt: string | null;
-	format: string;
-	swissRounds: number | null;
-	playoffQualifiers: number | null;
-	slovakGroupCount: number | null;
-	slovakTeamsPerGroup: number | null;
-	slovakQualifiersPerGroup: number | null;
-	slovakDistribution: string | null;
-	meleeRounds: number | null;
+	stages: CreateTournamentStageRequest[];
 	rules: string | null;
 }

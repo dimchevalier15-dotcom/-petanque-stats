@@ -6,8 +6,6 @@ namespace App\Repository;
 
 use App\Entity\Tournament;
 use App\Entity\TournamentDay;
-use App\Enum\TournamentDayPhase;
-use App\Enum\TournamentDayStatus;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
@@ -26,20 +24,6 @@ final class TournamentDayRepository extends ServiceEntityRepository
         return $this->findOneBy(['tournament' => $tournament, 'id' => $dayId]);
     }
 
-    public function nextNumber(Tournament $tournament, TournamentDayPhase $phase): int
-    {
-        $max = $this->createQueryBuilder('day')
-            ->select('MAX(day.number)')
-            ->andWhere('day.tournament = :tournament')
-            ->andWhere('day.phase = :phase')
-            ->setParameter('tournament', $tournament)
-            ->setParameter('phase', $phase)
-            ->getQuery()
-            ->getSingleScalarResult();
-
-        return ((int) $max) + 1;
-    }
-
     public function countForTournament(Tournament $tournament): int
     {
         return (int) $this->createQueryBuilder('day')
@@ -50,42 +34,6 @@ final class TournamentDayRepository extends ServiceEntityRepository
             ->getSingleScalarResult();
     }
 
-    public function hasOpenChampionshipDay(Tournament $tournament): bool
-    {
-        $count = (int) $this->createQueryBuilder('day')
-            ->select('COUNT(day.id)')
-            ->andWhere('day.tournament = :tournament')
-            ->andWhere('day.phase = :phase')
-            ->andWhere('day.status != :closed')
-            ->setParameter('tournament', $tournament)
-            ->setParameter('phase', TournamentDayPhase::CHAMPIONSHIP)
-            ->setParameter('closed', TournamentDayStatus::CLOSED)
-            ->getQuery()
-            ->getSingleScalarResult();
-
-        return $count > 0;
-    }
-
-    public function countChampionshipDays(Tournament $tournament): int
-    {
-        return (int) $this->createQueryBuilder('day')
-            ->select('COUNT(day.id)')
-            ->andWhere('day.tournament = :tournament')
-            ->andWhere('day.phase = :phase')
-            ->setParameter('tournament', $tournament)
-            ->setParameter('phase', TournamentDayPhase::CHAMPIONSHIP)
-            ->getQuery()
-            ->getSingleScalarResult();
-    }
-
-    public function findCatchUpDay(Tournament $tournament): ?TournamentDay
-    {
-        return $this->findOneBy([
-            'tournament' => $tournament,
-            'phase' => TournamentDayPhase::CATCH_UP,
-        ]);
-    }
-
     /**
      * @return list<TournamentDay>
      */
@@ -93,9 +41,11 @@ final class TournamentDayRepository extends ServiceEntityRepository
     {
         /** @var list<TournamentDay> $days */
         $days = $this->createQueryBuilder('day')
+            ->innerJoin('day.stage', 'stage')
+            ->addSelect('stage')
             ->andWhere('day.tournament = :tournament')
             ->setParameter('tournament', $tournament)
-            ->orderBy('day.phase', 'ASC')
+            ->orderBy('stage.position', 'ASC')
             ->addOrderBy('day.number', 'ASC')
             ->getQuery()
             ->getResult();

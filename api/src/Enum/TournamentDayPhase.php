@@ -6,11 +6,17 @@ namespace App\Enum;
 
 enum TournamentDayPhase: string
 {
-    case CHAMPIONSHIP = 'championship';
-    case CATCH_UP = 'catch_up';
-    case PLAYOFF = 'playoff';
+    case ROUND_ROBIN = 'round_robin';
+    case DOUBLE_ELIM_POOLS = 'double_elim_pools';
     case SWISS = 'swiss';
     case KNOCKOUT = 'knockout';
-    case GROUP = 'group';
+    case DOUBLE_ELIMINATION = 'double_elimination';
+    case ABCD = 'abcd';
+    case SUPER_MELEE = 'super_melee';
     case MELEE = 'melee';
+
+    public static function fromSystem(TournamentSystem $system): self
+    {
+        return self::from($system->value);
+    }
 }

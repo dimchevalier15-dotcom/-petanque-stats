@@ -32,23 +32,23 @@
       </template>
       <template v-else>
         <p class="hint">{{ t('tournaments.admin.roundHint') }}</p>
-        <p v-if="melee" class="hint">
-          {{ t('tournaments.admin.meleeProgress', { done: detail.days.length, total: detail.meleeRounds ?? 0 }) }}
+        <p v-if="superMelee" class="hint">
+          {{ t('tournaments.admin.meleeProgress', { done: detail.days.length, total: meleeRounds }) }}
         </p>
-        <p v-if="melee && meleeMissing > 0" class="hint">
+        <p v-if="individualRoster && meleeMissing > 0" class="hint">
           {{ t('tournaments.errors.melee_incomplete', { count: meleeMissing }) }}
         </p>
-        <p v-else-if="melee && meleeByes > 0" class="hint">
+        <p v-else-if="superMelee && meleeByes > 0" class="hint">
           {{ t('tournaments.admin.meleeByes', { count: meleeByes }) }}
         </p>
-        <p v-else-if="melee && detail.days.length < (detail.meleeRounds ?? 0)" class="hint">
+        <p v-else-if="superMelee && detail.days.length < meleeRounds" class="hint">
           {{ t('tournaments.admin.meleeReady', { count: detail.meleePlayers.length }) }}
         </p>
         <Button
           type="button"
           :label="t('tournaments.actions.generateRound')"
           :loading="roundBusy"
-          :disabled="melee && (meleeMissing > 0 || detail.days.length >= (detail.meleeRounds ?? 0))"
+          :disabled="(individualRoster && meleeMissing > 0) || (superMelee && detail.days.length >= meleeRounds)"
           @click="generateRound"
         />
       </template>
@@ -88,7 +88,7 @@
       <Button :label="t('tournaments.actions.generate')" :loading="busy" @click="generate" />
     </section>
 
-    <section v-show="activeSection === 'teams' && melee" class="teams-section">
+    <section v-show="activeSection === 'teams' && individualRoster" class="teams-section">
       <header class="teams-toolbar">
         <p class="hint">{{ t('tournaments.admin.meleeCount', { count: detail.meleePlayers.length }) }}</p>
         <Button
@@ -116,7 +116,7 @@
       </div>
       <p v-if="detail.meleePlayers.length === 0" class="empty-teams app-card melee-card">{{ t('tournaments.admin.noMeleePlayers') }}</p>
       <ul v-else class="player-list app-card melee-card">
-        <li v-for="player in detail.meleePlayers" :key="player.id" class="player-line">
+        <li v-for="player in sortedMeleePlayers" :key="player.id" class="player-line">
           <span class="player-name">{{ player.firstName }} {{ player.lastName }}</span>
           <span v-if="player.nickname" class="player-nick">{{ player.nickname }}</span>
           <Button
@@ -132,7 +132,7 @@
       </ul>
     </section>
 
-    <section v-show="activeSection === 'teams' && !melee" class="teams-section">
+    <section v-show="activeSection === 'teams' && !individualRoster" class="teams-section">
       <header class="teams-toolbar">
         <p class="hint">{{ t('tournaments.admin.playerHint') }}</p>
         <Button
@@ -153,7 +153,7 @@
           :min-players-per-team="detail.minPlayersPerTeam"
           :max-players-per-team="detail.maxPlayersPerTeam"
           :exclude-ids="rosterPlayerIds"
-          :show-seeding="detail.format === 'slovak_masters'"
+          :show-seeding="!individualRoster"
           :seeding-locked="detail.seedingLocked"
           :title="t('tournaments.admin.addTeam')"
           :submit-label="t('tournaments.actions.save')"
@@ -168,15 +168,15 @@
 
       <p v-if="detail.teams.length === 0 && !showCreateTeam" class="empty-teams app-card">{{ t('tournaments.admin.noTeams') }}</p>
 
-      <details v-for="team in detail.teams" :key="team.id" class="team-fold app-card">
+      <details v-for="team in sortedTeams" :key="team.id" class="team-fold app-card">
         <summary class="team-summary">
           <span class="team-summary-name">{{ team.name }}</span>
           <span class="team-summary-meta">{{ t('tournaments.admin.playerCount', { count: team.players.length }) }}</span>
-          <span v-if="detail.format === 'slovak_masters'" class="team-summary-meta">{{ t('tournaments.fields.seeding') }} {{ team.seeding ?? 0 }}</span>
+          <span v-if="!individualRoster" class="team-summary-meta">{{ t('tournaments.fields.seeding') }} {{ team.seeding ?? 0 }}</span>
           <i class="pi pi-chevron-down team-chevron" aria-hidden="true" />
         </summary>
         <div class="team-body">
-          <label v-if="detail.format === 'slovak_masters'" class="app-field rename-field">
+          <label v-if="!individualRoster" class="app-field rename-field">
             <span>{{ t('tournaments.fields.seeding') }}</span>
             <div class="rename-row">
               <InputText v-model.number="teamSeedings[team.id]" type="number" min="0" fluid :disabled="detail.seedingLocked" />
@@ -301,7 +301,7 @@
         <span>{{ t('tournaments.fields.description') }}</span>
         <InputText v-model="settings.description" fluid />
       </label>
-      <div v-if="!melee" class="pair">
+      <div v-if="!individualRoster" class="pair">
         <label class="app-field">
           <span>{{ t('tournaments.fields.minPlayers') }}</span>
           <InputText v-model.number="settings.minPlayersPerTeam" type="number" min="1" fluid />
@@ -311,10 +311,10 @@
           <InputText v-model.number="settings.maxPlayersPerTeam" type="number" min="1" fluid />
         </label>
       </div>
-      <p v-if="!melee" class="hint">{{ t('tournaments.createFlow.minPlayersHint') }}</p>
+      <p v-if="!individualRoster" class="hint">{{ t('tournaments.createFlow.minPlayersHint') }}</p>
       <p v-else class="hint">
         {{ detail.maxPlayersPerTeam === 3 ? t('tournaments.createFlow.triplette') : t('tournaments.createFlow.doublette') }}
-        · {{ t('tournaments.createFlow.meleeRounds') }} : {{ detail.meleeRounds }}
+        <template v-if="superMelee"> · {{ t('tournaments.createFlow.meleeRounds') }} : {{ meleeRounds }}</template>
       </p>
       <label v-if="championship" class="app-field">
         <span>{{ t('tournaments.fields.pointsWin') }}</span>
@@ -325,27 +325,6 @@
         <Textarea v-model="settings.rules" rows="4" auto-resize :maxlength="8000" fluid />
         <span class="hint">{{ t('tournaments.createFlow.rulesHint') }}</span>
       </label>
-      <template v-if="detail.format === 'slovak_masters'">
-        <label class="app-field">
-          <span>{{ t('tournaments.fields.groupCount') }}</span>
-          <InputText v-model.number="settings.slovakGroupCount" type="number" min="1" max="16" fluid :disabled="detail.seedingLocked" />
-        </label>
-        <label class="app-field">
-          <span>{{ t('tournaments.fields.teamsPerGroup') }}</span>
-          <InputText v-model.number="settings.slovakTeamsPerGroup" type="number" min="2" max="16" fluid :disabled="detail.seedingLocked" />
-        </label>
-        <label class="app-field">
-          <span>{{ t('tournaments.fields.qualifiersPerGroup') }}</span>
-          <InputText v-model.number="settings.slovakQualifiersPerGroup" type="number" min="1" max="15" fluid :disabled="detail.seedingLocked" />
-        </label>
-        <label class="app-field">
-          <span>{{ t('tournaments.fields.distribution') }}</span>
-          <select v-model="settings.slovakDistribution" class="native-select" :disabled="detail.seedingLocked">
-            <option value="fixed_seeding">{{ t('tournaments.fields.fixedSeeding') }}</option>
-            <option value="random">{{ t('tournaments.fields.randomDraw') }}</option>
-          </select>
-        </label>
-      </template>
       <label class="app-field">
         <span>{{ t('tournaments.fields.lanes') }}</span>
         <InputText v-model.number="settings.numberOfLanes" type="number" min="1" fluid />
@@ -379,7 +358,7 @@ import { useI18n } from "vue-i18n";
 import { useRouter } from "vue-router";
 import type { Player } from "../../models/Player";
 import type { TournamentDetail } from "../../models/TournamentDetail";
-import { isChampionshipFormat } from "../../models/TournamentFormat";
+import { usesIndividualRoster } from "../../models/TournamentFormat";
 import { tournamentsService } from "../../services/tournaments";
 import { useToast } from "primevue/usetoast";
 import { meleePlayersMissing, meleeSittingOut } from "../../utils/meleeRoster";
@@ -451,29 +430,70 @@ const settings = reactive({
 	slovakDistribution: "fixed_seeding" as "fixed_seeding" | "random",
 });
 
-const championship = computed(() => isChampionshipFormat(props.detail.format));
-const melee = computed(() => props.detail.format === "super_melee");
+const championship = computed(() => false);
+const individualRoster = computed(() => usesIndividualRoster(props.detail.format));
+const superMelee = computed(() => props.detail.format === "super_melee");
+const meleeRounds = computed(() => Number(props.detail.stages[0]?.settings.rounds ?? 0));
 const meleeMissing = computed(() =>
-	melee.value
+	individualRoster.value
 		? meleePlayersMissing(props.detail.meleePlayers.length, props.detail.maxPlayersPerTeam)
 		: 0,
 );
 const meleeByes = computed(() =>
-	melee.value
+	superMelee.value
 		? meleeSittingOut(props.detail.meleePlayers.length, props.detail.maxPlayersPerTeam)
 		: 0,
 );
 const meleeRosterOpen = computed(
-	() => melee.value && props.detail.status !== "finished" && props.detail.days.length === 0,
+	() => individualRoster.value && props.detail.status !== "finished" && props.detail.days.length === 0,
 );
 const meleePlayerIds = computed(() => props.detail.meleePlayers.map((player) => player.id));
+const sortedMeleePlayers = computed(() =>
+	[...props.detail.meleePlayers].sort(comparePlayersByName),
+);
+const sortedTeams = computed(() =>
+	[...props.detail.teams]
+		.map((team) => ({
+			...team,
+			players: [...team.players].sort(comparePlayersByName),
+		}))
+		.sort((left, right) => {
+			const byTeam = left.name.localeCompare(right.name, "fr", { sensitivity: "base" });
+			if (byTeam !== 0) {
+				return byTeam;
+			}
+			const leftPlayer = left.players[0];
+			const rightPlayer = right.players[0];
+			if (!leftPlayer && !rightPlayer) {
+				return 0;
+			}
+			if (!leftPlayer) {
+				return 1;
+			}
+			if (!rightPlayer) {
+				return -1;
+			}
+			return comparePlayersByName(leftPlayer, rightPlayer);
+		}),
+);
+
+function comparePlayersByName(
+	left: { lastName: string; firstName: string },
+	right: { lastName: string; firstName: string },
+): number {
+	const last = left.lastName.localeCompare(right.lastName, "fr", { sensitivity: "base" });
+	if (last !== 0) {
+		return last;
+	}
+	return left.firstName.localeCompare(right.firstName, "fr", { sensitivity: "base" });
+}
 const sections = computed(() => {
 	const items = [
 		{ id: "share" as const, label: t("tournaments.admin.shareTab") },
 		{ id: "schedule" as const, label: t("tournaments.admin.schedule") },
 		{
 			id: "teams" as const,
-			label: props.detail.format === "super_melee"
+			label: individualRoster.value
 				? t("tournaments.admin.playerList")
 				: t("tournaments.admin.teams"),
 		},
@@ -515,10 +535,6 @@ watch(
 		settings.startsAt = detail.startsAt ?? "";
 		settings.endsAt = detail.endsAt ?? "";
 		settings.rules = detail.rules ?? "";
-		settings.slovakGroupCount = detail.slovakGroupCount ?? 1;
-		settings.slovakTeamsPerGroup = detail.slovakTeamsPerGroup ?? 8;
-		settings.slovakQualifiersPerGroup = detail.slovakQualifiersPerGroup ?? 4;
-		settings.slovakDistribution = detail.slovakDistribution === "random" ? "random" : "fixed_seeding";
 	},
 	{ immediate: true },
 );
@@ -714,7 +730,7 @@ async function createTeamFromForm(payload: {
 				props.detail.id,
 				payload.name,
 				payload.players.map((player) => player.id),
-				props.detail.format === "slovak_masters" ? payload.seeding ?? 0 : null,
+				individualRoster.value ? null : payload.seeding ?? 0,
 			),
 		);
 		cancelCreateTeam();
@@ -873,14 +889,6 @@ async function saveSettings(): Promise<void> {
 				startsAt: settings.startsAt || null,
 				endsAt: settings.endsAt || null,
 				rules: settings.rules.trim() || null,
-				...(props.detail.format === "slovak_masters"
-					? {
-							slovakGroupCount: settings.slovakGroupCount,
-							slovakTeamsPerGroup: settings.slovakTeamsPerGroup,
-							slovakQualifiersPerGroup: settings.slovakQualifiersPerGroup,
-							slovakDistribution: settings.slovakDistribution,
-						}
-					: {}),
 			}),
 		);
 	} catch (error) {

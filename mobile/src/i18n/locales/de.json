@@ -2306,6 +2306,8 @@
     "formatLabel": "Meisterschaft im Einzelspiel. Die besten 8 qualifizieren sich für die Play-offs.",
     "createFlow": {
       "progress": "Schritt {current} von {total}",
+      "stageChoice": "Stage {number}",
+      "stageNone": "None",
       "formatChoice": "Turnierformat",
       "adminHint": "Geben Sie mindestens 2 Buchstaben der E-Mail ein.",
       "adminEmpty": "Kein Konto entspricht der Suche.",
@@ -2313,7 +2315,8 @@
       "back": "Zurück",
       "create": "Turnier erstellen",
       "edit": "Ändern",
-      "swissRounds": "Anzahl der Swiss-Runden",
+      "stages": "Choose a valid sequence of stages.",
+        "swissRounds": "Anzahl der Swiss-Runden",
       "qualifiers": "Für die Play-offs qualifizierte Teams",
       "drawsForbidden": "Unentschieden sind nicht erlaubt.",
       "championshipQualifiers": "Die besten 8 Teams qualifizieren sich für die Play-offs.",
@@ -2363,45 +2366,45 @@
       }
     },
     "formats": {
-      "championship_single_playoffs_8": {
-        "name": "Meisterschaft + Play-offs",
-        "summary": "Jedes Team trifft jedes andere einmal, danach spielen die besten 8 ein Tableau.",
-        "detail": "Viertelfinale: 1 gegen 8, 4 gegen 5, 2 gegen 7, 3 gegen 6. Die Meisterschaftsrangliste bleibt von den Play-offs getrennt."
+      "round_robin": {
+        "name": "Round Robin",
+        "summary": "Every team plays every other team, optionally in several groups.",
+        "detail": "The full schedule is generated at the start. One round is one day. Uneven groups stay as equal as possible."
       },
-      "swiss_playoffs": {
-        "name": "Swiss + Play-offs",
-        "summary": "Mehrere Swiss-Runden, danach ein Tableau für die qualifizierten Teams.",
-        "detail": "Sie wählen die Rundenzahl und die Anzahl der Qualifizierten. Die anderen Teams spielen keine Play-offs."
+      "double_elim_pools": {
+        "name": "Double-elimination pools",
+        "summary": "Pools of 4: opening, winners against winners, losers against losers, then a play-off.",
+        "detail": "The organizer chooses 1 to 3 qualifiers per pool when a stage follows, otherwise 2."
+      },
+      "swiss": {
+        "name": "Swiss",
+        "summary": "Several rounds where teams on the same score meet.",
+        "detail": "The organizer chooses between 1 and 20 rounds."
       },
       "knockout": {
-        "name": "Direktes K.-o.",
-        "summary": "Eine Niederlage scheidet das Team aus. Das Finale bestimmt den Sieger.",
-        "detail": "Die Rundenzahl hängt von den gemeldeten Teams ab. Ein Freilos ergänzt das Tableau, wenn nötig."
+        "name": "Knockout",
+        "summary": "One loss eliminates the team. The final names the winner.",
+        "detail": "Byes follow the current knockout draw."
       },
-      "knockout_full_ranking": {
-        "name": "Direktes K.-o. mit vollständiger Rangliste",
-        "summary": "Jedes Team spielt weiter, in der Folge seiner Siege oder Niederlagen.",
-        "detail": "Das Turnier platziert alle Teams, nicht nur die letzten vier."
+      "double_elimination": {
+        "name": "Double elimination",
+        "summary": "Two losses eliminate. Winners bracket, losers bracket, then a final.",
+        "detail": "If the winners-bracket champion loses the first final, a reset final is played."
       },
-      "iba_swiss": {
-        "name": "IBA Swiss",
-        "summary": "Nur Swiss-Runden, ohne Play-offs.",
-        "detail": "Die Endrangliste entsteht aus allen Swiss-Spielen."
-      },
-      "masters": {
-        "name": "Masters",
-        "summary": "Gruppen zu 4, dann ein K.-o.-Tableau.",
-        "detail": "Jede Gruppe beginnt mit einer Auslosung. Sieger treffen Sieger, Verlierer treffen Verlierer. Zwei Siege setzen das Team. Ein Barrage trennt die beiden Teams mit einem Sieg. Zwei Niederlagen scheiden aus. In der ersten K.-o.-Runde spielt jeder Gesetzte gegen einen Barrage-Sieger."
-      },
-      "slovak_masters": {
-        "name": "Slowakische Masters",
-        "summary": "Gruppenmeisterschaft, dann Halbfinale, Finale und Spiel um Platz drei.",
-        "detail": "Gruppen, Teamzahl und Qualifikanten werden bei der Erstellung festgelegt. Das Seeding gehört zur Meldung und steuert die feste Verteilung."
+      "abcd": {
+        "name": "ABCD",
+        "summary": "Knockout with a full ranking.",
+        "detail": "Every team continues in the branch of its wins or its losses."
       },
       "super_melee": {
         "name": "Super Mêlée",
-        "summary": "Die Spieler wechseln jede Runde Partner und Gegner.",
-        "detail": "Doublette oder Triplette für das ganze Turnier. Die Rangliste ist individuell: Siege, dann Punktedifferenz, dann erzielte Punkte."
+        "summary": "Players change partners every round.",
+        "detail": "Individual registration. Doublette or triplette. This system stays alone."
+      },
+      "melee": {
+        "name": "Mêlée",
+        "summary": "Individual registration, then a random team draw.",
+        "detail": "Mêlée opens the tournament and must be followed by another stage."
       }
     },
     "overview": {
@@ -2510,6 +2513,7 @@
       }
     },
     "ranking": {
+      "stages": "Phasen",
       "empty": "Kein Team in der Gesamtwertung.",
       "emptyPlayers": "Kein Spieler in der Rangliste.",
       "player": "Spieler",

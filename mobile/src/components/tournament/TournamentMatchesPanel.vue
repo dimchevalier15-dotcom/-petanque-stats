@@ -66,7 +66,7 @@
           :save-day="saveDay"
           :show-pdf="true"
           :delete-match="deleteMatch"
-          :show-admin-day-actions="selectedChampionshipDay.phase === 'championship'"
+          :show-admin-day-actions="true"
           @export-pdf="exportDayPdf"
           @close-day="emit('close', $event)"
           @delete-day="removeDay"
@@ -161,7 +161,7 @@
           :save-day="saveDay"
           :show-pdf="true"
           :delete-match="deleteMatch"
-          :show-admin-day-actions="selectedChampionshipDay.phase === 'championship'"
+          :show-admin-day-actions="true"
           @export-pdf="exportDayPdf"
           @close-day="emit('close', $event)"
           @delete-day="removeDay"
@@ -192,7 +192,7 @@ const props = defineProps<{
 	days: TournamentDay[];
 	teams: TournamentTeam[];
 	meleePlayers?: TournamentTeamPlayer[];
-	playoffsGenerated: boolean;
+	playoffsGenerated?: boolean;
 	admin: boolean;
 	saveScore: (
 		payload:
@@ -226,19 +226,8 @@ const playoffTrack = ref<HTMLElement | null>(null);
 const selectedChampionshipDayId = ref<number | null>(null);
 const selectedPlayoffDayId = ref<number | null>(null);
 
-const championshipDays = computed(() =>
-	props.days.filter(
-		(day) =>
-			day.phase === "championship" ||
-			day.phase === "swiss" ||
-			day.phase === "knockout" ||
-			day.phase === "group" ||
-			day.phase === "melee",
-	),
-);
-const playoffDays = computed(() =>
-	props.days.filter((day) => day.phase === "playoff"),
-);
+const championshipDays = computed(() => props.days);
+const playoffDays = computed(() => [] as TournamentDay[]);
 const catchUpDay = computed(() =>
 	props.days.find((day) => day.phase === "catch_up") ?? null,
 );
@@ -252,12 +241,7 @@ const championshipTabDays = computed(() => {
 	}
 	return days;
 });
-const roundNavLabel = computed(() =>
-	championshipTabDays.value.length > 0 &&
-	championshipTabDays.value.every((day) => day.phase === "melee")
-		? t("tournaments.matches.meleeRounds")
-		: t("tournaments.matches.championship"),
-);
+const roundNavLabel = computed(() => t("tournaments.matches.meleeRounds"));
 const visiblePlayoffDays = computed(() =>
 	playoffDays.value.filter((day) => day.matches.length > 0),
 );
@@ -416,12 +400,16 @@ function dayTabTitle(day: TournamentDay): string {
 		}
 		return t("tournaments.matches.mastersOpen");
 	}
-	if (day.phase === "knockout") {
-		if (day.bracketKey === "slovak-ko" || day.bracketKey === "slovak-third") {
-			return day.playoffRound
-				? t(`tournaments.matches.rounds.${day.playoffRound}`)
-				: t("tournaments.matches.round", { number: day.number });
+	if (day.phase === "double_elim_pools") {
+		if (day.bracketKey === "pools-cross") {
+			return t("tournaments.matches.mastersCross");
 		}
+		if (day.bracketKey === "pools-barrage") {
+			return t("tournaments.matches.mastersBarrage");
+		}
+		return t("tournaments.matches.mastersOpen");
+	}
+	if (day.phase === "knockout" || day.phase === "double_elimination") {
 		const preliminary =
 			(day.byeTeamIds?.length ?? 0) > 0 || (day.exemptTeamIds?.length ?? 0) > 0;
 		if (preliminary) {
@@ -430,9 +418,18 @@ function dayTabTitle(day: TournamentDay): string {
 		if (day.playoffRound === "final") {
 			return t("tournaments.matches.rounds.final");
 		}
+		if (day.playoffRound) {
+			return t(`tournaments.matches.rounds.${day.playoffRound}`);
+		}
 		return t("tournaments.matches.round", { number: day.number });
 	}
-	if (day.phase === "swiss" || day.phase === "melee") {
+	if (
+		day.phase === "swiss" ||
+		day.phase === "melee" ||
+		day.phase === "super_melee" ||
+		day.phase === "abcd" ||
+		day.phase === "round_robin"
+	) {
 		return t("tournaments.matches.round", { number: day.number });
 	}
 	return t("tournaments.matches.day", { number: day.number });

@@ -16,8 +16,8 @@ use App\Entity\TournamentMember;
 use App\Entity\TournamentTeam;
 use App\Entity\TournamentTeamPlayer;
 use App\Entity\User;
-use App\Enum\TournamentFormat;
 use App\Enum\TournamentStatus;
+use App\Repository\TournamentStageRepository;
 use App\Repository\PlayerRepository;
 use App\Repository\TournamentDayRepository;
 use App\Repository\TournamentMatchRepository;
@@ -38,6 +38,7 @@ final class TournamentRosterService
         private TournamentTeamPlayerRepository $teamPlayers,
         private TournamentMatchRepository $matches,
         private TournamentDayRepository $days,
+        private TournamentStageRepository $stages,
     ) {
     }
 
@@ -107,9 +108,7 @@ final class TournamentRosterService
         $this->assertTeamIdentity($name, count($playerIds));
         $this->assertTeamSize($tournament, count($playerIds));
         $team = new TournamentTeam($tournament, $name);
-        if ($tournament->getFormat() === TournamentFormat::SLOVAK_MASTERS) {
-            $team->setSeedingWeight($input->seeding ?? 0);
-        }
+        $team->setSeedingWeight($input->seeding ?? 0);
         $this->entityManager->persist($team);
         foreach ($playerIds as $playerId) {
             $this->entityManager->persist(new TournamentTeamPlayer($team, $this->claimPlayer($tournament, $playerId)));
@@ -122,9 +121,6 @@ final class TournamentRosterService
     public function updateSeeding(User $actor, int $tournamentId, int $teamId, UpdateTournamentTeamSeedingRequest $input): TournamentDetailResponse
     {
         $tournament = $this->context->requireAdmin($actor, $tournamentId);
-        if ($tournament->getFormat() !== TournamentFormat::SLOVAK_MASTERS) {
-            throw new TournamentRuleException('format_not_ready', 'Seeding belongs to Slovak Masters.', 422);
-        }
         if ($this->days->countForTournament($tournament) > 0) {
             throw new TournamentRuleException('seeding_locked', 'Seeding is fixed once the first round is generated.', 409);
         }
@@ -197,8 +193,9 @@ final class TournamentRosterService
 
     private function assertFixedTeams(Tournament $tournament): void
     {
-        if ($tournament->getFormat() === TournamentFormat::SUPER_MELEE) {
-            throw new TournamentRuleException('format_not_ready', 'Super Mêlée registers players instead of fixed teams.', 422);
+        $first = $this->stages->first($tournament);
+        if ($first !== null && $first->getSystem()->usesIndividualRoster()) {
+            throw new TournamentRuleException('format_not_ready', 'This tournament registers players instead of fixed teams.', 422);
         }
     }
 

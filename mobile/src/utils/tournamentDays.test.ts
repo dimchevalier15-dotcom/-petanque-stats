@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { TournamentDay } from '../models/TournamentDay'
 import { latestRoundDayId } from './tournamentDays'
 
-function day(id: number, status: TournamentDay['status'], phase: TournamentDay['phase'] = 'championship'): TournamentDay {
+function day(id: number, status: TournamentDay['status'], phase: TournamentDay['phase'] = 'swiss'): TournamentDay {
   return {
     id,
     number: id,
@@ -27,21 +27,7 @@ describe('latestRoundDayId', () => {
     expect(latestRoundDayId([day(1, 'closed'), day(2, 'in_progress'), day(3, 'generated')])).toBe(3)
   })
 
-  it('ignores playoff days when choosing the round', () => {
-    expect(latestRoundDayId([day(1, 'closed'), day(2, 'closed'), day(9, 'generated', 'playoff')])).toBe(2)
-  })
-
   it('opens the latest knockout round', () => {
     expect(latestRoundDayId([day(1, 'in_progress', 'knockout'), day(4, 'generated', 'knockout')])).toBe(4)
-  })
-
-  it('opens the knockout once masters groups are finished', () => {
-    expect(
-      latestRoundDayId([
-        day(1, 'closed', 'group'),
-        day(3, 'closed', 'group'),
-        day(4, 'generated', 'knockout'),
-      ]),
-    ).toBe(4)
   })
 })

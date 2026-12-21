@@ -1,20 +1,19 @@
-export const TOURNAMENT_FORMATS = [
-	"championship_single_playoffs_8",
-	"swiss_playoffs",
+export const TOURNAMENT_SYSTEMS = [
+	"round_robin",
+	"double_elim_pools",
+	"swiss",
 	"knockout",
-	"knockout_full_ranking",
-	"iba_swiss",
-	"masters",
-	"slovak_masters",
+	"double_elimination",
+	"abcd",
 	"super_melee",
+	"melee",
 ] as const;
 
-export type TournamentFormatId = (typeof TOURNAMENT_FORMATS)[number];
+export type TournamentSystemId = (typeof TOURNAMENT_SYSTEMS)[number];
 
-export const CHAMPIONSHIP_FORMAT: TournamentFormatId =
-	"championship_single_playoffs_8";
+export const TOURNAMENT_FORMATS = TOURNAMENT_SYSTEMS;
 
-export const CHAMPIONSHIP_PLAYOFF_QUALIFIERS = 8;
+export type TournamentFormatId = TournamentSystemId;
 
 export const SWISS_ROUNDS_MIN = 1;
 
@@ -26,42 +25,75 @@ export const MELEE_ROUNDS_MAX = 30;
 
 export const MELEE_TEAM_SIZES = [2, 3] as const;
 
-export const PLAYOFF_QUALIFIER_OPTIONS = [2, 4, 8, 16, 32] as const;
-
 export const TOURNAMENT_RULES_MAX = 8000;
 
-export const SLOVAK_DISTRIBUTIONS = ["fixed_seeding", "random"] as const;
+export const STAGE_DISTRIBUTIONS = ["fixed_seeding", "random"] as const;
 
-export type SlovakDistribution = (typeof SLOVAK_DISTRIBUTIONS)[number];
+export type StageDistribution = (typeof STAGE_DISTRIBUTIONS)[number];
 
-export function isSlovakDistribution(value: string): value is SlovakDistribution {
-	return (SLOVAK_DISTRIBUTIONS as readonly string[]).includes(value);
-}
+export const MAX_STAGES = 3;
 
-export function slovakQualifiedCount(groupCount: number, qualifiersPerGroup: number): number {
-	return groupCount * qualifiersPerGroup;
-}
+const FOLLOWERS: Record<TournamentSystemId, readonly TournamentSystemId[]> = {
+	melee: [
+		"round_robin",
+		"swiss",
+		"double_elim_pools",
+		"knockout",
+		"double_elimination",
+		"abcd",
+	],
+	round_robin: [
+		"swiss",
+		"double_elim_pools",
+		"knockout",
+		"double_elimination",
+		"abcd",
+	],
+	swiss: [
+		"round_robin",
+		"double_elim_pools",
+		"knockout",
+		"double_elimination",
+		"abcd",
+	],
+	double_elim_pools: [
+		"round_robin",
+		"swiss",
+		"knockout",
+		"double_elimination",
+		"abcd",
+	],
+	knockout: [],
+	double_elimination: [],
+	abcd: [],
+	super_melee: [],
+};
 
-export function isSlovakKnockoutSize(qualified: number): boolean {
-	return qualified >= 2 && qualified <= 32 && (qualified & (qualified - 1)) === 0;
+export function isTournamentSystemId(value: string): value is TournamentSystemId {
+	return (TOURNAMENT_SYSTEMS as readonly string[]).includes(value);
 }
 
 export function isTournamentFormatId(value: string): value is TournamentFormatId {
-	return (TOURNAMENT_FORMATS as readonly string[]).includes(value);
+	return isTournamentSystemId(value);
 }
 
-export function isChampionshipFormat(value: string): boolean {
-	return value === CHAMPIONSHIP_FORMAT;
+export function usesIndividualRoster(system: string): boolean {
+	return system === "melee" || system === "super_melee";
 }
 
 export function formatHasRanking(format: string): boolean {
-	return format !== "knockout";
+	return format !== "";
 }
 
-export function formatUsesSwissRounds(format: TournamentFormatId): boolean {
-	return format === "swiss_playoffs" || format === "iba_swiss";
+export function stageFollowers(
+	current: TournamentSystemId | null,
+): readonly TournamentSystemId[] {
+	if (current === null) {
+		return TOURNAMENT_SYSTEMS;
+	}
+	return FOLLOWERS[current];
 }
 
-export function formatUsesWinPoints(format: TournamentFormatId): boolean {
-	return format === CHAMPIONSHIP_FORMAT;
+export function isStageDistribution(value: string): value is StageDistribution {
+	return (STAGE_DISTRIBUTIONS as readonly string[]).includes(value);
 }

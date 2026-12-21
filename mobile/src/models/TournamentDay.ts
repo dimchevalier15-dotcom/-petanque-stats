@@ -16,7 +16,7 @@ export interface TournamentMatch {
 	laneNumber: number;
 	status: "scheduled" | "finished";
 	fictional: boolean;
-	phase: "championship" | "playoff" | "swiss" | "knockout" | "melee";
+	phase: string;
 	playoffRound: string | null;
 	playoffSlot: number | null;
 	highlighted: boolean;
@@ -27,7 +27,7 @@ export interface TournamentMatch {
 export interface TournamentDay {
 	id: number;
 	number: number;
-	phase: "championship" | "catch_up" | "playoff" | "swiss" | "knockout" | "group" | "melee";
+	phase: string;
 	status: "generated" | "in_progress" | "closed";
 	playoffRound: string | null;
 	closedAt: string | null;

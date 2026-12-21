@@ -245,9 +245,12 @@ function ensureDraft(match: TournamentMatch): void {
 	};
 }
 
+let syncedDayId = props.day.id;
+
 function syncDraftsFromServer(matches: TournamentMatch[]): void {
-	if (!byesDirty()) {
+	if (syncedDayId !== props.day.id || !byesDirty()) {
 		byeDraft.value = baseByeIds();
+		syncedDayId = props.day.id;
 	}
 	for (const match of matches) {
 		ensureDraft(match);
@@ -276,42 +279,19 @@ watch(
 	{ deep: true },
 );
 
-const roundDay = computed(
-	() => props.day.phase === "swiss" || props.day.phase === "knockout",
-);
+const roundDay = computed(() => props.day.phase !== "super_melee");
 
 function canEditTeams(match: TournamentMatch): boolean {
 	if (!props.admin || match.fictional) {
 		return false;
 	}
-	if (match.phase === "championship") {
-		return true;
-	}
-	return roundDay.value && match.score1 === null && match.score2 === null;
+	return match.score1 === null && match.score2 === null;
 }
 
-const championshipDay = computed(() => props.day.phase === "championship");
-const canEditByes = computed(
-	() => props.admin && (roundDay.value || championshipDay.value),
-);
+const canEditByes = computed(() => props.admin && roundDay.value);
 
-// Swiss/knockout byes are stored; on a championship day the resting teams are those without a match.
 function baseByeIds(): number[] {
-	if (props.day.phase === "swiss" || props.day.phase === "knockout") {
-		return [...(props.day.byeTeamIds ?? [])];
-	}
-	if (props.day.phase !== "championship") {
-		return [];
-	}
-	const playing = new Set<number>();
-	for (const match of props.day.matches) {
-		for (const side of [match.team1, match.team2]) {
-			if (side.teamId !== null && side.teamId !== undefined) {
-				playing.add(side.teamId);
-			}
-		}
-	}
-	return props.teams.filter((team) => !playing.has(team.id)).map((team) => team.id);
+	return [...(props.day.byeTeamIds ?? [])];
 }
 
 // In swiss and knockout rounds the teams only move between matches and byes.

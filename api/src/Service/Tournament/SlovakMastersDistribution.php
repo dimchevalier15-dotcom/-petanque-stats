@@ -7,30 +7,24 @@ namespace App\Service\Tournament;
 /**
  * Group assignment for Slovak Masters.
  * Fixed seeding walks forward then backward through the groups (the 16-team table is that walk for two groups).
- * Equal weights keep registration order so the same list always produces the same groups.
+ * A higher seeding stays ahead. Equal seeding, including teams left at 0, is drawn at random.
  */
 final class SlovakMastersDistribution
 {
     /**
-     * @param list<array{id: int, seeding: int, registeredAt: int}> $entries
+     * @param list<array{id: int, seeding: int, registeredAt?: int}> $entries
      * @return list<int>
      */
     public function rankIds(array $entries): array
     {
-        usort($entries, static function (array $left, array $right): int {
-            return [
-                -$left['seeding'],
-                $left['registeredAt'],
-                $left['id'],
-            ] <=> [
-                -$right['seeding'],
-                $right['registeredAt'],
-                $right['id'],
-            ];
-        });
-        $ids = [];
+        $groups = [];
         foreach ($entries as $entry) {
-            $ids[] = $entry['id'];
+            $groups[$entry['seeding']][] = $entry['id'];
+        }
+        krsort($groups);
+        $ids = [];
+        foreach ($groups as $teamIds) {
+            $ids = [...$ids, ...$this->shuffled($teamIds)];
         }
 
         return $ids;

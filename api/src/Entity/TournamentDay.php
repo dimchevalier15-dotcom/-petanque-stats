@@ -13,7 +13,7 @@ use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: TournamentDayRepository::class)]
 #[ORM\Table(name: 'tournament_days')]
-#[ORM\UniqueConstraint(name: 'uniq_tournament_day_number', columns: ['tournament_id', 'phase', 'number'])]
+#[ORM\UniqueConstraint(name: 'uniq_tournament_day_number', columns: ['stage_id', 'number'])]
 class TournamentDay
 {
     #[ORM\Id]
@@ -25,10 +25,14 @@ class TournamentDay
     #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
     private Tournament $tournament;
 
+    #[ORM\ManyToOne(targetEntity: TournamentStage::class)]
+    #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
+    private TournamentStage $stage;
+
     #[ORM\Column(type: 'integer')]
     private int $number;
 
-    #[ORM\Column(type: 'string', length: 20, enumType: TournamentDayPhase::class)]
+    #[ORM\Column(type: 'string', length: 32, enumType: TournamentDayPhase::class)]
     private TournamentDayPhase $phase;
 
     #[ORM\Column(type: 'string', length: 20, enumType: TournamentDayStatus::class)]
@@ -80,13 +84,14 @@ class TournamentDay
      * @param list<int> $excludedLaneNumbers
      */
     public function __construct(
-        Tournament $tournament,
+        TournamentStage $stage,
         int $number,
         TournamentDayPhase $phase,
         array $excludedLaneNumbers,
         ?TournamentPlayoffRound $playoffRound = null,
     ) {
-        $this->tournament = $tournament;
+        $this->stage = $stage;
+        $this->tournament = $stage->getTournament();
         $this->number = $number;
         $this->phase = $phase;
         $this->status = TournamentDayStatus::GENERATED;
@@ -103,6 +108,11 @@ class TournamentDay
     public function getTournament(): Tournament
     {
         return $this->tournament;
+    }
+
+    public function getStage(): TournamentStage
+    {
+        return $this->stage;
     }
 
     public function getNumber(): int

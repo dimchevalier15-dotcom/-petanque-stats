@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace App\Dto\Request;
 
-use App\Enum\SlovakDistribution;
-use App\Enum\TournamentFormat;
 use Symfony\Component\Validator\Constraints as Assert;
 
 final class CreateTournamentRequest
@@ -59,28 +57,12 @@ final class CreateTournamentRequest
     #[Assert\Date]
     public ?string $endsAt = null;
 
-    #[Assert\NotBlank]
-    #[Assert\Choice(callback: [TournamentFormat::class, 'values'])]
-    public string $format = 'championship_single_playoffs_8';
-
-    public ?int $swissRounds = null;
-
-    public ?int $playoffQualifiers = null;
+    /**
+     * @var list<array{system?: string, settings?: array<string, mixed>}>
+     */
+    #[Assert\Count(min: 1, max: 3)]
+    public array $stages = [];
 
     #[Assert\Length(max: 8000)]
     public ?string $rules = null;
-
-    #[Assert\Range(min: 1, max: 16)]
-    public ?int $slovakGroupCount = null;
-
-    #[Assert\Range(min: 2, max: 16)]
-    public ?int $slovakTeamsPerGroup = null;
-
-    #[Assert\Range(min: 1, max: 15)]
-    public ?int $slovakQualifiersPerGroup = null;
-
-    #[Assert\Choice(callback: [SlovakDistribution::class, 'values'])]
-    public ?string $slovakDistribution = null;
-
-    public ?int $meleeRounds = null;
 }

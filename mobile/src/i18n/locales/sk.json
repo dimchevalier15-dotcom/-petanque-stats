@@ -2244,6 +2244,8 @@
     "formatLabel": "Jednokolový šampionát. Najlepších 8 postupuje do play-off.",
     "createFlow": {
       "progress": "Krok {current} z {total}",
+      "stageChoice": "Stage {number}",
+      "stageNone": "None",
       "formatChoice": "Formát turnaja",
       "adminHint": "Zadajte aspoň 2 písmená e-mailu.",
       "adminEmpty": "Žiadny účet nezodpovedá.",
@@ -2251,7 +2253,8 @@
       "back": "Späť",
       "create": "Vytvoriť turnaj",
       "edit": "Upraviť",
-      "swissRounds": "Počet švajčiarskych kôl",
+      "stages": "Choose a valid sequence of stages.",
+        "swissRounds": "Počet švajčiarskych kôl",
       "qualifiers": "Tímy postupujúce do play-off",
       "drawsForbidden": "Remízy nie sú povolené.",
       "championshipQualifiers": "Najlepších 8 tímov postupuje do play-off.",
@@ -2301,45 +2304,45 @@
       }
     },
     "formats": {
-      "championship_single_playoffs_8": {
-        "name": "Šampionát + play-off",
-        "summary": "Každý tím sa stretne s každým raz, potom najlepších 8 hrá pavúka.",
-        "detail": "Štvrťfinále: 1 proti 8, 4 proti 5, 2 proti 7, 3 proti 6. Poradie šampionátu zostáva oddelené od play-off."
+      "round_robin": {
+        "name": "Round Robin",
+        "summary": "Every team plays every other team, optionally in several groups.",
+        "detail": "The full schedule is generated at the start. One round is one day. Uneven groups stay as equal as possible."
       },
-      "swiss_playoffs": {
-        "name": "Švajčiarsky systém + play-off",
-        "summary": "Niekoľko švajčiarskych kôl a potom pavúk pre postupujúce tímy.",
-        "detail": "Zvolíte počet kôl a počet postupujúcich. Ostatné tímy play-off nehrajú."
+      "double_elim_pools": {
+        "name": "Double-elimination pools",
+        "summary": "Pools of 4: opening, winners against winners, losers against losers, then a play-off.",
+        "detail": "The organizer chooses 1 to 3 qualifiers per pool when a stage follows, otherwise 2."
+      },
+      "swiss": {
+        "name": "Swiss",
+        "summary": "Several rounds where teams on the same score meet.",
+        "detail": "The organizer chooses between 1 and 20 rounds."
       },
       "knockout": {
-        "name": "Priamy pavúk",
-        "summary": "Prehra tím vyradí. Finále určí víťaza.",
-        "detail": "Počet kôl závisí od prihlásených tímov. Voľný los pavúka doplní, keď je to potrebné."
+        "name": "Knockout",
+        "summary": "One loss eliminates the team. The final names the winner.",
+        "detail": "Byes follow the current knockout draw."
       },
-      "knockout_full_ranking": {
-        "name": "Priamy pavúk s úplným poradím",
-        "summary": "Každý tím pokračuje vo vetve svojich výhier alebo prehier.",
-        "detail": "Turnaj určí poradie všetkých tímov, nielen poslednej štvorky."
+      "double_elimination": {
+        "name": "Double elimination",
+        "summary": "Two losses eliminate. Winners bracket, losers bracket, then a final.",
+        "detail": "If the winners-bracket champion loses the first final, a reset final is played."
       },
-      "iba_swiss": {
-        "name": "IBA Swiss",
-        "summary": "Iba švajčiarske kolá, bez play-off.",
-        "detail": "Konečné poradie vznikne zo všetkých švajčiarskych zápasov."
-      },
-      "masters": {
-        "name": "Masters",
-        "summary": "Skupiny po 4, potom pavúk.",
-        "detail": "Každá skupina začína žrebom. Víťazi hrajú proti sebe, porazení tiež. Dve výhry nasadia tím. Baráž rozhodne medzi tímami s jednou výhrou. Dve prehry vyradia. V prvom kole pavúka hrá každý nasadený s víťazom baráže."
-      },
-      "slovak_masters": {
-        "name": "Slovenské Masters",
-        "summary": "Skupiny každý s každým, potom semifinále, finále a zápas o tretie miesto.",
-        "detail": "Počet skupín, tímov a postupujúcich sa nastavuje pri založení. Nasadenie patrí k prihláške a riadi pevné rozdelenie."
+      "abcd": {
+        "name": "ABCD",
+        "summary": "Knockout with a full ranking.",
+        "detail": "Every team continues in the branch of its wins or its losses."
       },
       "super_melee": {
         "name": "Super Mêlée",
-        "summary": "Hráči menia spoluhráčov a súperov v každom kole.",
-        "detail": "Doubletta alebo tripletta na celý turnaj. Poradie je individuálne: výhry, potom rozdiel bodov, potom strelené body."
+        "summary": "Players change partners every round.",
+        "detail": "Individual registration. Doublette or triplette. This system stays alone."
+      },
+      "melee": {
+        "name": "Mêlée",
+        "summary": "Individual registration, then a random team draw.",
+        "detail": "Mêlée opens the tournament and must be followed by another stage."
       }
     },
     "overview": {
@@ -2448,6 +2451,7 @@
       }
     },
     "ranking": {
+      "stages": "Fázy",
       "empty": "V poradí zatiaľ nie je žiadny tím.",
       "emptyPlayers": "V poradí nie je žiadny hráč.",
       "player": "Hráč",

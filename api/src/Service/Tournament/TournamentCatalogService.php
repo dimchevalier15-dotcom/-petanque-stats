@@ -11,12 +11,14 @@ use App\Dto\Response\TournamentSummaryResponse;
 use App\Dto\Response\TournamentUserSearchResponse;
 use App\Entity\Tournament;
 use App\Entity\TournamentMember;
+use App\Entity\TournamentStage;
 use App\Entity\User;
-use App\Enum\TournamentFormat;
-use App\Repository\TournamentDayRepository;
+use App\Enum\TournamentSystem;
 use App\Repository\TournamentMemberRepository;
 use App\Repository\TournamentRepository;
 use App\Repository\UserRepository;
+use App\Service\Tournament\Stage\StageCompatibility;
+use App\Service\Tournament\Stage\StageSettings;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 
@@ -31,7 +33,8 @@ final class TournamentCatalogService
         private TournamentViewFactory $views,
         private TournamentLaneCatalog $lanes,
         private TournamentFormatPolicy $formats,
-        private TournamentDayRepository $days,
+        private StageCompatibility $compatibility,
+        private StageSettings $stageSettings,
     ) {
     }
 
@@ -69,16 +72,16 @@ final class TournamentCatalogService
             throw new TournamentAccessException();
         }
         $this->assertSettings($input->minPlayersPerTeam, $input->maxPlayersPerTeam, $input->startsAt, $input->endsAt);
-        $format = $this->format($input->format);
         $this->formats->assertDrawsDisabled($input->drawsAllowed);
         $this->formats->assertNoDrawPoints($input->pointsForDraw);
+        $parsed = $this->parseStages($input->stages);
         $minPlayers = $input->minPlayersPerTeam;
         $maxPlayers = $input->maxPlayersPerTeam;
-        $meleeRounds = null;
-        if ($format === TournamentFormat::SUPER_MELEE) {
-            $minPlayers = $this->formats->meleeTeamSize($minPlayers, $maxPlayers);
-            $maxPlayers = $minPlayers;
-            $meleeRounds = $this->formats->meleeRounds($input->meleeRounds);
+        $first = $parsed[0]['system'];
+        if ($first->usesIndividualRoster()) {
+            $teamSize = (int) ($parsed[0]['settings']['teamSize'] ?? 2);
+            $minPlayers = $teamSize;
+            $maxPlayers = $teamSize;
         }
         $excluded = $this->lanes->normalizeExcluded($input->excludedLaneNumbers);
         $tournament = new Tournament(
@@ -94,29 +97,17 @@ final class TournamentCatalogService
             $this->date($input->startsAt),
             $this->date($input->endsAt),
             $user,
-            $format,
-            $this->formats->swissRounds($format, $input->swissRounds),
-            $this->formats->playoffQualifiers($format, $input->playoffQualifiers),
             $this->nullableText($input->rules),
         );
-        if ($meleeRounds !== null) {
-            $tournament->configureMelee($meleeRounds);
-        }
-        if ($format === TournamentFormat::SLOVAK_MASTERS) {
-            $slovak = $this->slovakSettings(
-                $input->slovakGroupCount,
-                $input->slovakTeamsPerGroup,
-                $input->slovakQualifiersPerGroup,
-                $input->slovakDistribution,
-            );
-            $tournament->configureSlovak(
-                $slovak->groupCount,
-                $slovak->teamsPerGroup,
-                $slovak->qualifiersPerGroup,
-                $slovak->distribution,
-            );
-        }
         $this->entityManager->persist($tournament);
+        foreach ($parsed as $index => $stage) {
+            $this->entityManager->persist(new TournamentStage(
+                $tournament,
+                $index + 1,
+                $stage['system'],
+                $stage['settings'],
+            ));
+        }
         foreach ($this->uniqueIds($input->administratorUserIds) as $userId) {
             $administrator = $this->requireUser($userId);
             $this->entityManager->persist(new TournamentMember($tournament, $administrator, true));
@@ -129,10 +120,6 @@ final class TournamentCatalogService
     public function update(User $user, int $tournamentId, UpdateTournamentRequest $input): TournamentDetailResponse
     {
         $tournament = $this->context->requireAdmin($user, $tournamentId);
-        if ($tournament->getFormat() === TournamentFormat::SUPER_MELEE) {
-            $input->minPlayersPerTeam = $tournament->getMinPlayersPerTeam();
-            $input->maxPlayersPerTeam = $tournament->getMaxPlayersPerTeam();
-        }
         $this->assertSettings($input->minPlayersPerTeam, $input->maxPlayersPerTeam, $input->startsAt, $input->endsAt);
         $this->formats->assertDrawsDisabled($input->drawsAllowed);
         $tournament->updateSettings(
@@ -149,7 +136,6 @@ final class TournamentCatalogService
             $this->date($input->endsAt),
             $this->nullableText($input->rules),
         );
-        $this->updateSlovakSettings($tournament, $input);
         $this->entityManager->flush();
 
         return $this->views->detail($user, $tournament);
@@ -184,6 +170,36 @@ final class TournamentCatalogService
         }
 
         return $results;
+    }
+
+    /**
+     * @param list<array{system?: string, settings?: array<string, mixed>}> $rawStages
+     * @return list<array{system: TournamentSystem, settings: array<string, mixed>}>
+     */
+    private function parseStages(array $rawStages): array
+    {
+        $systems = [];
+        foreach ($rawStages as $raw) {
+            $system = TournamentSystem::tryFrom((string) ($raw['system'] ?? ''));
+            if (!$system instanceof TournamentSystem) {
+                throw new TournamentRuleException('invalid_format', 'The tournament system is unknown.', 422);
+            }
+            $systems[] = $system;
+        }
+        $this->compatibility->assertSequence($systems);
+        $parsed = [];
+        foreach ($systems as $index => $system) {
+            $settings = $rawStages[$index]['settings'] ?? [];
+            if (!is_array($settings)) {
+                $settings = [];
+            }
+            $parsed[] = [
+                'system' => $system,
+                'settings' => $this->stageSettings->normalize($system, $settings, isset($systems[$index + 1])),
+            ];
+        }
+
+        return $parsed;
     }
 
     private function assertSettings(int $minPlayers, int $maxPlayers, ?string $startsAt, ?string $endsAt): void
@@ -233,50 +249,6 @@ final class TournamentCatalogService
         }
 
         return array_values($unique);
-    }
-
-    private function updateSlovakSettings(Tournament $tournament, UpdateTournamentRequest $input): void
-    {
-        if ($tournament->getFormat() !== TournamentFormat::SLOVAK_MASTERS || $input->slovakGroupCount === null) {
-            return;
-        }
-        $slovak = $this->slovakSettings(
-            $input->slovakGroupCount,
-            $input->slovakTeamsPerGroup,
-            $input->slovakQualifiersPerGroup,
-            $input->slovakDistribution,
-        );
-        $unchanged = $tournament->getSlovakGroupCount() === $slovak->groupCount
-            && $tournament->getSlovakTeamsPerGroup() === $slovak->teamsPerGroup
-            && $tournament->getSlovakQualifiersPerGroup() === $slovak->qualifiersPerGroup
-            && $tournament->getSlovakDistribution() === $slovak->distribution->value;
-        if ($this->days->countForTournament($tournament) > 0 && !$unchanged) {
-            throw new TournamentRuleException('slovak_groups_locked', 'The group settings are fixed once the first round is generated.', 409);
-        }
-        if ($unchanged) {
-            return;
-        }
-        $tournament->configureSlovak(
-            $slovak->groupCount,
-            $slovak->teamsPerGroup,
-            $slovak->qualifiersPerGroup,
-            $slovak->distribution,
-        );
-    }
-
-    private function slovakSettings(?int $groupCount, ?int $teamsPerGroup, ?int $qualifiers, ?string $distribution): SlovakMastersSettings
-    {
-        return SlovakMastersSettings::parse($groupCount ?? 0, $teamsPerGroup ?? 0, $qualifiers ?? 0, $distribution ?? '');
-    }
-
-    private function format(string $value): TournamentFormat
-    {
-        $format = TournamentFormat::tryFrom($value);
-        if (!$format instanceof TournamentFormat) {
-            throw new TournamentRuleException('invalid_format', 'The tournament format is unknown.', 422);
-        }
-
-        return $format;
     }
 
     private function requireUser(int $userId): User

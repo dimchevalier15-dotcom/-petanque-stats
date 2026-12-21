@@ -2278,6 +2278,8 @@
     "formatLabel": "Single-leg championship. The top 8 qualify for the play-offs.",
     "createFlow": {
       "progress": "Step {current} of {total}",
+      "stageChoice": "Stage {number}",
+      "stageNone": "None",
       "formatChoice": "Tournament format",
       "adminHint": "Type at least 2 letters of the email.",
       "adminEmpty": "No account matches.",
@@ -2285,7 +2287,8 @@
       "back": "Back",
       "create": "Create tournament",
       "edit": "Edit",
-      "swissRounds": "Number of Swiss rounds",
+      "stages": "Choose a valid sequence of stages.",
+        "swissRounds": "Number of Swiss rounds",
       "qualifiers": "Teams qualified for the play-offs",
       "drawsForbidden": "Draws are not allowed.",
       "championshipQualifiers": "The top 8 teams qualify for the play-offs.",
@@ -2335,45 +2338,45 @@
       }
     },
     "formats": {
-      "championship_single_playoffs_8": {
-        "name": "Championship + Playoffs",
-        "summary": "Every team plays every other team once, then the top 8 enter a bracket.",
-        "detail": "Quarter-finals: 1 vs 8, 4 vs 5, 2 vs 7, 3 vs 6. The championship ranking stays separate from the play-offs."
+      "round_robin": {
+        "name": "Round Robin",
+        "summary": "Every team plays every other team, optionally in several groups.",
+        "detail": "The full schedule is generated at the start. One round is one day. Uneven groups stay as equal as possible."
       },
-      "swiss_playoffs": {
-        "name": "Swiss + Playoffs",
-        "summary": "Several Swiss rounds, then a bracket for the qualified teams.",
-        "detail": "You choose the number of rounds and the number of qualifiers. The other teams do not play the play-offs."
+      "double_elim_pools": {
+        "name": "Double-elimination pools",
+        "summary": "Pools of 4: opening, winners against winners, losers against losers, then a play-off.",
+        "detail": "The organizer chooses 1 to 3 qualifiers per pool when a stage follows, otherwise 2."
+      },
+      "swiss": {
+        "name": "Swiss",
+        "summary": "Several rounds where teams on the same score meet.",
+        "detail": "The organizer chooses between 1 and 20 rounds."
       },
       "knockout": {
-        "name": "Single elimination",
-        "summary": "A loss eliminates the team. The final decides the winner.",
-        "detail": "The number of rounds depends on the entered teams. A bye completes the bracket when needed."
+        "name": "Knockout",
+        "summary": "One loss eliminates the team. The final names the winner.",
+        "detail": "Byes follow the current knockout draw."
       },
-      "knockout_full_ranking": {
-        "name": "Single elimination with full ranking",
-        "summary": "Every team continues, in the branch of its wins or its losses.",
-        "detail": "The tournament ranks every team, not only the last four."
+      "double_elimination": {
+        "name": "Double elimination",
+        "summary": "Two losses eliminate. Winners bracket, losers bracket, then a final.",
+        "detail": "If the winners-bracket champion loses the first final, a reset final is played."
       },
-      "iba_swiss": {
-        "name": "IBA Swiss",
-        "summary": "Swiss rounds only, with no play-offs.",
-        "detail": "The final ranking is built from all Swiss matches."
-      },
-      "masters": {
-        "name": "Masters",
-        "summary": "Groups of 4, then a knockout bracket.",
-        "detail": "Each group opens with a random draw. Winners meet, and losers meet. Two wins qualify as a seed. A play-off separates the two teams with one win. Two losses eliminate. In the first knockout round, each seed plays a play-off winner."
-      },
-      "slovak_masters": {
-        "name": "Slovak Masters",
-        "summary": "Group round-robin, then semi-finals, a final and a third-place match.",
-        "detail": "Groups, team counts and qualifiers are set when the tournament is created. Seeding belongs to each entry and is used for the fixed draw."
+      "abcd": {
+        "name": "ABCD",
+        "summary": "Knockout with a full ranking.",
+        "detail": "Every team continues in the branch of its wins or its losses."
       },
       "super_melee": {
         "name": "Super Mêlée",
-        "summary": "Players change partners and opponents every round.",
-        "detail": "Doublette or triplette for the whole tournament. The ranking is individual: wins, then point average, then points scored."
+        "summary": "Players change partners every round.",
+        "detail": "Individual registration. Doublette or triplette. This system stays alone."
+      },
+      "melee": {
+        "name": "Mêlée",
+        "summary": "Individual registration, then a random team draw.",
+        "detail": "Mêlée opens the tournament and must be followed by another stage."
       }
     },
     "overview": {
@@ -2482,6 +2485,7 @@
       }
     },
     "ranking": {
+      "stages": "Stages",
       "empty": "No team in the standings.",
       "emptyPlayers": "No player in the standings.",
       "player": "Player",

@@ -33,16 +33,26 @@ final class SlovakMastersAlgorithmsTest extends TestCase
         self::assertSame([2, 3, 6, 7, 10, 11, 14, 15], $groups[2]);
     }
 
-    public function testEqualSeedingKeepsRegistrationOrder(): void
+    public function testHigherSeedingStaysAheadAndEqualWeightsAreDrawn(): void
     {
-        $ids = (new SlovakMastersDistribution())->rankIds([
+        $distribution = new SlovakMastersDistribution();
+        $entries = [
             ['id' => 30, 'seeding' => 5, 'registeredAt' => 20],
             ['id' => 10, 'seeding' => 5, 'registeredAt' => 10],
             ['id' => 20, 'seeding' => 9, 'registeredAt' => 30],
-            ['id' => 11, 'seeding' => 5, 'registeredAt' => 10],
-        ]);
+            ['id' => 11, 'seeding' => 0, 'registeredAt' => 10],
+            ['id' => 12, 'seeding' => 0, 'registeredAt' => 40],
+        ];
+        $orders = [];
+        for ($attempt = 0; $attempt < 40; ++$attempt) {
+            $ids = $distribution->rankIds($entries);
+            self::assertSame(20, $ids[0]);
+            self::assertEqualsCanonicalizing([30, 10], array_slice($ids, 1, 2));
+            self::assertEqualsCanonicalizing([11, 12], array_slice($ids, 3));
+            $orders[implode(',', $ids)] = true;
+        }
 
-        self::assertSame([20, 10, 11, 30], $ids);
+        self::assertGreaterThan(1, count($orders));
     }
 
     public function testRandomDealKeepsEveryGroupTheSameSize(): void

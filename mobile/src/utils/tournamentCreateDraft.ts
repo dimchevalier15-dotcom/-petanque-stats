@@ -3,121 +3,95 @@ import type {
 	TournamentCreateDraft,
 	TournamentCreateIssue,
 	TournamentCreateStep,
-	TournamentFormatField,
+	TournamentStageDraft,
 } from "../models/TournamentCreateDraft";
 import { TOURNAMENT_CREATE_STEPS } from "../models/TournamentCreateDraft";
 import {
-	CHAMPIONSHIP_FORMAT,
-	CHAMPIONSHIP_PLAYOFF_QUALIFIERS,
-	formatUsesSwissRounds,
-	formatUsesWinPoints,
-	isSlovakKnockoutSize,
-	PLAYOFF_QUALIFIER_OPTIONS,
-	slovakQualifiedCount,
 	MELEE_ROUNDS_MAX,
 	MELEE_ROUNDS_MIN,
 	SWISS_ROUNDS_MAX,
 	SWISS_ROUNDS_MIN,
 	TOURNAMENT_RULES_MAX,
-	type TournamentFormatId,
+	isTournamentSystemId,
+	stageFollowers,
+	usesIndividualRoster,
+	type TournamentSystemId,
 } from "../models/TournamentFormat";
 import { parseLaneNumbers } from "./tournamentLanes";
 
-export function emptyTournamentCreateDraft(): TournamentCreateDraft {
+export function emptyStageDraft(): TournamentStageDraft {
 	return {
-		name: "",
-		description: "",
-		admins: [],
-		minPlayers: 2,
-		maxPlayers: 3,
-		format: CHAMPIONSHIP_FORMAT,
-		pointsForWin: 1,
-		swissRounds: null,
-		playoffQualifiers: null,
-		slovakGroupCount: 1,
-		slovakTeamsPerGroup: 8,
-		slovakQualifiersPerGroup: 4,
-		slovakDistribution: "fixed_seeding",
-		meleeTeamSize: 2,
-		meleeRounds: null,
-		numberOfLanes: 8,
-		excludedText: "",
-		startsAt: "",
-		endsAt: "",
-		rules: "",
-		teams: [],
+		system: "",
+		rounds: 5,
+		qualifiers: 4,
+		groupCount: 1,
+		qualifiersPerGroup: 2,
+		distribution: "fixed_seeding",
+		teamSize: 2,
 	};
 }
 
-export function visibleFormatFields(
-	format: TournamentFormatId,
-): readonly TournamentFormatField[] {
-	switch (format) {
-		case "championship_single_playoffs_8":
-			return ["pointsForWin", "noDraws", "fixedQualifiers"];
-		case "swiss_playoffs":
-			return ["swissRounds", "playoffQualifiers"];
-		case "knockout":
-			return ["byes"];
-		case "knockout_full_ranking":
-			return ["fullRanking"];
-		case "iba_swiss":
-			return ["swissRounds"];
-		case "masters":
-			return ["masters"];
-		case "slovak_masters":
-			return ["slovak"];
-		case "super_melee":
-			return ["melee"];
-	}
+export function emptyTournamentCreateDraft(): TournamentCreateDraft {
+	return applyStageSystem(
+		{
+			name: "",
+			description: "",
+			admins: [],
+			minPlayers: 2,
+			maxPlayers: 3,
+			stages: [emptyStageDraft()],
+			numberOfLanes: 8,
+			excludedText: "",
+			startsAt: "",
+			endsAt: "",
+			rules: "",
+			teams: [],
+		},
+		0,
+		"round_robin",
+	);
 }
 
-export function applyTournamentFormat(
+export function selectedSystems(draft: TournamentCreateDraft): TournamentSystemId[] {
+	return draft.stages
+		.map((stage) => stage.system)
+		.filter((system): system is TournamentSystemId => isTournamentSystemId(system));
+}
+
+export function firstSystem(draft: TournamentCreateDraft): TournamentSystemId | null {
+	const system = draft.stages[0]?.system ?? "";
+	return isTournamentSystemId(system) ? system : null;
+}
+
+export function optionsForStage(
 	draft: TournamentCreateDraft,
-	format: TournamentFormatId,
+	index: number,
+): readonly TournamentSystemId[] {
+	if (index === 0) {
+		return stageFollowers(null);
+	}
+	const previous = draft.stages[index - 1]?.system ?? "";
+	if (!isTournamentSystemId(previous)) {
+		return [];
+	}
+	return stageFollowers(previous);
+}
+
+export function applyStageSystem(
+	draft: TournamentCreateDraft,
+	index: number,
+	system: TournamentSystemId | "",
 ): TournamentCreateDraft {
-	const next: TournamentCreateDraft = { ...draft, format };
-	if (!formatUsesSwissRounds(format)) {
-		next.swissRounds = null;
-	} else if (next.swissRounds === null) {
-		next.swissRounds = 5;
+	const stages = draft.stages.slice(0, index + 1).map((stage) => ({ ...stage }));
+	while (stages.length <= index) {
+		stages.push(emptyStageDraft());
 	}
-	if (format === "swiss_playoffs") {
-		if (
-			next.playoffQualifiers === null ||
-			!isPlayoffQualifier(next.playoffQualifiers)
-		) {
-			next.playoffQualifiers = CHAMPIONSHIP_PLAYOFF_QUALIFIERS;
-		}
-	} else {
-		next.playoffQualifiers = null;
+	stages[index] = { ...emptyStageDraft(), ...stages[index], system };
+	const followers = system === "" ? [] : stageFollowers(system);
+	if (followers.length > 0 && stages.length < 3 && stages.length === index + 1) {
+		stages.push(emptyStageDraft());
 	}
-	if (!formatUsesWinPoints(format)) {
-		next.pointsForWin = 1;
-	}
-	if (format === "super_melee") {
-		if (next.meleeTeamSize !== 2 && next.meleeTeamSize !== 3) {
-			next.meleeTeamSize = 2;
-		}
-		if (
-			next.meleeRounds === null ||
-			!isIntInRange(next.meleeRounds, MELEE_ROUNDS_MIN, MELEE_ROUNDS_MAX)
-		) {
-			next.meleeRounds = 5;
-		}
-	}
-	if (format === "slovak_masters") {
-		if (!Number.isInteger(next.slovakGroupCount) || next.slovakGroupCount < 1) {
-			next.slovakGroupCount = 1;
-		}
-		if (!Number.isInteger(next.slovakTeamsPerGroup) || next.slovakTeamsPerGroup < 2) {
-			next.slovakTeamsPerGroup = 8;
-		}
-		if (!Number.isInteger(next.slovakQualifiersPerGroup) || next.slovakQualifiersPerGroup < 1) {
-			next.slovakQualifiersPerGroup = 4;
-		}
-	}
-	return next;
+	return { ...draft, stages };
 }
 
 export function validateTournamentCreateStep(
@@ -185,36 +159,62 @@ export function firstCreateIssue(draft: TournamentCreateDraft): {
 export function tournamentCreatePayload(
 	draft: TournamentCreateDraft,
 ): CreateTournamentRequest {
-	const format = draft.format;
+	const systems = selectedSystems(draft);
+	const individual = systems[0] !== undefined && usesIndividualRoster(systems[0]);
+	const teamSize = draft.stages[0]?.teamSize ?? 2;
 	return {
 		name: draft.name.trim(),
 		description: trimToNull(draft.description),
 		administratorUserIds: draft.admins.map((admin) => admin.id),
-		minPlayersPerTeam: format === "super_melee" ? draft.meleeTeamSize : draft.minPlayers,
-		maxPlayersPerTeam: format === "super_melee" ? draft.meleeTeamSize : draft.maxPlayers,
-		pointsForWin: formatUsesWinPoints(format) ? draft.pointsForWin : 1,
+		minPlayersPerTeam: individual ? teamSize : draft.minPlayers,
+		maxPlayersPerTeam: individual ? teamSize : draft.maxPlayers,
+		pointsForWin: 1,
 		pointsForDraw: 0,
 		drawsAllowed: false,
 		numberOfLanes: draft.numberOfLanes,
 		excludedLaneNumbers: parseLaneNumbers(draft.excludedText),
 		startsAt: draft.startsAt || null,
 		endsAt: draft.endsAt || null,
-		format,
-		swissRounds: formatUsesSwissRounds(format) ? draft.swissRounds : null,
-		playoffQualifiers:
-			format === "swiss_playoffs"
-				? draft.playoffQualifiers
-				: format === CHAMPIONSHIP_FORMAT
-					? CHAMPIONSHIP_PLAYOFF_QUALIFIERS
-					: null,
-		slovakGroupCount: format === "slovak_masters" ? draft.slovakGroupCount : null,
-		slovakTeamsPerGroup: format === "slovak_masters" ? draft.slovakTeamsPerGroup : null,
-		slovakQualifiersPerGroup:
-			format === "slovak_masters" ? draft.slovakQualifiersPerGroup : null,
-		slovakDistribution: format === "slovak_masters" ? draft.slovakDistribution : null,
-		meleeRounds: format === "super_melee" ? draft.meleeRounds : null,
+		stages: systems.map((system, index) => ({
+			system,
+			settings: stageSettings(draft.stages[index], system, index < systems.length - 1),
+		})),
 		rules: trimToNull(draft.rules),
 	};
+}
+
+function stageSettings(
+	stage: TournamentStageDraft,
+	system: TournamentSystemId,
+	hasNext: boolean,
+): Record<string, number | string> {
+	if (system === "swiss") {
+		return hasNext
+			? { rounds: stage.rounds ?? 5, qualifiers: stage.qualifiers ?? 4 }
+			: { rounds: stage.rounds ?? 5 };
+	}
+	if (system === "round_robin") {
+		return hasNext
+			? {
+					groupCount: stage.groupCount,
+					qualifiersPerGroup: stage.qualifiersPerGroup,
+					distribution: stage.distribution,
+				}
+			: { groupCount: stage.groupCount, distribution: stage.distribution };
+	}
+	if (system === "double_elim_pools") {
+		return {
+			distribution: stage.distribution,
+			qualifiersPerGroup: hasNext ? stage.qualifiersPerGroup : 2,
+		};
+	}
+	if (system === "melee") {
+		return { teamSize: stage.teamSize };
+	}
+	if (system === "super_melee") {
+		return { teamSize: stage.teamSize, rounds: stage.rounds ?? 5 };
+	}
+	return {};
 }
 
 function validateGeneral(
@@ -239,58 +239,72 @@ function validateGeneral(
 function validateFormat(
 	draft: TournamentCreateDraft,
 ): TournamentCreateIssue | null {
-	if (
-		formatUsesWinPoints(draft.format) &&
-		!isIntInRange(draft.pointsForWin, 0, 20)
-	) {
-		return "points";
+	const systems = selectedSystems(draft);
+	if (systems.length < 1) {
+		return "stages";
 	}
-	if (
-		formatUsesSwissRounds(draft.format) &&
-		(draft.swissRounds === null ||
-			!isIntInRange(draft.swissRounds, SWISS_ROUNDS_MIN, SWISS_ROUNDS_MAX))
-	) {
-		return "swissRounds";
+	if (systems[0] === "melee" && systems.length < 2) {
+		return "stages";
 	}
-	if (
-		draft.format === "swiss_playoffs" &&
-		(draft.playoffQualifiers === null ||
-			!isPlayoffQualifier(draft.playoffQualifiers))
-	) {
-		return "qualifiers";
+	if (systems[0] === "super_melee" && systems.length !== 1) {
+		return "stages";
 	}
-	if (draft.format === "slovak_masters" && !isCoherentSlovakDraft(draft)) {
-		return "slovak";
+	for (let index = 1; index < systems.length; index += 1) {
+		if (!stageFollowers(systems[index - 1]).includes(systems[index])) {
+			return "stages";
+		}
 	}
+	for (let index = 0; index < systems.length; index += 1) {
+		const issue = validateStage(draft.stages[index], systems[index], index < systems.length - 1);
+		if (issue) {
+			return issue;
+		}
+	}
+	const first = systems[0];
 	if (
-		draft.format !== "super_melee" &&
+		!usesIndividualRoster(first) &&
 		(!isIntInRange(draft.minPlayers, 1, 10) ||
 			!isIntInRange(draft.maxPlayers, 1, 10) ||
 			draft.maxPlayers < draft.minPlayers)
 	) {
 		return "players";
 	}
-	if (
-		draft.format === "super_melee" &&
-		(draft.meleeRounds === null ||
-			!isIntInRange(draft.meleeRounds, MELEE_ROUNDS_MIN, MELEE_ROUNDS_MAX) ||
-			(draft.meleeTeamSize !== 2 && draft.meleeTeamSize !== 3))
-	) {
-		return "melee";
-	}
 	return null;
 }
 
-function isCoherentSlovakDraft(draft: TournamentCreateDraft): boolean {
-	return (
-		isIntInRange(draft.slovakGroupCount, 1, 16) &&
-		isIntInRange(draft.slovakTeamsPerGroup, 2, 16) &&
-		isIntInRange(draft.slovakQualifiersPerGroup, 1, draft.slovakTeamsPerGroup - 1) &&
-		isSlovakKnockoutSize(
-			slovakQualifiedCount(draft.slovakGroupCount, draft.slovakQualifiersPerGroup),
-		) &&
-		(draft.slovakDistribution === "fixed_seeding" || draft.slovakDistribution === "random")
-	);
+function validateStage(
+	stage: TournamentStageDraft,
+	system: TournamentSystemId,
+	hasNext: boolean,
+): TournamentCreateIssue | null {
+	if (system === "swiss") {
+		if (stage.rounds === null || !isIntInRange(stage.rounds, SWISS_ROUNDS_MIN, SWISS_ROUNDS_MAX)) {
+			return "swissRounds";
+		}
+		if (hasNext && (stage.qualifiers === null || stage.qualifiers < 2)) {
+			return "qualifiers";
+		}
+	}
+	if (system === "round_robin") {
+		if (!isIntInRange(stage.groupCount, 1, 16)) {
+			return "stages";
+		}
+		if (hasNext && !isIntInRange(stage.qualifiersPerGroup, 1, 15)) {
+			return "qualifiers";
+		}
+	}
+	if (system === "double_elim_pools" && hasNext && !isIntInRange(stage.qualifiersPerGroup, 1, 3)) {
+		return "qualifiers";
+	}
+	if (system === "super_melee") {
+		if (stage.rounds === null || !isIntInRange(stage.rounds, MELEE_ROUNDS_MIN, MELEE_ROUNDS_MAX)) {
+			return "melee";
+		}
+	}
+	if ((system === "melee" || system === "super_melee") && stage.teamSize !== 2 && stage.teamSize !== 3) {
+		return "melee";
+	}
+	return null;
 }
 
 function validateLanes(draft: TournamentCreateDraft): TournamentCreateIssue | null {
@@ -298,10 +312,6 @@ function validateLanes(draft: TournamentCreateDraft): TournamentCreateIssue | nu
 		return "lanes";
 	}
 	return null;
-}
-
-function isPlayoffQualifier(value: number): boolean {
-	return (PLAYOFF_QUALIFIER_OPTIONS as readonly number[]).includes(value);
 }
 
 function isIntInRange(value: number, min: number, max: number): boolean {

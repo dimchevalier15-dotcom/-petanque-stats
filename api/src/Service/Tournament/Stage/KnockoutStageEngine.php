@@ -1,0 +1,150 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Service\Tournament\Stage;
+
+use App\Dto\Response\TournamentRankingResponse;
+use App\Entity\TournamentStage;
+use App\Enum\TournamentPlayoffRound;
+use App\Enum\TournamentSystem;
+use App\Service\Tournament\KnockoutDraw;
+use App\Service\Tournament\KnockoutPlaces;
+use App\Service\Tournament\PlayoffSeeding;
+use App\Service\Tournament\TournamentRuleException;
+
+final class KnockoutStageEngine implements StageEngine
+{
+    public function __construct(
+        private StageRoster $roster,
+        private StageRoundWriter $writer,
+        private StageRankingFactory $rankingFactory,
+        private KnockoutDraw $draw,
+        private KnockoutPlaces $places,
+        private PlayoffSeeding $seeding,
+    ) {
+    }
+
+    public function supports(TournamentSystem $system): bool
+    {
+        return $system === TournamentSystem::KNOCKOUT;
+    }
+
+    public function start(TournamentStage $stage): void
+    {
+        $this->generateNext($stage);
+    }
+
+    public function generateNext(TournamentStage $stage): void
+    {
+        $days = $this->writer->days($stage);
+        $teams = $this->roster->teams($stage);
+        if ($days === []) {
+            $order = $this->roster->seededIds($stage);
+            $first = $this->draw->firstRound($order);
+            $this->writer->persist(
+                $stage,
+                $teams,
+                1,
+                $first['pairs'],
+                $first['byes'],
+                [],
+                $order,
+                'ko-1',
+                null,
+                null,
+                $this->roundName(count($first['pairs']), count($first['byes'])),
+            );
+
+            return;
+        }
+        $this->writer->assertCurrentRoundScored($stage);
+        $last = $days[array_key_last($days)];
+        $winners = $this->writer->winners($last);
+        if ($winners === null) {
+            throw new TournamentRuleException('round_not_ready', 'Score every match of the current round before generating the next one.', 422);
+        }
+        $advancers = $this->draw->advancers($winners, $last->getByeTeamIds());
+        if (count($advancers) < 2) {
+            throw new TournamentRuleException('tournament_complete', 'The knockout bracket is complete.', 422);
+        }
+        $next = $this->draw->firstRound($advancers);
+        $this->writer->persist(
+            $stage,
+            $teams,
+            count($days) + 1,
+            $next['pairs'],
+            $next['byes'],
+            [],
+            $advancers,
+            'ko-'.(count($days) + 1),
+            null,
+            null,
+            $this->roundName(count($next['pairs']), count($next['byes'])),
+        );
+    }
+
+    public function isComplete(TournamentStage $stage): bool
+    {
+        $days = $this->writer->days($stage);
+        if ($days === []) {
+            return false;
+        }
+        $last = $days[array_key_last($days)];
+        $winners = $this->writer->winners($last);
+        if ($winners === null) {
+            return false;
+        }
+
+        return count($this->draw->advancers($winners, $last->getByeTeamIds())) < 2;
+    }
+
+    public function ranking(TournamentStage $stage): TournamentRankingResponse
+    {
+        $ids = $this->roster->seededIds($stage);
+        $rounds = [];
+        foreach ($this->writer->days($stage) as $day) {
+            $outcomes = $this->writer->outcomes($day);
+            if ($outcomes === null) {
+                break;
+            }
+            $rounds[] = $outcomes;
+        }
+        $places = $this->places->places($ids, $rounds);
+        $rows = [];
+        foreach ($ids as $teamId) {
+            $rows[] = [
+                'teamId' => $teamId,
+                'wins' => 0,
+                'losses' => isset($places[$teamId]) && $places[$teamId] !== 1 ? 1 : 0,
+                'played' => 0,
+                'qualified' => ($places[$teamId] ?? 99) === 1,
+            ];
+        }
+        usort($rows, static function (array $left, array $right) use ($places): int {
+            return ($places[$left['teamId']] ?? 999) <=> ($places[$right['teamId']] ?? 999);
+        });
+
+        return $this->rankingFactory->build($stage, $rows);
+    }
+
+    public function qualified(TournamentStage $stage): array
+    {
+        $ranking = $this->ranking($stage);
+        $qualified = [];
+        foreach ($ranking->rows as $index => $row) {
+            $qualified[] = ['teamId' => $row->teamId, 'seedRank' => $index + 1, 'groupNumber' => 1];
+        }
+
+        return $qualified;
+    }
+
+    private function roundName(int $pairCount, int $byeCount): ?TournamentPlayoffRound
+    {
+        if ($pairCount === 1 && $byeCount === 0) {
+            return TournamentPlayoffRound::FINAL;
+        }
+
+        return $this->seeding->roundName($pairCount);
+    }
+}

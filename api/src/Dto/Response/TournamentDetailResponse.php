@@ -12,6 +12,7 @@ final class TournamentDetailResponse
      * @param list<TournamentMemberResponse>|null $members
      * @param list<TournamentDayResponse> $days
      * @param list<TournamentTeamPlayerResponse> $meleePlayers
+     * @param list<TournamentStageResponse> $stages
      */
     public function __construct(
         public int $id,
@@ -29,23 +30,16 @@ final class TournamentDetailResponse
         public bool $drawsAllowed,
         public int $numberOfLanes,
         public array $excludedLaneNumbers,
-        public ?int $swissRounds,
-        public ?int $playoffQualifiers,
         public ?string $rules,
         public bool $viewerIsAdmin,
         public ?int $viewerTeamId,
-        public bool $playoffsGenerated,
         public bool $canFinish,
         public array $teams,
         public ?array $members,
         public array $days,
         public TournamentRankingResponse $ranking,
-        public ?int $slovakGroupCount = null,
-        public ?int $slovakTeamsPerGroup = null,
-        public ?int $slovakQualifiersPerGroup = null,
-        public ?string $slovakDistribution = null,
+        public array $stages,
         public bool $seedingLocked = false,
-        public ?int $meleeRounds = null,
         public array $meleePlayers = [],
     ) {
     }

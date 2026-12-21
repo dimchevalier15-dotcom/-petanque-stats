@@ -1,5 +1,27 @@
 <template>
   <section class="ranking">
+    <nav
+      v-if="stageTabs.length > 1"
+      class="coach-subsegments"
+      role="tablist"
+      :aria-label="t('tournaments.ranking.stages')"
+    >
+      <div class="coach-subsegments-track">
+        <button
+          v-for="stage in stageTabs"
+          :key="stage.id"
+          type="button"
+          role="tab"
+          class="coach-subsegment"
+          :class="{ 'coach-subsegment--active': stage.id === activeStageId }"
+          :aria-selected="stage.id === activeStageId"
+          @click="activeStageId = stage.id"
+        >
+          {{ stageLabel(stage) }}
+        </button>
+      </div>
+    </nav>
+
     <template v-if="ranking.groups.length > 0">
       <nav class="group-tabs" role="tablist" :aria-label="t('tournaments.ranking.groups')">
         <button
@@ -78,24 +100,53 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
-import type { TournamentRanking, TournamentStanding } from "../../models/TournamentStanding";
+import type { TournamentDetail } from "../../models/TournamentDetail";
+import {
+	emptyTournamentRanking,
+	type TournamentRanking,
+	type TournamentStanding,
+} from "../../models/TournamentStanding";
+
+type RankingStage = TournamentDetail["stages"][number];
 
 const props = defineProps<{
 	ranking: TournamentRanking;
 	format?: string;
+	stages?: RankingStage[];
 }>();
 
-const { t } = useI18n();
-const melee = computed(() => props.format === "super_melee");
+const { t, te } = useI18n();
+const stageTabs = computed(() => props.stages ?? []);
+const activeStageId = ref<number | null>(preferredStageId(stageTabs.value));
+const activeStage = computed(
+	() =>
+		stageTabs.value.find((stage) => stage.id === activeStageId.value) ??
+		stageTabs.value[stageTabs.value.length - 1] ??
+		null,
+);
+const ranking = computed(
+	() => activeStage.value?.ranking ?? props.ranking ?? emptyTournamentRanking(),
+);
+const format = computed(() => activeStage.value?.system ?? props.format ?? "");
+const melee = computed(() => format.value === "super_melee");
 const groupHint = computed(() =>
-	props.format === "slovak_masters"
+	format.value === "round_robin" || format.value === "double_elim_pools"
 		? t("tournaments.ranking.slovakHint")
 		: t("tournaments.ranking.mastersHint"),
 );
-const activeGroup = ref(props.ranking.groups[0]?.number ?? 1);
+const activeGroup = ref(ranking.value.groups[0]?.number ?? 1);
 
 watch(
-	() => props.ranking.groups,
+	stageTabs,
+	(stages) => {
+		if (!stages.some((stage) => stage.id === activeStageId.value)) {
+			activeStageId.value = preferredStageId(stages);
+		}
+	},
+);
+
+watch(
+	() => ranking.value.groups,
 	(groups) => {
 		if (!groups.some((group) => group.number === activeGroup.value)) {
 			activeGroup.value = groups[0]?.number ?? 1;
@@ -104,14 +155,27 @@ watch(
 );
 
 const visibleRows = computed((): TournamentStanding[] => {
-	if (props.ranking.groups.length === 0) {
-		return props.ranking.rows;
+	if (ranking.value.groups.length === 0) {
+		return ranking.value.rows;
 	}
 	return (
-		props.ranking.groups.find((group) => group.number === activeGroup.value)
+		ranking.value.groups.find((group) => group.number === activeGroup.value)
 			?.rows ?? []
 	);
 });
+
+function preferredStageId(stages: RankingStage[]): number | null {
+	const current = [...stages]
+		.reverse()
+		.find((stage) => stage.status === "in_progress" || stage.status === "completed");
+	return current?.id ?? stages[0]?.id ?? null;
+}
+
+function stageLabel(stage: RankingStage): string {
+	const key = `tournaments.formats.${stage.system}.name`;
+	const name = te(key) ? t(key) : stage.system;
+	return `${t("tournaments.createFlow.stageChoice", { number: stage.position })} · ${name}`;
+}
 
 function rankTone(position: number): string {
 	if (position === 1) {
@@ -149,6 +213,43 @@ function diffClass(value: number): string {
   display: grid;
   gap: var(--app-space-sm);
   min-width: 0;
+}
+
+.coach-subsegments {
+  min-width: 0;
+}
+
+.coach-subsegments-track {
+  display: flex;
+  gap: 0.375rem;
+  overflow-x: auto;
+  padding: 0.125rem 0.125rem 0.25rem;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.coach-subsegments-track::-webkit-scrollbar {
+  display: none;
+}
+
+.coach-subsegment {
+  flex: 0 0 auto;
+  min-height: 2rem;
+  padding: 0.375rem 0.75rem;
+  border: 1px solid var(--app-border);
+  border-radius: 999px;
+  background: var(--app-surface);
+  color: var(--app-text-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.coach-subsegment--active {
+  border-color: var(--app-primary);
+  background: var(--app-primary-soft);
+  color: var(--app-primary-dark);
 }
 
 .empty,

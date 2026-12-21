@@ -4,6 +4,7 @@ import type { TournamentDetailResponse } from "../dto/tournament/TournamentDetai
 import type { TournamentSummaryResponse } from "../dto/tournament/TournamentSummaryResponse";
 import type { TournamentUserSearchResponse } from "../dto/tournament/TournamentUserSearchResponse";
 import type { TournamentDetail } from "../models/TournamentDetail";
+import { mapTournamentRanking } from "../models/TournamentStanding";
 import type { TournamentSummary } from "../models/TournamentSummary";
 import axios from "axios";
 import api from "./http";
@@ -36,19 +37,16 @@ function toDetail(dto: TournamentDetailResponse): TournamentDetail {
 		drawsAllowed: dto.drawsAllowed,
 		numberOfLanes: dto.numberOfLanes,
 		excludedLaneNumbers: [...dto.excludedLaneNumbers],
-		swissRounds: dto.swissRounds ?? null,
-		playoffQualifiers: dto.playoffQualifiers ?? null,
-		slovakGroupCount: dto.slovakGroupCount ?? null,
-		slovakTeamsPerGroup: dto.slovakTeamsPerGroup ?? null,
-		slovakQualifiersPerGroup: dto.slovakQualifiersPerGroup ?? null,
-		slovakDistribution: dto.slovakDistribution ?? null,
-		meleeRounds: dto.meleeRounds ?? null,
+		stages: (dto.stages ?? []).map((stage) => ({
+			...stage,
+			settings: { ...stage.settings },
+			ranking: mapTournamentRanking(stage.ranking),
+		})),
 		meleePlayers: (dto.meleePlayers ?? []).map((player) => ({ ...player })),
 		seedingLocked: dto.seedingLocked === true,
 		rules: dto.rules ?? null,
 		viewerIsAdmin: dto.viewerIsAdmin,
 		viewerTeamId: dto.viewerTeamId,
-		playoffsGenerated: dto.playoffsGenerated,
 		canFinish: dto.canFinish === true,
 		teams: dto.teams.map((team) => ({
 			id: team.id,
@@ -72,15 +70,7 @@ function toDetail(dto: TournamentDetailResponse): TournamentDetail {
 				team2: { ...match.team2 },
 			})),
 		})),
-		ranking: {
-			tieUnresolved: dto.ranking.tieUnresolved,
-			rows: dto.ranking.rows.map((row) => ({ ...row })),
-			groups: (dto.ranking.groups ?? []).map((group) => ({
-				number: group.number,
-				tieUnresolved: group.tieUnresolved,
-				rows: group.rows.map((row) => ({ ...row })),
-			})),
-		},
+		ranking: mapTournamentRanking(dto.ranking),
 	};
 }
 

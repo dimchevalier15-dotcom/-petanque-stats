@@ -76,7 +76,7 @@ final class TournamentMatchRepository extends ServiceEntityRepository
             ->andWhere('match.score1 IS NOT NULL')
             ->andWhere('match.score2 IS NOT NULL')
             ->setParameter('tournament', $tournament)
-            ->setParameter('phase', TournamentMatchPhase::CHAMPIONSHIP)
+            ->setParameter('phase', TournamentMatchPhase::ROUND_ROBIN)
             ->getQuery()
             ->getResult();
 
@@ -87,7 +87,7 @@ final class TournamentMatchRepository extends ServiceEntityRepository
     {
         return $this->findOneBy([
             'tournament' => $tournament,
-            'phase' => TournamentMatchPhase::PLAYOFF,
+            'phase' => TournamentMatchPhase::KNOCKOUT,
             'playoffRound' => $round,
             'playoffSlot' => $slot,
         ]);
@@ -105,7 +105,7 @@ final class TournamentMatchRepository extends ServiceEntityRepository
             ->andWhere('match.tournament = :tournament')
             ->andWhere('match.phase = :phase')
             ->setParameter('tournament', $tournament)
-            ->setParameter('phase', TournamentMatchPhase::PLAYOFF)
+            ->setParameter('phase', TournamentMatchPhase::KNOCKOUT)
             ->getQuery()
             ->getSingleScalarResult();
 

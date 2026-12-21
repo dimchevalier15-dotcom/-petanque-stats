@@ -2303,6 +2303,8 @@
     "formatLabel": "Championnat aller simple, les 8 premiers se qualifient pour les play-offs.",
     "createFlow": {
       "progress": "Étape {current} sur {total}",
+      "stageChoice": "Phase {number}",
+      "stageNone": "Aucune",
       "formatChoice": "Format du tournoi",
       "adminHint": "Saisissez au moins 2 lettres de l'e-mail.",
       "adminEmpty": "Aucun compte ne correspond.",
@@ -2310,7 +2312,8 @@
       "back": "Retour",
       "create": "Créer le tournoi",
       "edit": "Modifier",
-      "swissRounds": "Nombre de tours Swiss",
+      "stages": "Choisissez une suite de phases valide.",
+        "swissRounds": "Nombre de tours Swiss",
       "qualifiers": "Équipes qualifiées pour les play-offs",
       "drawsForbidden": "Les matchs nuls ne sont pas autorisés.",
       "championshipQualifiers": "Les 8 premières équipes sont qualifiées pour les play-offs.",
@@ -2360,45 +2363,45 @@
       }
     },
     "formats": {
-      "championship_single_playoffs_8": {
-        "name": "Championnat + Playoffs",
-        "summary": "Toutes les équipes se rencontrent une fois, puis les 8 premières jouent un tableau.",
-        "detail": "Quart de finale : 1 contre 8, 4 contre 5, 2 contre 7, 3 contre 6. Le classement du championnat reste distinct des play-offs."
+      "round_robin": {
+        "name": "Round Robin",
+        "summary": "Chaque équipe rencontre toutes les autres, éventuellement en plusieurs groupes.",
+        "detail": "Le calendrier complet est généré au départ. Un tour correspond à une journée. Les groupes inégaux restent aussi équilibrés que possible."
       },
-      "swiss_playoffs": {
-        "name": "Swiss + Playoffs",
-        "summary": "Plusieurs tours Swiss, puis un tableau pour les équipes qualifiées.",
-        "detail": "Vous choisissez le nombre de tours et le nombre de qualifiés. Les autres équipes ne jouent pas les play-offs."
+      "double_elim_pools": {
+        "name": "Poules double élimination",
+        "summary": "Poules de 4 : ouverture, vainqueurs contre vainqueurs, perdants contre perdants, puis barrage.",
+        "detail": "L'organisateur choisit 1 à 3 qualifiés par poule si une phase suit, sinon 2."
+      },
+      "swiss": {
+        "name": "Swiss",
+        "summary": "Plusieurs tours où les équipes au même score se rencontrent.",
+        "detail": "L'organisateur choisit entre 1 et 20 tours."
       },
       "knockout": {
-        "name": "KO direct",
+        "name": "KO",
         "summary": "Une défaite élimine l'équipe. La finale désigne le vainqueur.",
-        "detail": "Le nombre de tours dépend des équipes inscrites. Un exempt permet de compléter le tableau si besoin."
+        "detail": "Le cadrage et les exempts suivent le tableau actuel."
       },
-      "knockout_full_ranking": {
-        "name": "KO direct avec classement complet",
-        "summary": "Chaque équipe continue, dans la branche de ses victoires ou de ses défaites.",
-        "detail": "Le tournoi classe toutes les équipes, et pas seulement le dernier carré."
+      "double_elimination": {
+        "name": "Double élimination",
+        "summary": "Deux défaites éliminent. Tableau des vainqueurs, tableau des perdants, puis finale.",
+        "detail": "Si le champion du tableau des vainqueurs perd la première finale, une finale de reset est jouée."
       },
-      "iba_swiss": {
-        "name": "IBA Swiss",
-        "summary": "Uniquement des tours Swiss, sans play-offs.",
-        "detail": "Le classement final est établi à partir de l'ensemble des matchs Swiss."
-      },
-      "masters": {
-        "name": "Masters",
-        "summary": "Poules de 4, puis un tableau à élimination directe.",
-        "detail": "Dans chaque poule, un tirage au sort ouvre le tournoi. Les vainqueurs se rencontrent, les perdants aussi. Deux victoires qualifient en tête de série. Un barrage départage les deux équipes à une victoire. Deux défaites éliminent. Au premier tour du tableau, chaque tête de série joue un barragiste."
-      },
-      "slovak_masters": {
-        "name": "Masters slovaques",
-        "summary": "Championnat par groupes, puis demi-finales, finale et match pour la troisième place.",
-        "detail": "Le nombre de groupes, d'équipes et de qualifiés se règle à la création. Les équipes sont d'un seul joueur si vous le choisissez. Le seeding de chaque inscription sert à la répartition fixe."
+      "abcd": {
+        "name": "ABCD",
+        "summary": "KO avec classement complet.",
+        "detail": "Chaque équipe continue dans la branche de ses victoires ou de ses défaites."
       },
       "super_melee": {
         "name": "Super Mêlée",
-        "summary": "Les joueurs changent de partenaires et d'adversaires à chaque tour.",
-        "detail": "Doublette ou triplette pour tout le tournoi. Le classement est individuel : victoires, puis point-average, puis points marqués."
+        "summary": "Les joueurs changent de partenaires à chaque tour.",
+        "detail": "Inscription individuelle. Doublette ou triplette. Ce système reste seul."
+      },
+      "melee": {
+        "name": "Mêlée",
+        "summary": "Inscription individuelle, puis tirage au sort des équipes.",
+        "detail": "La mêlée ouvre le tournoi et doit être suivie d'une autre phase."
       }
     },
     "overview": {
@@ -2507,6 +2510,7 @@
       }
     },
     "ranking": {
+      "stages": "Phases",
       "empty": "Aucune équipe au classement.",
       "emptyPlayers": "Aucun joueur au classement.",
       "player": "Joueur",

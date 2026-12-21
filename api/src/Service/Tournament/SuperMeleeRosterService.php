@@ -10,8 +10,8 @@ use App\Entity\Player;
 use App\Entity\Tournament;
 use App\Entity\TournamentMeleeEntry;
 use App\Entity\User;
-use App\Enum\TournamentFormat;
 use App\Repository\PlayerRepository;
+use App\Repository\TournamentStageRepository;
 use App\Repository\TournamentDayRepository;
 use App\Repository\TournamentMeleeAssignmentRepository;
 use App\Repository\TournamentMeleeEntryRepository;
@@ -27,6 +27,7 @@ final class SuperMeleeRosterService
         private TournamentDayRepository $days,
         private TournamentMeleeEntryRepository $entries,
         private TournamentMeleeAssignmentRepository $assignments,
+        private TournamentStageRepository $stages,
     ) {
     }
 
@@ -62,8 +63,9 @@ final class SuperMeleeRosterService
     private function requireMelee(User $actor, int $tournamentId): Tournament
     {
         $tournament = $this->context->requireAdmin($actor, $tournamentId);
-        if ($tournament->getFormat() !== TournamentFormat::SUPER_MELEE) {
-            throw new TournamentRuleException('format_not_ready', 'This action belongs to Super Mêlée.', 422);
+        $first = $this->stages->first($tournament);
+        if ($first === null || !$first->getSystem()->usesIndividualRoster()) {
+            throw new TournamentRuleException('format_not_ready', 'This action belongs to an individual roster.', 422);
         }
 
         return $tournament;

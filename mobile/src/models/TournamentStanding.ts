@@ -25,3 +25,28 @@ export interface TournamentRanking {
 	tieUnresolved: boolean;
 	groups: TournamentRankingGroup[];
 }
+
+export function emptyTournamentRanking(): TournamentRanking {
+	return { rows: [], tieUnresolved: false, groups: [] };
+}
+
+export function mapTournamentRanking(
+	ranking:
+		| {
+				rows?: TournamentStanding[];
+				tieUnresolved?: boolean;
+				groups?: TournamentRankingGroup[];
+		  }
+		| null
+		| undefined,
+): TournamentRanking {
+	return {
+		tieUnresolved: ranking?.tieUnresolved === true,
+		rows: (ranking?.rows ?? []).map((row) => ({ ...row })),
+		groups: (ranking?.groups ?? []).map((group) => ({
+			number: group.number,
+			tieUnresolved: group.tieUnresolved,
+			rows: group.rows.map((row) => ({ ...row })),
+		})),
+	};
+}

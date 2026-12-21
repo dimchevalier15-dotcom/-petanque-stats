@@ -5,10 +5,9 @@ declare(strict_types=1);
 namespace App\Service\Tournament;
 
 use App\Entity\Player;
-use App\Entity\Tournament;
-use App\Entity\TournamentDay;
 use App\Entity\TournamentMatch;
 use App\Entity\TournamentMeleeAssignment;
+use App\Entity\TournamentStage;
 use App\Enum\TournamentDayPhase;
 use App\Enum\TournamentMatchPhase;
 use App\Repository\TournamentDayRepository;
@@ -31,11 +30,11 @@ final class SuperMeleeSchedule
     ) {
     }
 
-    public function isExhausted(Tournament $tournament): bool
+    public function isExhausted(TournamentStage $stage): bool
     {
-        $planned = $tournament->getMeleeRounds();
-        $rounds = $this->rounds($tournament);
-        if ($planned === null || count($rounds) < $planned) {
+        $planned = $stage->intSetting('rounds');
+        $rounds = $this->rounds($stage);
+        if ($planned < 1 || count($rounds) < $planned) {
             return false;
         }
         foreach ($rounds as $round) {
@@ -47,21 +46,21 @@ final class SuperMeleeSchedule
         return true;
     }
 
-    public function generate(Tournament $tournament): void
+    public function generate(TournamentStage $stage): void
     {
-        $planned = $tournament->getMeleeRounds();
-        if ($planned === null || $planned < 1) {
+        $planned = $stage->intSetting('rounds');
+        if ($planned < 1) {
             throw new TournamentRuleException('format_not_ready', 'The number of rounds is missing.', 422);
         }
-        $rounds = $this->rounds($tournament);
+        $rounds = $this->rounds($stage);
         if (count($rounds) >= $planned) {
             throw new TournamentRuleException('tournament_complete', 'Every round is already generated.', 422);
         }
         if ($rounds !== [] && !$this->roundIsScored($rounds[array_key_last($rounds)])) {
             throw new TournamentRuleException('round_not_ready', 'Score every match of the current round before generating the next one.', 422);
         }
-        $teamSize = $this->formats->meleeTeamSize($tournament->getMinPlayersPerTeam(), $tournament->getMaxPlayersPerTeam());
-        $players = $this->players($tournament);
+        $teamSize = $stage->intSetting('teamSize', 2);
+        $players = $this->players($stage);
         $missing = $this->formats->missingPlayers(count($players), $teamSize);
         if ($missing > 0) {
             throw new TournamentRuleException(
@@ -71,17 +70,17 @@ final class SuperMeleeSchedule
                 $missing,
             );
         }
-        [$partners, $opponents, $byes] = $this->history($tournament, array_keys($players));
+        [$partners, $opponents, $byes] = $this->history($stage, array_keys($players));
         try {
             $arranged = $this->draw->arrange(array_keys($players), $teamSize, $partners, $opponents, $byes);
         } catch (\InvalidArgumentException) {
             throw new TournamentRuleException('invalid_settings', 'The round could not be drawn.', 422);
         }
         $this->assertComplete($arranged, array_keys($players), $teamSize);
-        $this->persist($tournament, count($rounds) + 1, $arranged, $players);
+        $this->persist($stage, count($rounds) + 1, $arranged, $players);
     }
 
-    private function roundIsScored(TournamentDay $day): bool
+    private function roundIsScored(\App\Entity\TournamentDay $day): bool
     {
         $played = $this->matches->findForDay($day);
         if ($played === []) {
@@ -99,17 +98,17 @@ final class SuperMeleeSchedule
     }
 
     /**
-     * @return list<TournamentDay>
+     * @return list<\App\Entity\TournamentDay>
      */
-    private function rounds(Tournament $tournament): array
+    private function rounds(TournamentStage $stage): array
     {
         $rounds = [];
-        foreach ($this->days->findForTournament($tournament) as $day) {
-            if ($day->getPhase() === TournamentDayPhase::MELEE) {
+        foreach ($this->days->findForTournament($stage->getTournament()) as $day) {
+            if ($day->getStage()->getId() === $stage->getId()) {
                 $rounds[] = $day;
             }
         }
-        usort($rounds, static fn (TournamentDay $left, TournamentDay $right): int => $left->getNumber() <=> $right->getNumber());
+        usort($rounds, static fn ($left, $right): int => $left->getNumber() <=> $right->getNumber());
 
         return $rounds;
     }
@@ -117,10 +116,10 @@ final class SuperMeleeSchedule
     /**
      * @return array<int, Player>
      */
-    private function players(Tournament $tournament): array
+    private function players(TournamentStage $stage): array
     {
         $players = [];
-        foreach ($this->entries->findForTournament($tournament) as $entry) {
+        foreach ($this->entries->findForTournament($stage->getTournament()) as $entry) {
             $player = $entry->getPlayer();
             $players[(int) $player->getId()] = $player;
         }
@@ -132,13 +131,13 @@ final class SuperMeleeSchedule
      * @param list<int> $playerIds
      * @return array{0: array<string, int>, 1: array<string, int>, 2: array<int, int>}
      */
-    private function history(Tournament $tournament, array $playerIds): array
+    private function history(TournamentStage $stage, array $playerIds): array
     {
         /** @var array<int, array{home: list<int>, away: list<int>}> $matches */
         $matches = [];
         /** @var array<int, array<int, true>> $playingByDay */
         $playingByDay = [];
-        foreach ($this->assignments->findForTournament($tournament) as $assignment) {
+        foreach ($this->assignments->findForTournament($stage->getTournament()) as $assignment) {
             $match = $assignment->getMatch();
             $matchId = (int) $match->getId();
             $playerId = (int) $assignment->getPlayer()->getId();
@@ -210,13 +209,14 @@ final class SuperMeleeSchedule
      * @param list<array{home: list<int>, away: list<int>}> $arranged
      * @param array<int, Player> $players
      */
-    private function persist(Tournament $tournament, int $number, array $arranged, array $players): void
+    private function persist(TournamentStage $stage, int $number, array $arranged, array $players): void
     {
+        $tournament = $stage->getTournament();
         $usable = $this->lanes->usableLaneNumbers($tournament->getNumberOfLanes(), $tournament->getExcludedLaneNumbers());
         if ($usable === []) {
             throw new TournamentRuleException('not_enough_lanes', 'There is no available lane.', 422);
         }
-        $day = new TournamentDay($tournament, $number, TournamentDayPhase::MELEE, $tournament->getExcludedLaneNumbers());
+        $day = new \App\Entity\TournamentDay($stage, $number, TournamentDayPhase::SUPER_MELEE, $tournament->getExcludedLaneNumbers());
         $playing = [];
         foreach ($arranged as $sides) {
             foreach ([...$sides['home'], ...$sides['away']] as $playerId) {
@@ -229,7 +229,7 @@ final class SuperMeleeSchedule
         $this->entityManager->persist($day);
         $laneCount = count($usable);
         foreach ($arranged as $index => $sides) {
-            $match = new TournamentMatch($day, $usable[$index % $laneCount], TournamentMatchPhase::MELEE, false, null, $index + 1);
+            $match = new TournamentMatch($day, $usable[$index % $laneCount], TournamentMatchPhase::SUPER_MELEE, false, null, $index + 1);
             $match->setWave(intdiv($index, $laneCount) + 1);
             $this->entityManager->persist($match);
             $this->persistSide($match, $sides['home'], 1, $players);

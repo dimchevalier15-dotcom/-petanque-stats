@@ -1,5 +1,5 @@
 import type { TournamentUserSearchResponse } from "../dto/tournament/TournamentUserSearchResponse";
-import type { SlovakDistribution, TournamentFormatId } from "./TournamentFormat";
+import type { StageDistribution, TournamentSystemId } from "./TournamentFormat";
 import type { TournamentPendingTeam } from "./TournamentPendingTeam";
 
 export const TOURNAMENT_CREATE_STEPS = [
@@ -13,18 +13,6 @@ export const TOURNAMENT_CREATE_STEPS = [
 
 export type TournamentCreateStep = (typeof TOURNAMENT_CREATE_STEPS)[number];
 
-export type TournamentFormatField =
-	| "pointsForWin"
-	| "swissRounds"
-	| "playoffQualifiers"
-	| "fixedQualifiers"
-	| "noDraws"
-	| "byes"
-	| "fullRanking"
-	| "masters"
-	| "slovak"
-	| "melee";
-
 export type TournamentCreateIssue =
 	| "name"
 	| "description"
@@ -36,8 +24,18 @@ export type TournamentCreateIssue =
 	| "qualifiers"
 	| "lanes"
 	| "rules"
-	| "slovak"
+	| "stages"
 	| "melee";
+
+export interface TournamentStageDraft {
+	system: TournamentSystemId | "";
+	rounds: number | null;
+	qualifiers: number | null;
+	groupCount: number;
+	qualifiersPerGroup: number;
+	distribution: StageDistribution;
+	teamSize: 2 | 3;
+}
 
 export interface TournamentCreateDraft {
 	name: string;
@@ -45,16 +43,7 @@ export interface TournamentCreateDraft {
 	admins: TournamentUserSearchResponse[];
 	minPlayers: number;
 	maxPlayers: number;
-	format: TournamentFormatId;
-	pointsForWin: number;
-	swissRounds: number | null;
-	playoffQualifiers: number | null;
-	slovakGroupCount: number;
-	slovakTeamsPerGroup: number;
-	slovakQualifiersPerGroup: number;
-	slovakDistribution: SlovakDistribution;
-	meleeTeamSize: 2 | 3;
-	meleeRounds: number | null;
+	stages: TournamentStageDraft[];
 	numberOfLanes: number;
 	excludedText: string;
 	startsAt: string;

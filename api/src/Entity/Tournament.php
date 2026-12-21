@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace App\Entity;
 
-use App\Enum\SlovakDistribution;
-use App\Enum\TournamentFormat;
 use App\Enum\TournamentStatus;
 use App\Repository\TournamentRepository;
 use DateTimeImmutable;
@@ -28,9 +26,6 @@ class Tournament
 
     #[ORM\Column(type: 'text', nullable: true)]
     private ?string $description;
-
-    #[ORM\Column(type: 'string', length: 64, enumType: TournamentFormat::class)]
-    private TournamentFormat $format;
 
     #[ORM\Column(type: 'string', length: 20, enumType: TournamentStatus::class)]
     private TournamentStatus $status;
@@ -59,29 +54,8 @@ class Tournament
     #[ORM\Column(name: 'excluded_lane_numbers', type: 'json')]
     private array $excludedLaneNumbers;
 
-    #[ORM\Column(name: 'swiss_rounds', type: 'integer', nullable: true)]
-    private ?int $swissRounds = null;
-
-    #[ORM\Column(name: 'playoff_qualifiers', type: 'integer', nullable: true)]
-    private ?int $playoffQualifiers = null;
-
     #[ORM\Column(type: 'text', nullable: true)]
     private ?string $rules = null;
-
-    #[ORM\Column(name: 'slovak_group_count', type: 'integer', nullable: true)]
-    private ?int $slovakGroupCount = null;
-
-    #[ORM\Column(name: 'slovak_teams_per_group', type: 'integer', nullable: true)]
-    private ?int $slovakTeamsPerGroup = null;
-
-    #[ORM\Column(name: 'slovak_qualifiers_per_group', type: 'integer', nullable: true)]
-    private ?int $slovakQualifiersPerGroup = null;
-
-    #[ORM\Column(name: 'slovak_distribution', type: 'string', length: 32, nullable: true, enumType: SlovakDistribution::class)]
-    private ?SlovakDistribution $slovakDistribution = null;
-
-    #[ORM\Column(name: 'melee_rounds', type: 'integer', nullable: true)]
-    private ?int $meleeRounds = null;
 
     #[ORM\Column(name: 'created_at', type: 'datetime_immutable')]
     private DateTimeImmutable $createdAt;
@@ -112,15 +86,11 @@ class Tournament
         ?DateTimeImmutable $startsAt,
         ?DateTimeImmutable $endsAt,
         User $createdBy,
-        TournamentFormat $format = TournamentFormat::CHAMPIONSHIP_SINGLE_PLAYOFFS_8,
-        ?int $swissRounds = null,
-        ?int $playoffQualifiers = null,
         ?string $rules = null,
     ) {
         $this->publicUuid = self::generatePublicUuid();
         $this->name = $name;
         $this->description = $description;
-        $this->format = $format;
         $this->status = TournamentStatus::UPCOMING;
         $this->minPlayersPerTeam = $minPlayersPerTeam;
         $this->maxPlayersPerTeam = $maxPlayersPerTeam;
@@ -129,8 +99,6 @@ class Tournament
         $this->drawsAllowed = $drawsAllowed;
         $this->numberOfLanes = $numberOfLanes;
         $this->excludedLaneNumbers = $excludedLaneNumbers;
-        $this->swissRounds = $swissRounds;
-        $this->playoffQualifiers = $playoffQualifiers;
         $this->rules = $rules;
         $this->createdAt = new DateTimeImmutable();
         $this->startsAt = $startsAt;
@@ -156,11 +124,6 @@ class Tournament
     public function getDescription(): ?string
     {
         return $this->description;
-    }
-
-    public function getFormat(): TournamentFormat
-    {
-        return $this->format;
     }
 
     public function getStatus(): TournamentStatus
@@ -211,65 +174,9 @@ class Tournament
         return self::integerList($this->excludedLaneNumbers);
     }
 
-    public function getSwissRounds(): ?int
-    {
-        return $this->swissRounds;
-    }
-
-    public function getPlayoffQualifiers(): ?int
-    {
-        if ($this->format === TournamentFormat::CHAMPIONSHIP_SINGLE_PLAYOFFS_8) {
-            return $this->playoffQualifiers ?? 8;
-        }
-
-        return $this->playoffQualifiers;
-    }
-
     public function getRules(): ?string
     {
         return $this->rules;
-    }
-
-    public function getSlovakGroupCount(): ?int
-    {
-        return $this->slovakGroupCount;
-    }
-
-    public function getSlovakTeamsPerGroup(): ?int
-    {
-        return $this->slovakTeamsPerGroup;
-    }
-
-    public function getSlovakQualifiersPerGroup(): ?int
-    {
-        return $this->slovakQualifiersPerGroup;
-    }
-
-    public function getSlovakDistribution(): ?string
-    {
-        return $this->slovakDistribution?->value;
-    }
-
-    public function configureSlovak(
-        int $groupCount,
-        int $teamsPerGroup,
-        int $qualifiersPerGroup,
-        SlovakDistribution $distribution,
-    ): void {
-        $this->slovakGroupCount = $groupCount;
-        $this->slovakTeamsPerGroup = $teamsPerGroup;
-        $this->slovakQualifiersPerGroup = $qualifiersPerGroup;
-        $this->slovakDistribution = $distribution;
-    }
-
-    public function getMeleeRounds(): ?int
-    {
-        return $this->meleeRounds;
-    }
-
-    public function configureMelee(int $rounds): void
-    {
-        $this->meleeRounds = $rounds;
     }
 
     /**
@@ -304,6 +211,12 @@ class Tournament
     public function getCreatedBy(): User
     {
         return $this->createdBy;
+    }
+
+    public function configureRosterSize(int $playersPerTeam): void
+    {
+        $this->minPlayersPerTeam = $playersPerTeam;
+        $this->maxPlayersPerTeam = $playersPerTeam;
     }
 
     /**

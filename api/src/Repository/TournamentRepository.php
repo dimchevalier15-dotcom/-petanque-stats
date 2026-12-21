@@ -42,7 +42,10 @@ final class TournamentRepository extends ServiceEntityRepository
             'UPDATE tournament_matches SET home_source_match_id = NULL, away_source_match_id = NULL WHERE tournament_id = ?',
             [$id],
         );
-        $connection->executeStatement('DELETE FROM tournament_championship_pairings WHERE tournament_id = ?', [$id]);
+        $connection->executeStatement(
+            'DELETE assignment FROM tournament_melee_assignments assignment INNER JOIN tournament_matches match_row ON match_row.id = assignment.match_id WHERE match_row.tournament_id = ?',
+            [$id],
+        );
         $connection->executeStatement(
             'DELETE slot FROM tournament_day_team_slots slot INNER JOIN tournament_days day ON day.id = slot.day_id WHERE day.tournament_id = ?',
             [$id],
@@ -53,7 +56,12 @@ final class TournamentRepository extends ServiceEntityRepository
             [$id],
         );
         $connection->executeStatement('DELETE FROM tournament_days WHERE tournament_id = ?', [$id]);
-        $connection->executeStatement('DELETE FROM tournament_slovak_slots WHERE tournament_id = ?', [$id]);
+        $connection->executeStatement(
+            'DELETE entry FROM tournament_stage_entries entry INNER JOIN tournament_stages stage ON stage.id = entry.stage_id WHERE stage.tournament_id = ?',
+            [$id],
+        );
+        $connection->executeStatement('DELETE FROM tournament_stages WHERE tournament_id = ?', [$id]);
+        $connection->executeStatement('DELETE FROM tournament_melee_entries WHERE tournament_id = ?', [$id]);
         $connection->executeStatement('DELETE FROM tournament_team_players WHERE tournament_id = ?', [$id]);
         $connection->executeStatement('DELETE FROM tournament_teams WHERE tournament_id = ?', [$id]);
         $connection->executeStatement('DELETE FROM tournament_members WHERE tournament_id = ?', [$id]);

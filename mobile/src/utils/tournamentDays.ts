@@ -12,20 +12,7 @@ function newestDayId(days: TournamentDay[]): number | null {
 }
 
 export function latestRoundDayId(days: TournamentDay[]): number | null {
-	const knockout = days.filter((day) => day.phase === "knockout");
-	if (knockout.length > 0) {
-		return newestDayId(knockout);
-	}
-	const groups = days.filter((day) => day.phase === "group");
-	if (groups.length > 0) {
-		return newestDayId(groups);
-	}
-
-	return newestDayId(
-		days.filter(
-			(day) => day.phase === "championship" || day.phase === "swiss",
-		),
-	);
+	return newestDayId(days);
 }
 
 export function currentPlayoffDayId(days: TournamentDay[]): number | null {

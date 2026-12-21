@@ -10,12 +10,7 @@
         :format="detail.format"
         :description="detail.description"
         :rules="detail.rules"
-        :slovak-group-count="detail.slovakGroupCount"
-        :slovak-teams-per-group="detail.slovakTeamsPerGroup"
-        :slovak-qualifiers-per-group="detail.slovakQualifiersPerGroup"
-        :slovak-distribution="detail.slovakDistribution"
-        :melee-rounds="detail.meleeRounds"
-        :players-per-team="detail.maxPlayersPerTeam"
+        :stages="detail.stages"
       />
       <div v-if="tabs.length > 1" class="type-picker" :style="{ '--tab-count': String(tabs.length) }">
         <SelectButton v-model="tab" :options="tabs" option-label="label" option-value="value" />
@@ -28,7 +23,7 @@
         :days="detail.days"
         :teams="detail.teams"
         :melee-players="detail.meleePlayers"
-        :playoffs-generated="detail.playoffsGenerated"
+        :playoffs-generated="false"
         :admin="detail.viewerIsAdmin"
         :save-score="saveScore"
         :save-day="saveDay"
@@ -36,7 +31,12 @@
         :delete-match="deleteMatch"
         @close="closeDay"
       />
-      <TournamentRankingPanel v-else-if="tab === 'ranking'" :ranking="detail.ranking" :format="detail.format" />
+      <TournamentRankingPanel
+        v-else-if="tab === 'ranking'"
+        :ranking="detail.ranking"
+        :format="detail.format"
+        :stages="detail.stages"
+      />
       <TournamentAdminPanel
         v-else
         :detail="detail"
@@ -75,7 +75,7 @@ const revision = ref(0);
 
 const tabs = computed(() => {
 	const items = [{ label: t("tournaments.tabs.matches"), value: "matches" }];
-	if (detail.value && formatHasRanking(detail.value.format)) {
+	if (detail.value && (detail.value.stages.length > 0 || formatHasRanking(detail.value.format))) {
 		items.push({ label: t("tournaments.tabs.ranking"), value: "ranking" });
 	}
 	if (detail.value?.viewerIsAdmin) {

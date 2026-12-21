@@ -70,7 +70,7 @@ class TournamentMatch
     #[ORM\Column(type: 'boolean')]
     private bool $fictional;
 
-    #[ORM\Column(type: 'string', length: 20, enumType: TournamentMatchPhase::class)]
+    #[ORM\Column(type: 'string', length: 32, enumType: TournamentMatchPhase::class)]
     private TournamentMatchPhase $phase;
 
     #[ORM\Column(name: 'playoff_round', type: 'string', length: 20, nullable: true, enumType: TournamentPlayoffRound::class)]
@@ -284,10 +284,7 @@ class TournamentMatch
     {
         $team1Id = $this->team1?->getId();
         $team2Id = $this->team2?->getId();
-        $countsForChampionship = $this->phase === TournamentMatchPhase::CHAMPIONSHIP
-            && !$this->fictional
-            && $team1Id !== null
-            && $team2Id !== null;
+        $countsForChampionship = false;
         if (!$countsForChampionship) {
             $this->championshipTeamLowId = null;
             $this->championshipTeamHighId = null;
