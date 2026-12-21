@@ -5,16 +5,16 @@ declare(strict_types=1);
 namespace App\Service\Tournament;
 
 /**
- * Chooses the match sizes of one Super Mêlée round.
+ * Chooses the match sizes of one Super Mêlée round, and the team sizes of a Mêlée draw.
  *
- * Everyone plays. The draw uses as many matches of the chosen format as
- * possible: 2 versus 2 in doublette, 3 versus 3 in triplette. The remainder
- * is filled with 2 versus 3, with the other full format, or, only when nothing
- * else fits, with 1 versus 1. Three players play 2 versus 1.
+ * Everyone plays. A 1 versus 1, or a one-player team, is used only when nothing
+ * else fits. Among the remaining plans, the chosen format comes first: 2 versus 2
+ * in doublette, 3 versus 3 in triplette. The rest is filled with the other full
+ * format, then with 3 versus 2.
  */
 final class SuperMeleeTable
 {
-    public const MIN_PLAYERS = 2;
+    public const MIN_PLAYERS = 4;
 
     /**
      * @return array{missing: int, byes: int, groups: list<int>}
@@ -24,15 +24,8 @@ final class SuperMeleeTable
         if ($playerCount < self::MIN_PLAYERS) {
             return [
                 'missing' => self::MIN_PLAYERS - max(0, $playerCount),
-                'byes' => max(0, $playerCount),
-                'groups' => [],
-            ];
-        }
-        if ($playerCount === 3) {
-            return [
-                'missing' => 0,
                 'byes' => 0,
-                'groups' => [3],
+                'groups' => [],
             ];
         }
 
@@ -59,10 +52,10 @@ final class SuperMeleeTable
                     $singleCount = intdiv($remain, 2);
                     $target = $playersPerTeam === 2 ? $doubleCount : $tripleCount;
                     $other = $playersPerTeam === 2 ? $tripleCount : $doubleCount;
-                    $better = $target > $bestTarget
-                        || ($target === $bestTarget && $singleCount < $bestSingles)
-                        || ($target === $bestTarget && $singleCount === $bestSingles && $other > $bestOther)
-                        || ($target === $bestTarget && $singleCount === $bestSingles && $other === $bestOther && $mixedCount < $bestMixed);
+                    $better = $singleCount < $bestSingles
+                        || ($singleCount === $bestSingles && $target > $bestTarget)
+                        || ($singleCount === $bestSingles && $target === $bestTarget && $other > $bestOther)
+                        || ($singleCount === $bestSingles && $target === $bestTarget && $other === $bestOther && $mixedCount < $bestMixed);
                     if (!$better) {
                         continue;
                     }
@@ -91,5 +84,53 @@ final class SuperMeleeTable
                 array_fill(0, $singles, 2),
             ),
         ];
+    }
+
+    /**
+     * @return list<int>
+     */
+    public function teams(int $playerCount, int $playersPerTeam): array
+    {
+        if ($playerCount < self::MIN_PLAYERS) {
+            return [];
+        }
+
+        $bestTarget = -1;
+        $bestSingles = PHP_INT_MAX;
+        $bestOther = -1;
+        $pairTeams = 0;
+        $tripleTeams = 0;
+        $singleTeams = 0;
+        $maxTriples = intdiv($playerCount, 3);
+        for ($tripleCount = 0; $tripleCount <= $maxTriples; ++$tripleCount) {
+            $afterTriples = $playerCount - (3 * $tripleCount);
+            $maxPairs = intdiv($afterTriples, 2);
+            for ($pairCount = 0; $pairCount <= $maxPairs; ++$pairCount) {
+                $remain = $afterTriples - (2 * $pairCount);
+                $teamCount = $tripleCount + $pairCount + $remain;
+                if ($teamCount < 2) {
+                    continue;
+                }
+                $target = $playersPerTeam === 2 ? $pairCount : $tripleCount;
+                $other = $playersPerTeam === 2 ? $tripleCount : $pairCount;
+                $better = $remain < $bestSingles
+                    || ($remain === $bestSingles && $target > $bestTarget)
+                    || ($remain === $bestSingles && $target === $bestTarget && $other > $bestOther);
+                if (!$better) {
+                    continue;
+                }
+                $bestTarget = $target;
+                $bestSingles = $remain;
+                $bestOther = $other;
+                $pairTeams = $pairCount;
+                $tripleTeams = $tripleCount;
+                $singleTeams = $remain;
+            }
+        }
+
+        $preferred = $playersPerTeam === 2 ? array_fill(0, $pairTeams, 2) : array_fill(0, $tripleTeams, 3);
+        $otherTeams = $playersPerTeam === 2 ? array_fill(0, $tripleTeams, 3) : array_fill(0, $pairTeams, 2);
+
+        return array_merge($preferred, $otherTeams, array_fill(0, $singleTeams, 1));
     }
 }

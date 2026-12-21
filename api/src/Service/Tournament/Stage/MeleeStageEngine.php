@@ -12,6 +12,8 @@ use App\Enum\TournamentSystem;
 use App\Repository\TournamentMeleeEntryRepository;
 use App\Repository\TournamentTeamRepository;
 use App\Service\Tournament\SuperMeleePlayerLabel;
+use App\Service\Tournament\SuperMeleeTable;
+use App\Service\Tournament\TournamentFormatPolicy;
 use App\Service\Tournament\TournamentRuleException;
 use Doctrine\ORM\EntityManagerInterface;
 
@@ -24,6 +26,8 @@ final class MeleeStageEngine implements StageEngine
         private TournamentMeleeEntryRepository $entries,
         private TournamentTeamRepository $teams,
         private SuperMeleePlayerLabel $labels,
+        private TournamentFormatPolicy $formats,
+        private SuperMeleeTable $tables,
     ) {
     }
 
@@ -44,15 +48,25 @@ final class MeleeStageEngine implements StageEngine
         foreach ($this->entries->findForTournament($stage->getTournament()) as $entry) {
             $players[] = $entry->getPlayer();
         }
-        if (count($players) < $teamSize * 2) {
-            throw new TournamentRuleException('not_enough_teams', 'Mêlée needs enough players for at least two teams.', 422);
+        $missing = $this->formats->missingPlayers(count($players), $teamSize);
+        if ($missing > 0) {
+            throw new TournamentRuleException(
+                'melee_incomplete',
+                sprintf('%d players are missing to form a match.', $missing),
+                422,
+                $missing,
+            );
         }
-        if (count($players) % $teamSize !== 0) {
-            throw new TournamentRuleException('melee_incomplete', 'The player count must fill complete teams.', 422);
+        $sizes = $this->tables->teams(count($players), $teamSize);
+        if (count($sizes) < 2) {
+            throw new TournamentRuleException('not_enough_teams', 'Mêlée needs enough players for at least two teams.', 422);
         }
         shuffle($players);
         $tournament = $stage->getTournament();
-        foreach (array_chunk($players, $teamSize) as $group) {
+        $offset = 0;
+        foreach ($sizes as $size) {
+            $group = array_slice($players, $offset, $size);
+            $offset += $size;
             $names = [];
             foreach ($group as $player) {
                 $names[] = $this->labels->of($player);

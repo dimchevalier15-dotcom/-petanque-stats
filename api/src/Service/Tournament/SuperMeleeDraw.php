@@ -7,9 +7,9 @@ namespace App\Service\Tournament;
 /**
  * Builds one round of Super Mêlée.
  *
- * Everyone plays. As many matches as possible use the chosen format.
- * A 1 versus 1 is only used to cover a remainder. Partner repeats are avoided
- * before opponent repeats.
+ * Everyone plays. A 1 versus 1 is used only when nothing else fits.
+ * Among the remaining plans, as many matches as possible use the chosen format.
+ * Partner repeats are avoided before opponent repeats.
  */
 final class SuperMeleeDraw
 {

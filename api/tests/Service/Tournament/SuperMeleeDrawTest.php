@@ -92,14 +92,15 @@ final class SuperMeleeDrawTest extends TestCase
         $this->assertPlayers([1, 2, 3, 4, 5], $matches, []);
     }
 
-    public function testSixDoublettePlayersKeepOneDoubletteAndOneSinglesMatch(): void
+    public function testSixPlayersPlayATripletteRatherThanASinglesMatch(): void
     {
-        $matches = $this->draw->arrange(range(1, 6), 2, [], []);
-        $sizes = $this->matchSizes($matches);
-        sort($sizes);
+        foreach ([2, 3] as $teamSize) {
+            $matches = $this->draw->arrange(range(1, 6), $teamSize, [], []);
 
-        self::assertSame([2, 4], $sizes);
-        $this->assertPlayers(range(1, 6), $matches, []);
+            self::assertCount(1, $matches);
+            $this->assertSides($matches[0], [3, 3]);
+            $this->assertPlayers(range(1, 6), $matches, []);
+        }
     }
 
     public function testSevenPlayersPlayThreeAgainstTwoAndOneAgainstOne(): void
@@ -122,14 +123,16 @@ final class SuperMeleeDrawTest extends TestCase
         }
     }
 
-    public function testTenDoublettePlayersKeepTwoDoublettes(): void
+    public function testTenPlayersPlayATripletteAndADoublette(): void
     {
-        $matches = $this->draw->arrange(range(1, 10), 2, [], []);
-        $sizes = $this->matchSizes($matches);
-        sort($sizes);
+        foreach ([2, 3] as $teamSize) {
+            $matches = $this->draw->arrange(range(1, 10), $teamSize, [], []);
+            $sizes = $this->matchSizes($matches);
+            sort($sizes);
 
-        self::assertSame([2, 4, 4], $sizes);
-        $this->assertPlayers(range(1, 10), $matches, []);
+            self::assertSame([4, 6], $sizes);
+            $this->assertPlayers(range(1, 10), $matches, []);
+        }
     }
 
     public function testFourTriplettePlayersPlayADoublette(): void
@@ -140,40 +143,75 @@ final class SuperMeleeDrawTest extends TestCase
         $this->assertSides($matches[0], [2, 2]);
     }
 
-    public function testEightTriplettePlayersKeepOneTriplette(): void
+    public function testEightPlayersPlayTwoDoublettes(): void
     {
-        $matches = $this->draw->arrange(range(1, 8), 3, [], []);
-        $sizes = $this->matchSizes($matches);
-        sort($sizes);
+        foreach ([2, 3] as $teamSize) {
+            $matches = $this->draw->arrange(range(1, 8), $teamSize, [], []);
+            $sizes = $this->matchSizes($matches);
+            sort($sizes);
 
-        self::assertSame([2, 6], $sizes);
-        $this->assertPlayers(range(1, 8), $matches, []);
+            self::assertSame([4, 4], $sizes);
+            $this->assertPlayers(range(1, 8), $matches, []);
+        }
     }
 
-    public function testThreePlayersPlayTwoAgainstOne(): void
+    public function testFewerThanFourPlayersCannotBeDrawn(): void
     {
-        $matches = $this->draw->arrange([1, 2, 3], 2, [], []);
-
-        self::assertCount(1, $matches);
-        $this->assertSides($matches[0], [1, 2]);
-        $this->assertPlayers([1, 2, 3], $matches, []);
+        $this->expectException(\InvalidArgumentException::class);
+        $this->draw->arrange([1, 2, 3], 2, [], []);
     }
 
-    public function testTableUsesTheChosenFormatFirstAndStillPlaysEveryone(): void
+    public function testTableAvoidsSinglesThenKeepsTheChosenFormat(): void
     {
         $table = new SuperMeleeTable();
 
         self::assertSame([5], $table->plan(5, 2)['groups']);
-        self::assertSame([4, 5], $table->plan(9, 2)['groups']);
-        self::assertSame([4, 5], $table->plan(9, 3)['groups']);
+        self::assertSame([6], $table->plan(6, 2)['groups']);
         self::assertSame([5, 2], $table->plan(7, 2)['groups']);
         self::assertSame([5, 2], $table->plan(7, 3)['groups']);
+        self::assertSame([4, 4], $table->plan(8, 2)['groups']);
+        self::assertSame([4, 4], $table->plan(8, 3)['groups']);
+        self::assertSame([4, 5], $table->plan(9, 2)['groups']);
+        self::assertSame([4, 5], $table->plan(9, 3)['groups']);
+        self::assertSame([4, 6], $table->plan(10, 2)['groups']);
         self::assertSame([6, 4], $table->plan(10, 3)['groups']);
-        self::assertSame([4, 4, 2], $table->plan(10, 2)['groups']);
-        self::assertSame([6, 2], $table->plan(8, 3)['groups']);
-        self::assertSame([3], $table->plan(3, 3)['groups']);
+        self::assertSame([6, 5], $table->plan(11, 2)['groups']);
+        self::assertSame([6, 5], $table->plan(11, 3)['groups']);
+        self::assertSame([4, 4, 4], $table->plan(12, 2)['groups']);
+        self::assertSame([6, 6], $table->plan(12, 3)['groups']);
+        self::assertSame([4, 4, 5], $table->plan(13, 2)['groups']);
+        self::assertSame([4, 4, 5], $table->plan(13, 3)['groups']);
+        self::assertSame([4, 4, 6], $table->plan(14, 2)['groups']);
+        self::assertSame([6, 4, 4], $table->plan(14, 3)['groups']);
+        self::assertSame([4, 6, 5], $table->plan(15, 2)['groups']);
+        self::assertSame([6, 4, 5], $table->plan(15, 3)['groups']);
+        self::assertSame([4, 4, 4, 4], $table->plan(16, 2)['groups']);
+        self::assertSame([6, 6, 4], $table->plan(16, 3)['groups']);
+        self::assertSame([4, 4, 4, 5], $table->plan(17, 2)['groups']);
+        self::assertSame([6, 6, 5], $table->plan(17, 3)['groups']);
+        self::assertSame([], $table->plan(3, 3)['groups']);
         self::assertSame(0, $table->plan(7, 2)['byes']);
-        self::assertSame(1, $table->plan(1, 2)['missing']);
+        self::assertSame(3, $table->plan(1, 2)['missing']);
+        self::assertSame(1, $table->plan(3, 2)['missing']);
+    }
+
+    public function testMeleeTeamsKeepEveryoneAndPreferTheChosenSize(): void
+    {
+        $table = new SuperMeleeTable();
+
+        self::assertSame([2, 2], $table->teams(4, 2));
+        self::assertSame([2, 2], $table->teams(4, 3));
+        self::assertSame([2, 3], $table->teams(5, 2));
+        self::assertSame([3, 2], $table->teams(5, 3));
+        self::assertSame([2, 2, 2], $table->teams(6, 2));
+        self::assertSame([3, 3], $table->teams(6, 3));
+        self::assertSame([2, 2, 3], $table->teams(7, 2));
+        self::assertSame([3, 2, 2], $table->teams(7, 3));
+        self::assertSame([2, 2, 2, 2], $table->teams(8, 2));
+        self::assertSame([3, 3, 2], $table->teams(8, 3));
+        self::assertSame([2, 2, 2, 2, 2], $table->teams(10, 2));
+        self::assertSame([3, 3, 2, 2], $table->teams(10, 3));
+        self::assertSame([], $table->teams(3, 2));
     }
 
     /**
