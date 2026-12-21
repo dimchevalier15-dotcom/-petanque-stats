@@ -5,7 +5,6 @@
     <section v-if="loading" class="state-card app-card">
       <p>{{ t('settings.loading') }}</p>
     </section>
-
     <template v-else>
       <section v-if="linkedPlayer" class="profile-card app-card">
         <h3 class="section-title">{{ t('settings.profile.title') }}</h3>

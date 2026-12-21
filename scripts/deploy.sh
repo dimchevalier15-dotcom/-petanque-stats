@@ -31,7 +31,8 @@ Usage:
   ./scripts/deploy.sh --pull-only
   ./scripts/deploy.sh --help
 
-Met à jour le dépôt Git (fetch + pull --ff-only), redéploie la stack
+Met à jour le dépôt Git (fetch, fast-forward ou reset sur origin
+en cas d'historique divergé), redéploie la stack
 de production (docker-compose.prod.yml), puis exécute les migrations
 Doctrine en attente. Ne touche pas à .env ni aux volumes.
 
@@ -90,15 +91,24 @@ current_commit() {
 }
 
 update_git() {
-  local before after
+  local before after upstream
   before="$(current_commit)"
   log_info "Commit actuellement déployé : ${before}"
 
   log_info "git fetch origin"
   git -C "${PROJECT_ROOT}" fetch origin
 
+  upstream="$(git -C "${PROJECT_ROOT}" rev-parse --abbrev-ref --symbolic-full-name '@{u}' 2>/dev/null || true)"
+  if [[ -z "${upstream}" ]]; then
+    die "Branche sans suivi (upstream). Ex. : git branch -u origin/main"
+  fi
+
   log_info "git pull --ff-only"
-  git -C "${PROJECT_ROOT}" pull --ff-only
+  if ! git -C "${PROJECT_ROOT}" pull --ff-only; then
+    log_info "Fast-forward impossible (souvent après un push --force sur origin)."
+    log_info "Réalignement du clone prod sur ${upstream} (git reset --hard)…"
+    git -C "${PROJECT_ROOT}" reset --hard "${upstream}"
+  fi
 
   after="$(current_commit)"
   if [[ "${before}" == "${after}" ]]; then
