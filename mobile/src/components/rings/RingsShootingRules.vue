@@ -127,8 +127,8 @@ function ruleText(key: string): string {
 .carreau-section {
   padding: var(--app-space-sm);
   border-radius: var(--app-radius-md);
-  background: #f5f3ff;
-  border: 1px solid #ddd6fe;
+  background: var(--app-primary-soft);
+  border: 1px solid var(--app-border);
 }
 
 .carreau-lead {

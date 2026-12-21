@@ -4,11 +4,12 @@
 
     <Button
       v-if="canCreate"
-      as="router-link"
-      :to="{ name: 'tournamentCreate' }"
-      :label="t('tournaments.create')"
-      icon="pi pi-plus"
-    />
+      class="create-tournament-btn w-full"
+      @click="router.push({ name: 'tournamentCreate' })"
+    >
+      <i class="pi pi-plus create-tournament-btn-icon" aria-hidden="true" />
+      <span class="create-tournament-btn-text">{{ t('tournaments.create') }}</span>
+    </Button>
 
     <p v-if="loading" class="app-section-subtitle">{{ t('tournaments.loading') }}</p>
     <Message v-else-if="error" severity="error">{{ error }}</Message>
@@ -72,6 +73,19 @@ function period(tournament: TournamentSummary): string {
 </script>
 
 <style scoped>
+.create-tournament-btn:deep(.p-button) {
+  text-decoration: none;
+}
+
+.create-tournament-btn-icon {
+  text-decoration: none;
+}
+
+.create-tournament-btn-text {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
 .empty {
   margin: 0;
   padding: var(--app-space-md);

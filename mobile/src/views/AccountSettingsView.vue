@@ -74,6 +74,21 @@
       </section>
     </template>
 
+    <section class="app-card appearance-card">
+      <h3 class="section-title">{{ t('settings.appearance.title') }}</h3>
+      <div class="appearance-actions app-actions app-actions--row">
+        <Button
+          v-for="m in themeModes"
+          :key="m"
+          type="button"
+          :label="t(`settings.appearance.${m}`)"
+          :severity="themeMode === m ? undefined : 'secondary'"
+          :outlined="themeMode !== m"
+          @click="setThemeMode(m)"
+        />
+      </div>
+    </section>
+
     <section v-if="linkedPlayer" class="preferences-card app-card">
       <h3 class="section-title">{{ t('settings.validation.title') }}</h3>
       <p class="hint">{{ t('settings.validation.hint') }}</p>
@@ -117,6 +132,9 @@ import { accountService } from '../services/account'
 import { useAuthStore } from '../stores/auth'
 import type { Player } from '../models/Player'
 import axios from 'axios'
+import { themeMode, setThemeMode, type ThemeMode } from '../theme'
+
+const themeModes: ThemeMode[] = ['dark', 'light']
 
 type ProfileErrors = { firstName?: string; lastName?: string; clubId?: string }
 
@@ -297,14 +315,20 @@ onMounted(loadLinkedPlayer)
 .profile-card,
 .link-card,
 .preferences-card,
+.appearance-card,
 .legal-card {
   padding: var(--app-space-lg);
   display: grid;
   gap: var(--app-space-md);
 }
 
+.appearance-card,
 .legal-card {
   margin-top: var(--app-space-md);
+}
+
+.appearance-actions {
+  grid-template-columns: 1fr 1fr;
 }
 
 .legal-links {

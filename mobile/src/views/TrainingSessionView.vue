@@ -213,7 +213,7 @@ onMounted(() => {
 
 .progress-bar {
   height: 0.375rem;
-  background: var(--app-surface-muted, #f4f4f5);
+  background: var(--app-surface-muted);
   border-radius: 999px;
   overflow: hidden;
 }

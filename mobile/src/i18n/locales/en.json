@@ -607,6 +607,7 @@
       "title": "Linked player",
       "hint": "Your account is linked to this player. Match history and statistics remain available in the app."
     },
+    "appearance": { "title": "Appearance", "system": "Auto", "light": "Light", "dark": "Dark" },
     "unlinked": {
       "title": "Find an existing player",
       "hint": "If you were already added to a match without creating an account, you can link that player to your account.",

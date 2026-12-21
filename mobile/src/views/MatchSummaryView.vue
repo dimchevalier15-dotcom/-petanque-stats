@@ -309,13 +309,13 @@ onMounted(load)
 }
 
 .hero-a {
-  border-color: #bbf7d0;
-  background: linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 100%);
+  border-color: var(--app-success-border);
+  background: var(--app-success-bg);
 }
 
 .hero-b {
-  border-color: #bfdbfe;
-  background: linear-gradient(135deg, #eff6ff 0%, #eef2ff 100%);
+  border-color: var(--app-info-border);
+  background: var(--app-info-bg);
 }
 
 .winner-badge {
@@ -388,7 +388,7 @@ onMounted(load)
 
 .panel.notice {
   border-style: dashed;
-  background: #fafafa;
+  background: var(--app-surface-muted);
 }
 
 .notice-title {

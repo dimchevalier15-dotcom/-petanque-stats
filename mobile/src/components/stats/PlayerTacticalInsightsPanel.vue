@@ -275,15 +275,15 @@ function formatPointBarRate(rate: number): string {
 .tactical-block {
   padding: var(--app-space-md);
   border-radius: var(--app-radius-md, 0.75rem);
-  border: 1px solid #e2e8f0;
-  background: #fff;
+  border: 1px solid var(--app-border);
+  background: var(--app-surface);
   display: grid;
   gap: var(--app-space-sm);
 }
 
 .tactical-block--hero {
-  border-color: #cbd5e1;
-  background: linear-gradient(180deg, #f8fafc 0%, #fff 100%);
+  border-color: var(--app-border-strong);
+  background: var(--app-surface-muted);
 }
 
 .tactical-block h3 {
@@ -313,8 +313,8 @@ function formatPointBarRate(rate: number): string {
 .distance-card {
   padding: var(--app-space-sm);
   border-radius: 0.625rem;
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
+  background: var(--app-surface-muted);
+  border: 1px solid var(--app-border);
   display: grid;
   gap: 0.5rem;
 }

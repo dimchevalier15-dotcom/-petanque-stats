@@ -69,7 +69,7 @@ const { t } = useI18n()
   height: 1.25rem;
   padding: 0 0.35rem;
   border-radius: 999px;
-  background: var(--app-primary, #6366f1);
+  background: var(--app-primary);
   color: #fff;
   font-size: 0.6875rem;
   font-weight: 700;

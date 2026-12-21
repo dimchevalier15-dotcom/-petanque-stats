@@ -222,7 +222,7 @@ watch(
   min-height: 2.25rem;
   border: 1px solid var(--app-border);
   border-radius: var(--app-radius-sm);
-  background: #fff;
+  background: var(--app-surface);
   font: inherit;
   font-size: 0.8125rem;
   font-weight: 600;

@@ -149,8 +149,8 @@ onMounted(async () => {
   gap: var(--app-space-xs);
   justify-items: center;
   text-align: center;
-  border-color: #fde68a;
-  background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+  border-color: var(--app-warn-border);
+  background: var(--app-warn-bg);
 }
 
 .hero-badge {

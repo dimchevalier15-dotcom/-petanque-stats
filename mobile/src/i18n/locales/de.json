@@ -613,6 +613,7 @@
       "title": "Verlinkter Spieler",
       "hint": "Ihr Konto ist mit diesem Player verknüpft. Spielverlauf und Statistiken bleiben in der App verfügbar."
     },
+    "appearance": { "title": "Darstellung", "system": "Auto", "light": "Hell", "dark": "Dunkel" },
     "unlinked": {
       "title": "Finden Sie einen vorhandenen Spieler",
       "hint": "Wenn Sie bereits zu einem Spiel hinzugefügt wurden, ohne ein Konto zu erstellen, können Sie diesen Spieler mit Ihrem Konto verknüpfen.",

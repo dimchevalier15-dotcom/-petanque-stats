@@ -607,6 +607,7 @@
       "title": "Joueur lié",
       "hint": "Votre compte est associé à ce joueur. L'historique et les statistiques restent accessibles depuis l'application."
     },
+    "appearance": { "title": "Apparence", "system": "Auto", "light": "Clair", "dark": "Sombre" },
     "unlinked": {
       "title": "Retrouver un joueur existant",
       "hint": "Si vous avez déjà été ajouté à un match sans créer de compte, vous pouvez lier ce joueur à votre compte.",

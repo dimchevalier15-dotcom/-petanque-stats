@@ -84,8 +84,8 @@ onMounted(async () => {
 .install-promo {
   padding: var(--app-space-md);
   border-radius: var(--app-radius-lg);
-  border: 1px solid #bfdbfe;
-  background: linear-gradient(135deg, #eff6ff 0%, #f8fafc 100%);
+  border: 1px solid var(--app-info-border);
+  background: var(--app-info-bg);
 }
 
 .install-promo-body {
@@ -106,14 +106,14 @@ onMounted(async () => {
   font-size: 0.9375rem;
   font-weight: 800;
   letter-spacing: -0.01em;
-  color: #1e3a8a;
+  color: var(--app-text);
 }
 
 .install-promo-subtitle {
   margin: 0;
   font-size: 0.8125rem;
   line-height: 1.45;
-  color: #475569;
+  color: var(--app-text-muted);
 }
 
 .install-promo-link {
@@ -122,13 +122,13 @@ onMounted(async () => {
   margin-top: 0.25rem;
   font-size: 0.8125rem;
   font-weight: 700;
-  color: var(--app-primary-dark, #1f6b58);
+  color: var(--app-primary-dark);
   text-decoration: underline;
   text-underline-offset: 0.15em;
 }
 
 .install-promo-link:hover {
-  color: var(--app-primary, #1f6b58);
+  color: var(--app-primary);
 }
 
 .install-promo-qr-link {

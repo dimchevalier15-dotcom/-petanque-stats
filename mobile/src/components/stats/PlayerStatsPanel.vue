@@ -519,7 +519,7 @@ const {
   min-height: 2.25rem;
   border: 1px solid var(--app-border);
   border-radius: var(--app-radius-sm);
-  background: #fff;
+  background: var(--app-surface);
   font: inherit;
   font-size: 0.8125rem;
   font-weight: 600;
@@ -596,13 +596,13 @@ const {
 }
 
 .kpi-card.win {
-  background: #f0fdf4;
-  border-color: #bbf7d0;
+  background: var(--app-success-bg);
+  border-color: var(--app-success-border);
 }
 
 .kpi-card.loss {
-  background: #fef2f2;
-  border-color: #fecaca;
+  background: var(--app-danger-bg);
+  border-color: var(--app-danger-border);
 }
 
 .kpi-label {
@@ -622,7 +622,7 @@ const {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  border: 1px solid #eee;
+  border: 1px solid var(--app-border);
   border-radius: 10px;
   padding: 0.625rem 0.875rem;
   font-size: 0.95rem;
@@ -630,12 +630,12 @@ const {
 
 .win-rate-card strong {
   font-size: 1.25rem;
-  color: #6366f1;
+  color: var(--app-primary);
 }
 
 .hero-card {
-  border: 1px solid #e0e7ff;
-  background: linear-gradient(135deg, #f8faff 0%, #eef2ff 100%);
+  border: 1px solid var(--app-border);
+  background: var(--app-primary-soft);
   border-radius: 12px;
   padding: 1rem;
   display: grid;
@@ -679,7 +679,7 @@ const {
   cursor: pointer;
   font-size: 0.8125rem;
   font-weight: 600;
-  color: var(--app-primary, #6366f1);
+  color: var(--app-primary);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -758,7 +758,7 @@ const {
 
 .panel.notice {
   border-style: dashed;
-  background: #fafafa;
+  background: var(--app-surface-muted);
 }
 
 .notice-title {
@@ -788,7 +788,7 @@ const {
 }
 
 .shot-card {
-  border: 1px solid #f0f0f0;
+  border: 1px solid var(--app-border);
   border-radius: 10px;
   padding: 0.625rem;
   display: grid;
@@ -821,7 +821,7 @@ const {
 
 .nature-item,
 .breakdown-item {
-  border: 1px solid #f0f0f0;
+  border: 1px solid var(--app-border);
   border-radius: 10px;
   padding: 0.625rem 0.75rem;
   display: grid;

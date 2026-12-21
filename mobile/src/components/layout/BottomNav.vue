@@ -89,7 +89,7 @@ function isActive(name: string): boolean {
   display: grid;
   align-items: stretch;
   gap: var(--app-space-xs);
-  background: rgba(255, 255, 255, 0.98);
+  background: var(--app-nav-bg);
   border-top: 1px solid var(--app-border);
   backdrop-filter: blur(10px);
 }

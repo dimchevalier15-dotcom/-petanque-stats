@@ -148,7 +148,7 @@ function onShowAll(): void {
 .show-all-btn {
   border: 1px solid var(--app-border);
   border-radius: 999px;
-  background: #fff;
+  background: var(--app-surface);
   padding: 0.3125rem 0.625rem;
   font: inherit;
   font-size: 0.6875rem;
@@ -193,12 +193,12 @@ function onShowAll(): void {
 
 .date-input {
   width: 100%;
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--app-border);
   border-radius: 10px;
   padding: 0.5rem 0.625rem;
   font: inherit;
   font-size: 0.875rem;
-  background: #fff;
+  background: var(--app-surface);
   color: inherit;
   min-height: 2.5rem;
 }
@@ -210,7 +210,7 @@ function onShowAll(): void {
 
 .date-input:focus {
   outline: 2px solid rgba(99, 102, 241, 0.35);
-  border-color: #a5b4fc;
+  border-color: var(--app-border-strong);
 }
 
 .date-range-separator {

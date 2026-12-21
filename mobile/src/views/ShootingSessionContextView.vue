@@ -158,7 +158,7 @@ onMounted(load)
   grid-template-columns: 1fr 1fr;
   gap: var(--app-space-xs);
   padding: 0.25rem;
-  background: var(--app-surface-muted, #f4f4f5);
+  background: var(--app-surface-muted);
   border-radius: var(--app-radius-md);
 }
 
@@ -175,7 +175,7 @@ onMounted(load)
 }
 
 .nature-btn.active {
-  background: #fff;
+  background: var(--app-surface);
   color: var(--app-primary);
   box-shadow: var(--app-shadow-sm);
 }

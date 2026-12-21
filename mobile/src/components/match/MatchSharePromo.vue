@@ -122,8 +122,8 @@ async function shareLink(): Promise<void> {
 .share-promo {
   padding: var(--app-space-md);
   border-radius: var(--app-radius-lg);
-  border: 1px solid #bbf7d0;
-  background: linear-gradient(135deg, #f0fdf4 0%, #f8fafc 100%);
+  border: 1px solid var(--app-info-border);
+  background: var(--app-info-bg);
 }
 
 .share-promo-body {
@@ -144,14 +144,14 @@ async function shareLink(): Promise<void> {
   font-size: 0.9375rem;
   font-weight: 800;
   letter-spacing: -0.01em;
-  color: #166534;
+  color: var(--app-primary);
 }
 
 .share-promo-subtitle {
   margin: 0;
   font-size: 0.8125rem;
   line-height: 1.45;
-  color: #475569;
+  color: var(--app-text-muted);
 }
 
 .share-promo-url {

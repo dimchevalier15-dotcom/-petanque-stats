@@ -620,23 +620,6 @@ onUnmounted(() => {
 
 <style scoped>
 .live-view {
-  --play-team-a: #15803d;
-  --play-team-a-soft: #ecfdf3;
-  --play-team-a-border: #86efac;
-  --play-team-b: #1d4ed8;
-  --play-team-b-soft: #eff6ff;
-  --play-team-b-border: #93c5fd;
-  --play-note-bad: #b91c1c;
-  --play-note-bad-bg: #fef2f2;
-  --play-note-warn: #c2410c;
-  --play-note-warn-bg: #fff7ed;
-  --play-note-neutral: #52525b;
-  --play-note-neutral-bg: #f4f4f5;
-  --play-note-good: #15803d;
-  --play-note-good-bg: #ecfdf3;
-  --play-note-great: #1d4ed8;
-  --play-note-great-bg: #eff6ff;
-
   max-width: var(--app-page-max);
   width: 100%;
   margin: 0 auto;
@@ -644,7 +627,7 @@ onUnmounted(() => {
   display: grid;
   gap: var(--app-space-sm);
   background:
-    radial-gradient(circle at 0% 0%, rgba(31, 107, 88, 0.07), transparent 38%),
+    radial-gradient(circle at 0% 0%, rgba(47, 91, 234, 0.07), transparent 38%),
     radial-gradient(circle at 100% 0%, rgba(184, 146, 58, 0.06), transparent 34%),
     var(--app-bg);
 }
@@ -1047,19 +1030,19 @@ onUnmounted(() => {
 
 .balls :deep(.ball.p-button.p-button-danger) {
   background: var(--play-note-bad-bg);
-  border-color: #fca5a5;
+  border-color: var(--app-danger-border);
   color: var(--play-note-bad);
 }
 
 .balls :deep(.ball.p-button.p-button-warn) {
   background: var(--play-note-warn-bg);
-  border-color: #fdba74;
+  border-color: var(--app-warn-border);
   color: var(--play-note-warn);
 }
 
 .balls :deep(.ball.p-button.p-button-secondary) {
   background: var(--play-note-neutral-bg);
-  border-color: #d4d4d8;
+  border-color: var(--app-border-strong);
   color: var(--play-note-neutral);
 }
 

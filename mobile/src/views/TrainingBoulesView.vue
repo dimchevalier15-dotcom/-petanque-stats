@@ -277,7 +277,7 @@ watch(
   grid-template-columns: 1fr 1fr;
   gap: var(--app-space-xs);
   padding: 0.25rem;
-  background: var(--app-surface-muted, #f4f4f5);
+  background: var(--app-surface-muted);
   border-radius: var(--app-radius-md);
 }
 
@@ -294,7 +294,7 @@ watch(
 }
 
 .type-btn.active {
-  background: #fff;
+  background: var(--app-surface);
   color: var(--app-primary);
   box-shadow: var(--app-shadow-sm);
 }
@@ -309,7 +309,7 @@ watch(
   min-height: 2.5rem;
   border: 1px solid var(--app-border);
   border-radius: var(--app-radius-sm);
-  background: #fff;
+  background: var(--app-surface);
   font: inherit;
   font-weight: 600;
   color: var(--app-text);

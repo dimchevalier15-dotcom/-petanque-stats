@@ -144,13 +144,13 @@ function isProvisional(slot: number): boolean {
 }
 
 .team-panel--a .team-badge {
-  background: #ecfdf3;
-  color: #15803d;
+  background: var(--play-team-a-soft);
+  color: var(--play-team-a);
 }
 
 .team-panel--b .team-badge {
-  background: #eff6ff;
-  color: #1d4ed8;
+  background: var(--play-team-b-soft);
+  color: var(--play-team-b);
 }
 
 .team-name-input {

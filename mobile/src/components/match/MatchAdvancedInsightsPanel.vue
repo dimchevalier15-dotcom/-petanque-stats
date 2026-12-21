@@ -453,7 +453,7 @@ function bucketLabel(bucket: string): string {
   padding: var(--app-space-md);
   border-radius: var(--app-radius-md, 0.75rem);
   border: 1px solid #e2e8f0;
-  background: #fff;
+  background: var(--app-surface);
   display: grid;
   gap: var(--app-space-sm);
 }

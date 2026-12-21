@@ -221,7 +221,7 @@ async function confirmAbandon(): Promise<void> {
   margin: calc(-1 * var(--app-space-md)) calc(-1 * var(--app-space-lg)) calc(-1 * var(--app-space-lg));
   padding: var(--app-space-sm) var(--app-space-lg) 0;
   background:
-    radial-gradient(circle at 0% 0%, rgba(31, 107, 88, 0.07), transparent 38%),
+    radial-gradient(circle at 0% 0%, rgba(47, 91, 234, 0.07), transparent 38%),
     radial-gradient(circle at 100% 0%, rgba(184, 146, 58, 0.06), transparent 34%),
     var(--app-bg);
 }

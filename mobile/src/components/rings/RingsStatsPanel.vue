@@ -314,13 +314,13 @@ defineExpose({ reload: load })
 }
 
 .kpi-card.best {
-  background: #fffbeb;
-  border-color: #fde68a;
+  background: var(--app-warn-bg);
+  border-color: var(--app-warn-border);
 }
 
 .kpi-card.avg {
-  background: #f0fdf4;
-  border-color: #bbf7d0;
+  background: var(--app-success-bg);
+  border-color: var(--app-success-border);
 }
 
 .kpi-label {
@@ -337,8 +337,8 @@ defineExpose({ reload: load })
 }
 
 .hero-card {
-  border: 1px solid #c7e8dc;
-  background: linear-gradient(135deg, #f0fdf9 0%, #ecfdf5 100%);
+  border: 1px solid var(--app-success-border);
+  background: var(--app-success-bg);
   border-radius: 12px;
   padding: 1rem;
   display: grid;
@@ -379,13 +379,13 @@ defineExpose({ reload: load })
 }
 
 .insight-card.strength {
-  background: #f0fdf4;
-  border-color: #bbf7d0;
+  background: var(--app-success-bg);
+  border-color: var(--app-success-border);
 }
 
 .insight-card.weakness {
-  background: #fff7ed;
-  border-color: #fed7aa;
+  background: var(--app-warn-bg);
+  border-color: var(--app-warn-border);
 }
 
 .insight-badge {

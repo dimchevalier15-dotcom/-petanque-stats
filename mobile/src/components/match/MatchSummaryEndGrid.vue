@@ -207,11 +207,11 @@ thead .sticky-col {
 }
 
 .player-cell--A {
-  color: #15803d;
+  color: var(--app-success-text);
 }
 
 .player-cell--B {
-  color: #1d4ed8;
+  color: var(--app-primary);
 }
 
 .total-col {
@@ -232,28 +232,28 @@ thead .sticky-col {
 }
 
 .cell--p2 {
-  background: #dbeafe;
-  color: #1d4ed8;
+  background: var(--app-info-bg);
+  color: var(--app-primary);
 }
 
 .cell--p1 {
-  background: #dcfce7;
-  color: #15803d;
+  background: var(--app-success-badge-bg);
+  color: var(--app-success-text);
 }
 
 .cell--p0 {
-  background: #f1f5f9;
-  color: #475569;
+  background: var(--app-surface-muted);
+  color: var(--app-text-muted);
 }
 
 .cell--m1 {
-  background: #fef3c7;
-  color: #b45309;
+  background: var(--app-warn-badge-bg);
+  color: var(--app-warn-text);
 }
 
 .cell--m2 {
-  background: #fee2e2;
-  color: #b91c1c;
+  background: var(--app-danger-bg);
+  color: var(--app-danger-text);
 }
 
 .cell--total {

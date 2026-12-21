@@ -59,8 +59,8 @@ function onBack() {
   gap: var(--app-space-sm);
   min-height: var(--app-header-h);
   padding: var(--app-space-sm) var(--app-space-lg);
-  background: rgba(244, 241, 235, 0.92);
-  backdrop-filter: blur(8px);
+  background: var(--app-header-bg);
+  color: var(--app-header-text);
   border-bottom: 1px solid var(--app-border);
 }
 
@@ -88,13 +88,13 @@ function onBack() {
 .subtitle {
   margin: 0.125rem 0 0;
   font-size: 0.75rem;
-  color: var(--app-text-muted);
+  color: var(--app-header-muted);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .back-btn {
-  color: var(--app-text);
+  color: var(--app-header-text);
 }
 </style>

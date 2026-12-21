@@ -113,8 +113,8 @@ onMounted(() => {
   gap: 0.375rem;
   justify-items: center;
   text-align: center;
-  background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
-  border-color: #fde68a;
+  background: var(--app-warn-bg);
+  border-color: var(--app-warn-border);
 }
 
 .hero-badge {
@@ -122,7 +122,7 @@ onMounted(() => {
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  color: #92400e;
+  color: var(--app-warn-text);
 }
 
 .hero-series {

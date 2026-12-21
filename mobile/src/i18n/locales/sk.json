@@ -620,6 +620,7 @@
       "title": "Prepojený hráč",
       "hint": "Váš účet je prepojený s týmto hráčom. História zápasov a štatistiky zostávajú dostupné v aplikácii."
     },
+    "appearance": { "title": "Vzhľad", "system": "Auto", "light": "Svetlý", "dark": "Tmavý" },
     "unlinked": {
       "title": "Nájsť existujúceho hráča",
       "hint": "Ak ste boli už pridaní do zápasu bez vytvorenia účtu, môžete tohto hráča prepojiť so svojím účtom.",

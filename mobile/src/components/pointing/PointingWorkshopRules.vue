@@ -101,7 +101,7 @@ const { t } = useI18n()
   justify-content: center;
   padding: var(--app-space-sm);
   border-radius: var(--app-radius);
-  background: #fff;
+  background: var(--app-surface);
   border: 1px solid var(--app-border);
 }
 

@@ -624,7 +624,7 @@ function scoreText(match: TournamentMatch): string {
 
 .match--mine {
   border-color: #2563eb;
-  background: #e8f1fb;
+  background: var(--app-primary-soft);
 }
 
 .line {
@@ -734,7 +734,7 @@ function scoreText(match: TournamentMatch): string {
   min-height: 2.5rem;
   border: 1px solid var(--app-border);
   border-radius: var(--app-radius-sm);
-  background: white;
+  background: var(--app-surface);
   color: var(--app-text);
   color-scheme: light;
   font: inherit;

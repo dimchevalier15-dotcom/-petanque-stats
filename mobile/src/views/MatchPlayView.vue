@@ -1413,23 +1413,6 @@ onMounted(async () => {
 
 <style scoped>
 .play {
-  --play-team-a: #15803d;
-  --play-team-a-soft: #ecfdf3;
-  --play-team-a-border: #86efac;
-  --play-team-b: #1d4ed8;
-  --play-team-b-soft: #eff6ff;
-  --play-team-b-border: #93c5fd;
-  --play-note-bad: #b91c1c;
-  --play-note-bad-bg: #fef2f2;
-  --play-note-warn: #c2410c;
-  --play-note-warn-bg: #fff7ed;
-  --play-note-neutral: #52525b;
-  --play-note-neutral-bg: #f4f4f5;
-  --play-note-good: #15803d;
-  --play-note-good-bg: #ecfdf3;
-  --play-note-great: #1d4ed8;
-  --play-note-great-bg: #eff6ff;
-
   max-width: var(--app-page-max);
   width: 100%;
   margin: 0 auto;
@@ -1441,7 +1424,7 @@ onMounted(async () => {
   padding: var(--app-space-sm) var(--app-space-sm) var(--app-space-sm);
   overflow: hidden;
   background:
-    radial-gradient(circle at 0% 0%, rgba(31, 107, 88, 0.07), transparent 38%),
+    radial-gradient(circle at 0% 0%, rgba(47, 91, 234, 0.07), transparent 38%),
     radial-gradient(circle at 100% 0%, rgba(184, 146, 58, 0.06), transparent 34%),
     var(--app-bg);
 }
@@ -1675,7 +1658,7 @@ onMounted(async () => {
 .role-chip {
   border: 1px solid var(--app-border);
   border-radius: 999px;
-  background: #fff;
+  background: var(--app-surface);
   padding: 0.1875rem 0.5rem;
   display: inline-flex;
   align-items: center;
@@ -1913,7 +1896,7 @@ onMounted(async () => {
   color: var(--app-primary);
   text-decoration: underline;
   text-underline-offset: 0.18em;
-  text-decoration-color: rgba(31, 107, 88, 0.35);
+  text-decoration-color: rgba(47, 91, 234, 0.35);
 }
 
 .player-name:disabled {
@@ -1959,7 +1942,7 @@ onMounted(async () => {
 .balls :deep(.ball--empty.p-button:not(:disabled)) {
   border-color: var(--app-primary);
   background: var(--app-primary-soft);
-  box-shadow: 0 0 0 2px rgba(31, 107, 88, 0.12);
+  box-shadow: 0 0 0 2px rgba(47, 91, 234, 0.12);
 }
 
 .balls :deep(.ball.p-button:disabled) {
@@ -1970,19 +1953,19 @@ onMounted(async () => {
 
 .balls :deep(.ball.p-button.p-button-danger) {
   background: var(--play-note-bad-bg);
-  border-color: #fca5a5;
+  border-color: var(--app-danger-border);
   color: var(--play-note-bad);
 }
 
 .balls :deep(.ball.p-button.p-button-warn) {
   background: var(--play-note-warn-bg);
-  border-color: #fdba74;
+  border-color: var(--app-warn-border);
   color: var(--play-note-warn);
 }
 
 .balls :deep(.ball.p-button.p-button-secondary) {
   background: var(--play-note-neutral-bg);
-  border-color: #d4d4d8;
+  border-color: var(--app-border-strong);
   color: var(--play-note-neutral);
 }
 

@@ -252,7 +252,7 @@ onMounted(async () => {
 .shared-summary-lang-switcher :deep(.lang-switcher) {
   box-shadow: none;
   border-color: var(--app-border);
-  background: rgba(255, 255, 255, 0.72);
+  background: color-mix(in srgb, var(--app-surface) 72%, transparent);
 }
 
 .shared-summary-state {
@@ -276,13 +276,13 @@ onMounted(async () => {
 }
 
 .hero-a {
-  border-color: #bbf7d0;
-  background: linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 100%);
+  border-color: var(--app-success-border);
+  background: var(--app-success-bg);
 }
 
 .hero-b {
-  border-color: #bfdbfe;
-  background: linear-gradient(135deg, #eff6ff 0%, #eef2ff 100%);
+  border-color: var(--app-info-border);
+  background: var(--app-info-bg);
 }
 
 .winner-badge {
@@ -354,7 +354,7 @@ onMounted(async () => {
 
 .panel.notice {
   border-style: dashed;
-  background: #fafafa;
+  background: var(--app-surface-muted);
 }
 
 .notice-title {

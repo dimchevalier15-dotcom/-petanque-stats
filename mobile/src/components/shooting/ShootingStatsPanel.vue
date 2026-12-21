@@ -335,7 +335,7 @@ defineExpose({ reload: load })
   min-height: 2.25rem;
   border: 1px solid var(--app-border);
   border-radius: var(--app-radius-sm);
-  background: #fff;
+  background: var(--app-surface);
   font: inherit;
   font-size: 0.8125rem;
   font-weight: 600;
@@ -406,13 +406,13 @@ defineExpose({ reload: load })
 }
 
 .kpi-card.best {
-  background: #fffbeb;
-  border-color: #fde68a;
+  background: var(--app-warn-bg);
+  border-color: var(--app-warn-border);
 }
 
 .kpi-card.avg {
-  background: #f0fdf4;
-  border-color: #bbf7d0;
+  background: var(--app-success-bg);
+  border-color: var(--app-success-border);
 }
 
 .kpi-label {
@@ -429,8 +429,8 @@ defineExpose({ reload: load })
 }
 
 .hero-card {
-  border: 1px solid #c7e8dc;
-  background: linear-gradient(135deg, #f0fdf9 0%, #ecfdf5 100%);
+  border: 1px solid var(--app-success-border);
+  background: var(--app-success-bg);
   border-radius: 12px;
   padding: 1rem;
   display: grid;
@@ -471,13 +471,13 @@ defineExpose({ reload: load })
 }
 
 .insight-card.strength {
-  background: #f0fdf4;
-  border-color: #bbf7d0;
+  background: var(--app-success-bg);
+  border-color: var(--app-success-border);
 }
 
 .insight-card.weakness {
-  background: #fff7ed;
-  border-color: #fed7aa;
+  background: var(--app-warn-bg);
+  border-color: var(--app-warn-border);
 }
 
 .insight-badge {
@@ -536,13 +536,13 @@ defineExpose({ reload: load })
 }
 
 .pill.best {
-  background: #dcfce7;
-  color: #166534;
+  background: var(--app-success-badge-bg);
+  color: var(--app-success-text);
 }
 
 .pill.weak {
-  background: #ffedd5;
-  color: #9a3412;
+  background: var(--app-warn-badge-bg);
+  color: var(--app-warn-text);
 }
 
 .result-breakdown {
