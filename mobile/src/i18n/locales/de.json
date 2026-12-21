@@ -2502,6 +2502,8 @@
       "in_progress": "Im Gange",
       "closed": "Geschlossen",
       "fictional": "Fiktiv",
+      "composition": "Aufstellung",
+      "compositionHint": "Aufstellung von {team} anzeigen",
       "pending": "Gewinner {round} {slot}",
       "rounds": {
         "round_of_32": "Sechzehntelfinale",

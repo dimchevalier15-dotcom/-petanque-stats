@@ -74,7 +74,11 @@
             </td>
             <td class="col-team">
               <span class="team-cell">
-                <span class="team-name">{{ row.teamName }}</span>
+                <TournamentTeamCompositionHint
+                  compact
+                  :label="row.teamName"
+                  :players="rowPlayers(row)"
+                />
                 <span
                   v-if="row.qualifiedForPlayoffs"
                   class="qual-dot"
@@ -102,10 +106,16 @@ import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import type { TournamentDetail } from "../../models/TournamentDetail";
 import {
-	emptyTournamentRanking,
 	type TournamentRanking,
 	type TournamentStanding,
+	emptyTournamentRanking,
 } from "../../models/TournamentStanding";
+import type {
+	TournamentTeam,
+	TournamentTeamPlayer,
+} from "../../models/TournamentTeam";
+import { tournamentTeamPlayers } from "../../utils/tournamentMatchSideName";
+import TournamentTeamCompositionHint from "./TournamentTeamCompositionHint.vue";
 
 type RankingStage = TournamentDetail["stages"][number];
 
@@ -113,6 +123,8 @@ const props = defineProps<{
 	ranking: TournamentRanking;
 	format?: string;
 	stages?: RankingStage[];
+	teams?: TournamentTeam[];
+	meleePlayers?: TournamentTeamPlayer[];
 }>();
 
 const { t, te } = useI18n();
@@ -136,14 +148,11 @@ const groupHint = computed(() =>
 );
 const activeGroup = ref(ranking.value.groups[0]?.number ?? 1);
 
-watch(
-	stageTabs,
-	(stages) => {
-		if (!stages.some((stage) => stage.id === activeStageId.value)) {
-			activeStageId.value = preferredStageId(stages);
-		}
-	},
-);
+watch(stageTabs, (stages) => {
+	if (!stages.some((stage) => stage.id === activeStageId.value)) {
+		activeStageId.value = preferredStageId(stages);
+	}
+});
 
 watch(
 	() => ranking.value.groups,
@@ -167,7 +176,9 @@ const visibleRows = computed((): TournamentStanding[] => {
 function preferredStageId(stages: RankingStage[]): number | null {
 	const current = [...stages]
 		.reverse()
-		.find((stage) => stage.status === "in_progress" || stage.status === "completed");
+		.find(
+			(stage) => stage.status === "in_progress" || stage.status === "completed",
+		);
 	return current?.id ?? stages[0]?.id ?? null;
 }
 
@@ -205,6 +216,17 @@ function diffClass(value: number): string {
 		return "diff--neg";
 	}
 	return "";
+}
+
+function rowPlayers(row: TournamentStanding): TournamentTeamPlayer[] {
+	const teamPlayers = tournamentTeamPlayers(props.teams ?? [], row.teamId);
+	if (teamPlayers.length > 0) {
+		return teamPlayers;
+	}
+	const player = (props.meleePlayers ?? []).find(
+		(item) => item.id === row.teamId,
+	);
+	return player ? [player] : [];
 }
 </script>
 
@@ -346,7 +368,7 @@ thead th:last-child {
 }
 
 tbody td {
-  padding: 0.22rem 0.05rem;
+  padding: 0.38rem 0.05rem;
   border-bottom: 1px solid var(--app-border);
   text-align: right;
   font-variant-numeric: tabular-nums;
@@ -396,13 +418,13 @@ thead .col-team {
   max-width: 100%;
 }
 
-.team-name {
-  font-weight: 700;
-  font-size: 0.6875rem;
+.team-cell :deep(.team) {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.team-cell :deep(.team-label) {
   color: var(--app-text);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .qual-dot {
@@ -437,7 +459,7 @@ thead .col-team {
   color: var(--app-text);
 }
 
-.row--qualified .col-team .team-name {
+.row--qualified .col-team :deep(.team-label) {
   color: var(--app-primary-dark);
 }
 

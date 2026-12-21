@@ -7,7 +7,11 @@
       :class="{ 'match--mine': match.highlighted, 'match--fictional': match.fictional }"
     >
       <div class="line">
-        <span class="team">{{ sideName(match.team1) }}</span>
+        <TournamentTeamCompositionHint
+          :label="sideName(match.team1)"
+          :player-subtitle="sidePlayerName(match.team1)"
+          :players="sidePlayers(match.team1)"
+        />
         <div class="score-cell">
           <div v-if="showScoreRead(match)" class="score-read">
             <span class="score">{{ scoreText(match) }}</span>
@@ -93,7 +97,12 @@
           </template>
           <span v-else class="score">{{ scoreText(match) }}</span>
         </div>
-        <span class="team team--right">{{ sideName(match.team2) }}</span>
+        <TournamentTeamCompositionHint
+          align="right"
+          :label="sideName(match.team2)"
+          :player-subtitle="sidePlayerName(match.team2)"
+          :players="sidePlayers(match.team2)"
+        />
       </div>
       <div class="meta">
         <span>{{ t('tournaments.matches.lane', { lane: match.laneNumber }) }}</span>
@@ -152,7 +161,12 @@
         >
           <option v-for="team in selectableTeams" :key="team.id" :value="team.id">{{ team.name }}</option>
         </select>
-        <span v-else class="team">{{ teamName(teamId) }}</span>
+        <TournamentTeamCompositionHint
+          v-else
+          :label="teamName(teamId)"
+          :player-subtitle="teamPlayerName(teamId)"
+          :players="teamPlayers(teamId)"
+        />
         <span v-if="roundDay" class="bye-win">{{ t("tournaments.matches.byeWin") }}</span>
       </div>
     </article>
@@ -181,8 +195,18 @@ import type {
 	TournamentMatch,
 	TournamentMatchSide,
 } from "../../models/TournamentDay";
-import type { TournamentTeam } from "../../models/TournamentTeam";
-import { formatTournamentMatchSideName } from "../../utils/tournamentMatchSideName";
+import type {
+	TournamentTeam,
+	TournamentTeamPlayer,
+} from "../../models/TournamentTeam";
+import {
+	formatTournamentMatchSideName,
+	tournamentMatchSideFirstPlayerName,
+	tournamentMatchSidePlayers,
+	tournamentTeamFirstPlayerName,
+	tournamentTeamPlayers,
+} from "../../utils/tournamentMatchSideName";
+import TournamentTeamCompositionHint from "./TournamentTeamCompositionHint.vue";
 
 type EditKind = "score";
 type SavePhase = "idle" | "loading" | "success";
@@ -192,6 +216,7 @@ const SAVE_FEEDBACK_MS = 1800;
 const props = defineProps<{
 	day: TournamentDay;
 	teams: TournamentTeam[];
+	meleePlayers?: TournamentTeamPlayer[];
 	admin: boolean;
 	saveScore: (
 		payload:
@@ -314,6 +339,26 @@ function teamName(teamId: number): string {
 	return props.teams.find((team) => team.id === teamId)?.name ?? String(teamId);
 }
 
+function teamPlayerName(teamId: number): string {
+	return tournamentTeamFirstPlayerName(props.teams, teamId);
+}
+
+function sidePlayerName(side: TournamentMatchSide): string {
+	return tournamentMatchSideFirstPlayerName(side, props.teams);
+}
+
+function teamPlayers(teamId: number): TournamentTeamPlayer[] {
+	return tournamentTeamPlayers(props.teams, teamId);
+}
+
+function sidePlayers(side: TournamentMatchSide): TournamentTeamPlayer[] {
+	return tournamentMatchSidePlayers(
+		side,
+		props.teams,
+		props.meleePlayers ?? [],
+	);
+}
+
 function byesDirty(): boolean {
 	const saved = baseByeIds();
 	return (
@@ -328,7 +373,9 @@ function onByeChange(index: number, teamId: number): void {
 	if (teamId === previous) {
 		return;
 	}
-	const otherIndex = byeDraft.value.findIndex((id, i) => i !== index && id === teamId);
+	const otherIndex = byeDraft.value.findIndex(
+		(id, i) => i !== index && id === teamId,
+	);
 	if (otherIndex >= 0) {
 		byeDraft.value[otherIndex] = previous;
 	}
@@ -504,7 +551,9 @@ async function submitDay(): Promise<void> {
 	const ok = await props.saveDay({
 		dayId: props.day.id,
 		matches,
-		...(roundDay.value && byesDirty() ? { byeTeamIds: [...byeDraft.value] } : {}),
+		...(roundDay.value && byesDirty()
+			? { byeTeamIds: [...byeDraft.value] }
+			: {}),
 	});
 	if (!ok) {
 		dayPhase.value = "idle";
@@ -583,15 +632,6 @@ function scoreText(match: TournamentMatch): string {
   grid-template-columns: 1fr auto 1fr;
   gap: 0.4rem;
   align-items: center;
-}
-
-.team {
-  font-weight: 700;
-  font-size: 0.9rem;
-}
-
-.team--right {
-  text-align: right;
 }
 
 .score-cell {

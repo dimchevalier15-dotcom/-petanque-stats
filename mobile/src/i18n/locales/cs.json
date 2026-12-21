@@ -2502,6 +2502,8 @@
       "in_progress": "Probíhá",
       "closed": "ZAVŘENO",
       "fictional": "Smyšlený",
+      "composition": "Sestava",
+      "compositionHint": "Zobrazit sestavu týmu {team}",
       "pending": "Vítěz {round} {slot}",
       "rounds": {
         "round_of_32": "Šestnáctifinále",

@@ -2440,6 +2440,8 @@
       "in_progress": "Prebieha",
       "closed": "Uzavretý",
       "fictional": "Fiktívny",
+      "composition": "Zostava",
+      "compositionHint": "Zobraziť zostavu tímu {team}",
       "pending": "Víťaz {round} {slot}",
       "rounds": {
         "round_of_32": "Šestnásťfinále",

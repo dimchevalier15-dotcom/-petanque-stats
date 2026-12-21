@@ -2474,6 +2474,8 @@
       "in_progress": "In progress",
       "closed": "Closed",
       "fictional": "Fictional",
+      "composition": "Line-up",
+      "compositionHint": "Show the line-up of {team}",
       "pending": "Winner {round} {slot}",
       "rounds": {
         "round_of_32": "Round of 32",

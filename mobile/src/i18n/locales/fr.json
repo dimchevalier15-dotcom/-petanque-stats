@@ -2499,6 +2499,8 @@
       "in_progress": "En cours",
       "closed": "Clôturée",
       "fictional": "Fictif",
+      "composition": "Composition",
+      "compositionHint": "Voir la composition de {team}",
       "pending": "Vainqueur {round} {slot}",
       "rounds": {
         "round_of_32": "Seizièmes de finale",

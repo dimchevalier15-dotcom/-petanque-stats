@@ -11,6 +11,7 @@
     <DayMatches
       :day="day"
       :teams="teams"
+      :melee-players="meleePlayers"
       :admin="admin"
       :save-score="saveScore"
       :save-day="saveDay"
@@ -49,7 +50,10 @@ import Button from "primevue/button";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import type { TournamentDay } from "../../models/TournamentDay";
-import type { TournamentTeam, TournamentTeamPlayer } from "../../models/TournamentTeam";
+import type {
+	TournamentTeam,
+	TournamentTeamPlayer,
+} from "../../models/TournamentTeam";
 import DayMatches from "./TournamentDayMatches.vue";
 
 const props = defineProps<{
@@ -91,7 +95,9 @@ function teamName(teamId: number): string {
 }
 
 function playerName(playerId: number): string {
-	const player = (props.meleePlayers ?? []).find((item) => item.id === playerId);
+	const player = (props.meleePlayers ?? []).find(
+		(item) => item.id === playerId,
+	);
 	if (!player) {
 		return String(playerId);
 	}
@@ -99,16 +105,26 @@ function playerName(playerId: number): string {
 	return name !== "" ? name : player.nickname || String(playerId);
 }
 
-const exemptNames = computed(() => (props.day.exemptTeamIds ?? []).map(teamName));
+const exemptNames = computed(() =>
+	(props.day.exemptTeamIds ?? []).map(teamName),
+);
 const restingNames = computed(() => {
 	if (props.day.phase === "melee") {
 		return (props.day.byeTeamIds ?? []).map(playerName);
 	}
-	return props.day.bracketKey === "slovak-rr" ? (props.day.byeTeamIds ?? []).map(teamName) : [];
+	return props.day.bracketKey === "slovak-rr"
+		? (props.day.byeTeamIds ?? []).map(teamName)
+		: [];
 });
 const branchLabel = computed(() => {
 	const key = props.day.bracketKey;
-	if (!key || key === "R" || key.startsWith("ko-") || key.startsWith("playoff-") || key.startsWith("slovak")) {
+	if (
+		!key ||
+		key === "R" ||
+		key.startsWith("ko-") ||
+		key.startsWith("playoff-") ||
+		key.startsWith("slovak")
+	) {
 		return "";
 	}
 	return key

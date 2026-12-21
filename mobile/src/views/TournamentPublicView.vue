@@ -38,48 +38,54 @@
         :ranking="detail.ranking"
         :format="detail.format"
         :stages="detail.stages"
+        :teams="detail.teams"
+        :melee-players="detail.meleePlayers"
       />
     </template>
   </AppPage>
 </template>
 
 <script setup lang="ts">
-import Message from 'primevue/message'
-import SelectButton from 'primevue/selectbutton'
-import { computed, ref, watch } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { useRoute } from 'vue-router'
-import AppPage from '../components/layout/AppPage.vue'
-import PageHeader from '../components/layout/PageHeader.vue'
-import TournamentMatchesPanel from '../components/tournament/TournamentMatchesPanel.vue'
-import TournamentOverview from '../components/tournament/TournamentOverview.vue'
-import TournamentRankingPanel from '../components/tournament/TournamentRankingPanel.vue'
-import { useTournamentPublicPolling } from '../composables/useTournamentPublicPolling'
-import { formatHasRanking } from '../models/TournamentFormat'
+import Message from "primevue/message";
+import SelectButton from "primevue/selectbutton";
+import { computed, ref, watch } from "vue";
+import { useI18n } from "vue-i18n";
+import { useRoute } from "vue-router";
+import AppPage from "../components/layout/AppPage.vue";
+import PageHeader from "../components/layout/PageHeader.vue";
+import TournamentMatchesPanel from "../components/tournament/TournamentMatchesPanel.vue";
+import TournamentOverview from "../components/tournament/TournamentOverview.vue";
+import TournamentRankingPanel from "../components/tournament/TournamentRankingPanel.vue";
+import { useTournamentPublicPolling } from "../composables/useTournamentPublicPolling";
+import { formatHasRanking } from "../models/TournamentFormat";
 
-const { t } = useI18n()
-const route = useRoute()
-const publicUuid = String(route.params.uuid)
-const tab = ref('matches')
+const { t } = useI18n();
+const route = useRoute();
+const publicUuid = String(route.params.uuid);
+const tab = ref("matches");
 
-const { detail, loading, notFound, error } = useTournamentPublicPolling(publicUuid)
+const { detail, loading, notFound, error } =
+	useTournamentPublicPolling(publicUuid);
 
 const tabs = computed(() => {
-  const items = [{ label: t('tournaments.tabs.matches'), value: 'matches' }]
-  if (detail.value && (detail.value.stages.length > 0 || formatHasRanking(detail.value.format))) {
-    items.push({ label: t('tournaments.tabs.ranking'), value: 'ranking' })
-  }
-  return items
-})
+	const items = [{ label: t("tournaments.tabs.matches"), value: "matches" }];
+	if (
+		detail.value &&
+		(detail.value.stages.length > 0 || formatHasRanking(detail.value.format))
+	) {
+		items.push({ label: t("tournaments.tabs.ranking"), value: "ranking" });
+	}
+	return items;
+});
 
 watch(tabs, (items) => {
-  if (!items.some((item) => item.value === tab.value)) {
-    tab.value = 'matches'
-  }
-})
+	if (!items.some((item) => item.value === tab.value)) {
+		tab.value = "matches";
+	}
+});
 
 async function noopSave(): Promise<boolean> {
-  return false
+	return false;
 }
 
 async function noopDeleteDay(): Promise<void> {}

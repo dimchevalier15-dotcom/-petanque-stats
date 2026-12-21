@@ -36,6 +36,8 @@
         :ranking="detail.ranking"
         :format="detail.format"
         :stages="detail.stages"
+        :teams="detail.teams"
+        :melee-players="detail.meleePlayers"
       />
       <TournamentAdminPanel
         v-else
@@ -57,8 +59,8 @@ import { useRoute } from "vue-router";
 import AppPage from "../components/layout/AppPage.vue";
 import PageHeader from "../components/layout/PageHeader.vue";
 import TournamentAdminPanel from "../components/tournament/TournamentAdminPanel.vue";
-import TournamentOverview from "../components/tournament/TournamentOverview.vue";
 import TournamentMatchesPanel from "../components/tournament/TournamentMatchesPanel.vue";
+import TournamentOverview from "../components/tournament/TournamentOverview.vue";
 import TournamentRankingPanel from "../components/tournament/TournamentRankingPanel.vue";
 import type { TournamentDetail } from "../models/TournamentDetail";
 import { formatHasRanking } from "../models/TournamentFormat";
@@ -75,7 +77,10 @@ const revision = ref(0);
 
 const tabs = computed(() => {
 	const items = [{ label: t("tournaments.tabs.matches"), value: "matches" }];
-	if (detail.value && (detail.value.stages.length > 0 || formatHasRanking(detail.value.format))) {
+	if (
+		detail.value &&
+		(detail.value.stages.length > 0 || formatHasRanking(detail.value.format))
+	) {
 		items.push({ label: t("tournaments.tabs.ranking"), value: "ranking" });
 	}
 	if (detail.value?.viewerIsAdmin) {
