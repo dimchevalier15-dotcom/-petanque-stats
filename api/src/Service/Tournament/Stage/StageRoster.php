@@ -11,6 +11,7 @@ use App\Enum\StageDistribution;
 use App\Enum\TournamentSystem;
 use App\Repository\TournamentStageEntryRepository;
 use App\Repository\TournamentTeamRepository;
+use App\Service\Tournament\CrossGroupSeeding;
 use App\Service\Tournament\SlovakMastersDistribution;
 use App\Service\Tournament\TournamentRuleException;
 use Doctrine\ORM\EntityManagerInterface;
@@ -22,6 +23,7 @@ final class StageRoster
         private TournamentTeamRepository $teams,
         private TournamentStageEntryRepository $entries,
         private SlovakMastersDistribution $distribution,
+        private CrossGroupSeeding $crossGroups,
     ) {
     }
 
@@ -91,6 +93,33 @@ final class StageRoster
         }
 
         return $ids;
+    }
+
+    /**
+     * Bracket order for the opening knockout round.
+     * Two qualifiers from the same group are kept in opposite halves.
+     *
+     * @return list<int>
+     */
+    public function bracketIds(TournamentStage $stage): array
+    {
+        $entries = $this->entries($stage);
+        usort($entries, static fn (TournamentStageEntry $left, TournamentStageEntry $right): int => $left->getSeedRank() <=> $right->getSeedRank());
+        $groups = [];
+        foreach ($entries as $entry) {
+            $groups[$entry->getGroupNumber()][] = (int) $entry->getTeam()->getId();
+        }
+        ksort($groups);
+        if (count($groups) < 2) {
+            return $this->seededIds($stage);
+        }
+        foreach ($groups as $teamIds) {
+            if (count($teamIds) !== 2) {
+                return $this->seededIds($stage);
+            }
+        }
+
+        return $this->crossGroups->order(array_values($groups));
     }
 
     /**

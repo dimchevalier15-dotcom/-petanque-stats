@@ -38,8 +38,8 @@ final class DoubleEliminationStageEngine implements StageEngine
     {
         $days = $this->keyedDays($stage);
         if ($days === []) {
-            $order = $this->roster->seededIds($stage);
-            $first = $this->draw->firstRound($order);
+            $order = $this->roster->bracketIds($stage);
+            $first = $this->draw->opening($order);
             $this->writer->persist(
                 $stage,
                 $this->roster->teams($stage),
@@ -175,7 +175,9 @@ final class DoubleEliminationStageEngine implements StageEngine
         if ($winners === null) {
             return false;
         }
-        $advancers = $this->draw->advancers($winners, $last->getByeTeamIds());
+        $advancers = $last->getBracketKey() === 'wb-1'
+            ? $this->draw->advanceOpening($this->draw->opening($this->roster->bracketIds($stage))['slots'], $winners)
+            : $this->draw->advancers($winners, $last->getByeTeamIds());
         if (count($advancers) < 2) {
             return false;
         }

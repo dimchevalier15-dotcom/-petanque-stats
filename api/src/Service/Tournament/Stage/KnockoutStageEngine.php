@@ -40,8 +40,8 @@ final class KnockoutStageEngine implements StageEngine
         $days = $this->writer->days($stage);
         $teams = $this->roster->teams($stage);
         if ($days === []) {
-            $order = $this->roster->seededIds($stage);
-            $first = $this->draw->firstRound($order);
+            $order = $this->roster->bracketIds($stage);
+            $first = $this->draw->opening($order);
             $this->writer->persist(
                 $stage,
                 $teams,
@@ -64,7 +64,9 @@ final class KnockoutStageEngine implements StageEngine
         if ($winners === null) {
             throw new TournamentRuleException('round_not_ready', 'Score every match of the current round before generating the next one.', 422);
         }
-        $advancers = $this->draw->advancers($winners, $last->getByeTeamIds());
+        $advancers = count($days) === 1
+            ? $this->draw->advanceOpening($this->draw->opening($this->roster->bracketIds($stage))['slots'], $winners)
+            : $this->draw->advancers($winners, $last->getByeTeamIds());
         if (count($advancers) < 2) {
             throw new TournamentRuleException('tournament_complete', 'The knockout bracket is complete.', 422);
         }

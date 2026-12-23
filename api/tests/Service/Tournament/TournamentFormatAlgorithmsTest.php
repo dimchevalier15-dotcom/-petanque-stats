@@ -115,14 +115,37 @@ final class TournamentFormatAlgorithmsTest extends TestCase
     {
         $draw = new KnockoutDraw();
         foreach ([4 => 0, 8 => 0, 16 => 0, 12 => 4] as $teams => $byes) {
-            $round = $draw->firstRound(range(1, $teams));
+            $round = $draw->opening(range(1, $teams));
             self::assertCount($byes, $round['byes']);
             self::assertCount(($teams - $byes) / 2, $round['pairs']);
         }
-        $first = $draw->firstRound(range(1, 12));
-        $advancers = $draw->advancers([101, 102, 103, 104], $first['byes']);
+        $first = $draw->opening(range(1, 12));
+        $advancers = $draw->advanceOpening($first['slots'], [101, 102, 103, 104, 105, 106, 107, 108]);
         self::assertCount(8, $advancers);
         self::assertSame($draw->nextPowerOfTwo(12), 16);
+    }
+
+    public function testTwoQualifiersFromTheSameGroupStayInOppositeHalves(): void
+    {
+        $cross = new \App\Service\Tournament\CrossGroupSeeding();
+        $draw = new KnockoutDraw();
+        $order = $cross->order([[11, 21], [12, 22], [13, 23], [14, 24]]);
+        $pairs = $draw->opening($order)['pairs'];
+
+        self::assertSame([[11, 23], [14, 22], [12, 24], [13, 21]], $pairs);
+        self::assertSame([[11, 22], [12, 21]], $draw->opening($cross->order([[11, 21], [12, 22]]))['pairs']);
+    }
+
+    public function testOpeningKnockoutCrossesGroupSeeds(): void
+    {
+        $draw = new KnockoutDraw();
+
+        self::assertSame([[1, 4], [2, 3]], $draw->opening([1, 2, 3, 4])['pairs']);
+        self::assertSame([[1, 8], [4, 5], [2, 7], [3, 6]], $draw->opening([1, 2, 3, 4, 5, 6, 7, 8])['pairs']);
+        $six = $draw->opening([1, 2, 3, 4, 5, 6]);
+        self::assertSame([1, 2], $six['byes']);
+        self::assertSame([[4, 5], [3, 6]], $six['pairs']);
+        self::assertSame([1, 2], $draw->advanceOpening($draw->opening([1, 2, 3, 4])['slots'], [1, 2]));
     }
 
     public function testFullRankingChoosesClassicOrCadrage(): void

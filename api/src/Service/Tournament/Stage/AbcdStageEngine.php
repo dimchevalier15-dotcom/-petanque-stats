@@ -9,6 +9,7 @@ use App\Entity\TournamentDay;
 use App\Entity\TournamentStage;
 use App\Enum\TournamentSystem;
 use App\Service\Tournament\FullRankingRound;
+use App\Service\Tournament\KnockoutDraw;
 use App\Service\Tournament\TournamentRuleException;
 
 final class AbcdStageEngine implements StageEngine
@@ -18,6 +19,7 @@ final class AbcdStageEngine implements StageEngine
         private StageRoundWriter $writer,
         private StageRankingFactory $rankingFactory,
         private FullRankingRound $fullRanking,
+        private KnockoutDraw $draw,
     ) {
     }
 
@@ -34,7 +36,7 @@ final class AbcdStageEngine implements StageEngine
     public function generateNext(TournamentStage $stage): void
     {
         $days = $this->keyedDays($stage);
-        $root = isset($days['R']) ? $days['R']->getDrawOrder() : $this->roster->seededIds($stage);
+        $root = isset($days['R']) ? $days['R']->getDrawOrder() : $this->openingOrder($stage);
         $created = 0;
         $nextNumber = count($this->writer->days($stage)) + 1;
         $this->materialize($stage, $days, 'R', $root, 1, $created, $nextNumber);
@@ -81,6 +83,26 @@ final class AbcdStageEngine implements StageEngine
         }
 
         return $qualified;
+    }
+
+    /**
+     * @return list<int>
+     */
+    private function openingOrder(TournamentStage $stage): array
+    {
+        $seeded = $this->roster->bracketIds($stage);
+        $shape = $this->fullRanking->describe(count($seeded));
+        if ($shape['kind'] === 'cadrage') {
+            return $seeded;
+        }
+        $order = [];
+        foreach ($this->draw->opening($seeded)['slots'] as $teamId) {
+            if ($teamId !== null) {
+                $order[] = $teamId;
+            }
+        }
+
+        return $order;
     }
 
     /**

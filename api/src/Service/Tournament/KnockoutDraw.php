@@ -6,7 +6,47 @@ namespace App\Service\Tournament;
 
 final class KnockoutDraw
 {
+    public function __construct(private PlayoffSeeding $seeding = new PlayoffSeeding())
+    {
+    }
+
     /**
+     * First round of a seeded field. Best seeds meet the weakest, and the top seeds
+     * receive the byes when the field is not a power of two.
+     *
+     * @param list<int> $seededTeamIds best seed first
+     * @return array{pairs: list<array{0: int, 1: int}>, byes: list<int>, slots: list<int|null>}
+     */
+    public function opening(array $seededTeamIds): array
+    {
+        $count = count($seededTeamIds);
+        $size = $this->nextPowerOfTwo(max(2, $count));
+        $slots = [];
+        foreach ($this->seeding->seedOrder($size) as $seed) {
+            $slots[] = $seed <= $count ? $seededTeamIds[$seed - 1] : null;
+        }
+        $pairs = [];
+        $byes = [];
+        for ($index = 0; $index < $size; $index += 2) {
+            $home = $slots[$index];
+            $away = $slots[$index + 1];
+            if ($home !== null && $away !== null) {
+                $pairs[] = [$home, $away];
+            } elseif ($home !== null || $away !== null) {
+                $byes[] = $home ?? $away;
+            }
+        }
+
+        return [
+            'pairs' => $pairs,
+            'byes' => $byes,
+            'slots' => $slots,
+        ];
+    }
+
+    /**
+     * Later rounds keep the bracket order already produced by the previous round.
+     *
      * @param list<int> $orderedTeamIds
      * @return array{pairs: list<array{0: int, 1: int}>, byes: list<int>}
      */
@@ -25,6 +65,32 @@ final class KnockoutDraw
             'pairs' => $pairs,
             'byes' => array_values(array_slice($orderedTeamIds, $playingCount)),
         ];
+    }
+
+    /**
+     * @param list<int|null> $slots
+     * @param list<int> $winners
+     * @return list<int>
+     */
+    public function advanceOpening(array $slots, array $winners): array
+    {
+        $advancers = [];
+        $winnerIndex = 0;
+        $slotCount = count($slots);
+        for ($index = 0; $index < $slotCount; $index += 2) {
+            $home = $slots[$index];
+            $away = $slots[$index + 1];
+            if ($home !== null && $away !== null) {
+                $advancers[] = $winners[$winnerIndex];
+                ++$winnerIndex;
+                continue;
+            }
+            if ($home !== null || $away !== null) {
+                $advancers[] = $home ?? $away;
+            }
+        }
+
+        return $advancers;
     }
 
     /**
