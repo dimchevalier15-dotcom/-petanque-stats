@@ -117,6 +117,10 @@
             </label>
             <p class="hint">{{ t('tournaments.createFlow.mastersHint') }}</p>
           </template>
+          <label v-if="stage.system === 'knockout'" class="app-field check">
+            <input v-model="stage.thirdPlaceMatch" type="checkbox" />
+            <span>{{ t('tournaments.createFlow.thirdPlaceMatch') }}</span>
+          </label>
           <template v-if="stage.system === 'melee' || stage.system === 'super_melee'">
             <label class="app-field">
               <span>{{ t('tournaments.createFlow.meleeTeamSize') }}</span>
@@ -566,6 +570,12 @@ async function onSubmit(): Promise<void> {
   padding: var(--app-space-md);
   border-radius: var(--app-radius-sm);
   background: var(--app-surface-muted);
+}
+
+.check {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
 }
 
 .hint,

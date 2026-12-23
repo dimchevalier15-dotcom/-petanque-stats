@@ -7,7 +7,7 @@ namespace App\Service\Tournament;
 /**
  * Group assignment for Slovak Masters.
  * Fixed seeding walks forward then backward through the groups (the 16-team table is that walk for two groups).
- * A higher seeding stays ahead. Equal seeding, including teams left at 0, is drawn at random.
+ * Seed 1 stays ahead of seed 2. Only a seeding above 0 counts. Equal seeds, and teams left at 0 or without a seeding, are drawn at random.
  */
 final class SlovakMastersDistribution
 {
@@ -17,17 +17,22 @@ final class SlovakMastersDistribution
      */
     public function rankIds(array $entries): array
     {
-        $groups = [];
+        $seeded = [];
+        $unseeded = [];
         foreach ($entries as $entry) {
-            $groups[$entry['seeding']][] = $entry['id'];
+            if ($entry['seeding'] > 0) {
+                $seeded[$entry['seeding']][] = $entry['id'];
+                continue;
+            }
+            $unseeded[] = $entry['id'];
         }
-        krsort($groups);
+        ksort($seeded);
         $ids = [];
-        foreach ($groups as $teamIds) {
+        foreach ($seeded as $teamIds) {
             $ids = [...$ids, ...$this->shuffled($teamIds)];
         }
 
-        return $ids;
+        return [...$ids, ...$this->shuffled($unseeded)];
     }
 
     /**

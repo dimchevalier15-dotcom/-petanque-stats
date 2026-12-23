@@ -331,6 +331,11 @@ final class TournamentViewFactory
                 if ($left->highlighted !== $right->highlighted) {
                     return $left->highlighted ? -1 : 1;
                 }
+                $leftThird = $left->playoffRound === 'third_place';
+                $rightThird = $right->playoffRound === 'third_place';
+                if ($leftThird !== $rightThird) {
+                    return $leftThird ? 1 : -1;
+                }
 
                 return [$left->wave, $left->laneNumber] <=> [$right->wave, $right->laneNumber];
             });

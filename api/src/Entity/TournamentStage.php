@@ -95,6 +95,13 @@ class TournamentStage
         return is_numeric($value) ? (int) $value : $default;
     }
 
+    public function boolSetting(string $key, bool $default = false): bool
+    {
+        $value = $this->settings[$key] ?? $default;
+
+        return filter_var($value, FILTER_VALIDATE_BOOLEAN);
+    }
+
     public function stringSetting(string $key, string $default = ''): string
     {
         $value = $this->settings[$key] ?? $default;

@@ -72,18 +72,29 @@ class TournamentTeam
         }
         $labels = [];
         foreach ($players as $player) {
-            $nickname = trim($player->getNickname());
-            if ($nickname !== '') {
-                $labels[] = $nickname;
-                continue;
-            }
-            $fullName = trim($player->getFirstName().' '.$player->getLastName());
-            if ($fullName !== '') {
-                $labels[] = $fullName;
+            $label = self::defaultPlayerLabel($player);
+            if ($label !== '') {
+                $labels[] = $label;
             }
         }
 
         return implode(' / ', $labels);
+    }
+
+    public static function defaultPlayerLabel(Player $player): string
+    {
+        $lastName = trim($player->getLastName());
+        $firstName = trim($player->getFirstName());
+        if ($lastName !== '' && $firstName !== '') {
+            $initial = mb_strtoupper(mb_substr($firstName, 0, 1, 'UTF-8'), 'UTF-8');
+
+            return $lastName.' '.$initial.'.';
+        }
+        if ($lastName !== '') {
+            return $lastName;
+        }
+
+        return $firstName;
     }
 
     public function rename(string $name): void

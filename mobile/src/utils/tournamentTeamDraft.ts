@@ -11,14 +11,19 @@ export function canCommitTeamDraft(
 	);
 }
 
+export function defaultTeamPlayerLabel(player: Player): string {
+	const lastName = player.lastName.trim();
+	const firstName = player.firstName.trim();
+	if (lastName !== "" && firstName !== "") {
+		const initial = Array.from(firstName)[0]?.toLocaleUpperCase("fr") ?? "";
+		return `${lastName} ${initial}.`;
+	}
+	return lastName || firstName;
+}
+
 export function teamNamePlaceholderFromPlayers(players: Player[]): string {
 	return players
-		.map(
-			(player) =>
-				player.nickname ||
-				player.firstName ||
-				`${player.firstName} ${player.lastName}`.trim(),
-		)
+		.map((player) => defaultTeamPlayerLabel(player))
 		.filter((label) => label !== "")
 		.join(" / ");
 }

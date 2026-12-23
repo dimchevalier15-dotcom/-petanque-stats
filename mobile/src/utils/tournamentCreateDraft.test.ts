@@ -46,5 +46,19 @@ describe("stage dropdowns", () => {
 		expect(payload.stages.map((stage) => stage.system)).toEqual(["swiss", "knockout"]);
 		expect(payload.stages[0].settings.rounds).toBe(5);
 		expect(payload.stages[0].settings.qualifiers).toBe(4);
+		expect(payload.stages[1].settings.thirdPlaceMatch).toBe(true);
+	});
+
+	it("sends the third-place match only for a knockout finish", () => {
+		const groupsOnly = readyDraft();
+		expect(tournamentCreatePayload(groupsOnly).stages[0].settings.thirdPlaceMatch).toBeUndefined();
+
+		const draft = applyStageSystem(readyDraft(), 1, "knockout");
+		expect(tournamentCreatePayload(draft).stages[1].settings.thirdPlaceMatch).toBe(true);
+
+		draft.stages[1].thirdPlaceMatch = false;
+		const payload = tournamentCreatePayload(draft);
+		expect(payload.stages.map((stage) => stage.system)).toEqual(["round_robin", "knockout"]);
+		expect(payload.stages[1].settings.thirdPlaceMatch).toBe(false);
 	});
 });

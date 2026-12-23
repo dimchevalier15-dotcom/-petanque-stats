@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Service\Tournament\Stage;
 
 use App\Dto\Response\TournamentRankingResponse;
+use App\Entity\TournamentDay;
 use App\Entity\TournamentStage;
+use App\Entity\TournamentTeam;
 use App\Enum\TournamentPlayoffRound;
 use App\Enum\TournamentSystem;
 use App\Service\Tournament\KnockoutDraw;
@@ -70,8 +72,12 @@ final class KnockoutStageEngine implements StageEngine
         if (count($advancers) < 2) {
             throw new TournamentRuleException('tournament_complete', 'The knockout bracket is complete.', 422);
         }
+        if ($this->isFinalDay($last)) {
+            throw new TournamentRuleException('tournament_complete', 'The knockout bracket is complete.', 422);
+        }
         $next = $this->draw->firstRound($advancers);
-        $this->writer->persist(
+        $round = $this->roundName(count($next['pairs']), count($next['byes']));
+        $day = $this->writer->persist(
             $stage,
             $teams,
             count($days) + 1,
@@ -82,8 +88,9 @@ final class KnockoutStageEngine implements StageEngine
             'ko-'.(count($days) + 1),
             null,
             null,
-            $this->roundName(count($next['pairs']), count($next['byes'])),
+            $round,
         );
+        $this->appendThirdPlace($stage, $day, $last, $teams, $round);
     }
 
     public function isComplete(TournamentStage $stage): bool
@@ -97,6 +104,9 @@ final class KnockoutStageEngine implements StageEngine
         if ($winners === null) {
             return false;
         }
+        if ($this->isFinalDay($last)) {
+            return true;
+        }
 
         return count($this->draw->advancers($winners, $last->getByeTeamIds())) < 2;
     }
@@ -105,14 +115,39 @@ final class KnockoutStageEngine implements StageEngine
     {
         $ids = $this->roster->seededIds($stage);
         $rounds = [];
+        $thirdPlace = null;
         foreach ($this->writer->days($stage) as $day) {
-            $outcomes = $this->writer->outcomes($day);
-            if ($outcomes === null) {
+            $bracket = [];
+            foreach ($this->writer->orderedMatches($day) as $match) {
+                $winner = $match->winnerTeam();
+                $home = $match->getTeam1();
+                $away = $match->getTeam2();
+                if ($match->getPlayoffRound() === TournamentPlayoffRound::THIRD_PLACE) {
+                    if ($winner !== null && $home !== null && $away !== null) {
+                        $loser = $winner->getId() === $home->getId() ? $away : $home;
+                        $thirdPlace = ['winner' => (int) $winner->getId(), 'loser' => (int) $loser->getId()];
+                    }
+                    continue;
+                }
+                if ($winner === null || $home === null || $away === null) {
+                    $bracket = null;
+                    break;
+                }
+                $loser = $winner->getId() === $home->getId() ? $away : $home;
+                $bracket[] = ['winner' => (int) $winner->getId(), 'loser' => (int) $loser->getId()];
+            }
+            if ($bracket === null) {
                 break;
             }
-            $rounds[] = $outcomes;
+            if ($bracket !== []) {
+                $rounds[] = $bracket;
+            }
         }
         $places = $this->places->places($ids, $rounds);
+        if ($thirdPlace !== null) {
+            $places[$thirdPlace['winner']] = 3;
+            $places[$thirdPlace['loser']] = 4;
+        }
         $rows = [];
         foreach ($ids as $teamId) {
             $rows[] = [
@@ -148,5 +183,39 @@ final class KnockoutStageEngine implements StageEngine
         }
 
         return $this->seeding->roundName($pairCount);
+    }
+
+    private function isFinalDay(TournamentDay $day): bool
+    {
+        return $day->getPlayoffRound() === TournamentPlayoffRound::FINAL && $day->getByeTeamIds() === [];
+    }
+
+    /**
+     * @param array<int, TournamentTeam> $teams
+     */
+    private function appendThirdPlace(
+        TournamentStage $stage,
+        TournamentDay $day,
+        TournamentDay $previous,
+        array $teams,
+        ?TournamentPlayoffRound $round,
+    ): void {
+        if ($round !== TournamentPlayoffRound::FINAL || !$stage->boolSetting('thirdPlaceMatch')) {
+            return;
+        }
+        $losers = [];
+        foreach ($this->writer->orderedMatches($previous) as $match) {
+            $winner = $match->winnerTeam();
+            $home = $match->getTeam1();
+            $away = $match->getTeam2();
+            if ($winner === null || $home === null || $away === null) {
+                return;
+            }
+            $losers[] = (int) ($winner->getId() === $home->getId() ? $away->getId() : $home->getId());
+        }
+        if (count($losers) !== 2) {
+            return;
+        }
+        $this->writer->appendMatch($day, $teams, $losers[0], $losers[1], TournamentPlayoffRound::THIRD_PLACE, 2);
     }
 }

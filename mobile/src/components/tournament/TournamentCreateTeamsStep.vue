@@ -6,7 +6,13 @@
       <li v-for="team in teams" :key="team.localId">
         <details class="team-fold app-card" :open="expandedId === team.localId">
           <summary class="team-summary" @click.prevent="toggleExpand(team.localId)">
-            <span class="team-summary-name">{{ displayName(team) }}</span>
+            <span class="team-summary-identity">
+              <span class="team-summary-name">{{ displayName(team) }}</span>
+              <span
+                v-if="showSeeding && formatTournamentSeeding(team.seeding)"
+                class="team-summary-seeding"
+              >{{ formatTournamentSeeding(team.seeding) }}</span>
+            </span>
             <span class="team-summary-meta">{{
               t('tournaments.admin.playerCount', { count: team.players.length })
             }}</span>
@@ -69,6 +75,7 @@ import {
 	newPendingTeamId,
 	rosterPlayerIdsFromPending,
 } from "../../utils/tournamentTeamDraft";
+import { formatTournamentSeeding } from "../../utils/tournamentSeeding";
 import TournamentTeamCreateForm from "./TournamentTeamCreateForm.vue";
 
 const props = withDefaults(
@@ -212,12 +219,24 @@ function removeTeam(localId: string): void {
   display: none;
 }
 
-.team-summary-name {
+.team-summary-identity {
+  display: flex;
+  align-items: baseline;
+  gap: 0.35rem;
   flex: 1;
+  min-width: 0;
+}
+
+.team-summary-name {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.team-summary-seeding {
+  flex-shrink: 0;
+  font-weight: 700;
 }
 
 .team-summary-meta {
@@ -255,7 +274,8 @@ function removeTeam(localId: string): void {
   background: color-mix(in srgb, var(--app-primary-soft) 72%, var(--app-surface));
 }
 
-.team-fold[open] .team-summary-name {
+.team-fold[open] .team-summary-name,
+.team-fold[open] .team-summary-seeding {
   color: var(--app-primary-dark);
 }
 

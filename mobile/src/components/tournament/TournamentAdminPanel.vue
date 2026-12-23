@@ -170,9 +170,14 @@
 
       <details v-for="team in sortedTeams" :key="team.id" class="team-fold app-card">
         <summary class="team-summary">
-          <span class="team-summary-name">{{ team.name }}</span>
+          <span class="team-summary-identity">
+            <span class="team-summary-name">{{ team.name }}</span>
+            <span
+              v-if="!individualRoster && formatTournamentSeeding(team.seeding)"
+              class="team-summary-seeding"
+            >{{ formatTournamentSeeding(team.seeding) }}</span>
+          </span>
           <span class="team-summary-meta">{{ t('tournaments.admin.playerCount', { count: team.players.length }) }}</span>
-          <span v-if="!individualRoster" class="team-summary-meta">{{ t('tournaments.fields.seeding') }} {{ team.seeding ?? 0 }}</span>
           <i class="pi pi-chevron-down team-chevron" aria-hidden="true" />
         </summary>
         <div class="team-body">
@@ -367,6 +372,7 @@ import {
 	parseLaneNumbers,
 	usableLaneNumbers,
 } from "../../utils/tournamentLanes";
+import { formatTournamentSeeding } from "../../utils/tournamentSeeding";
 import MatchSharePromo from "../match/MatchSharePromo.vue";
 import { buildTournamentPublicUrl } from "../../utils/buildTournamentPublicUrl";
 import TournamentPlayerAdd from "./TournamentPlayerAdd.vue";
@@ -1079,12 +1085,24 @@ async function saveSettings(): Promise<void> {
   display: none;
 }
 
-.team-summary-name {
+.team-summary-identity {
+  display: flex;
+  align-items: baseline;
+  gap: 0.35rem;
   flex: 1;
+  min-width: 0;
+}
+
+.team-summary-name {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.team-summary-seeding {
+  flex-shrink: 0;
+  font-weight: 700;
 }
 
 .team-summary-meta {

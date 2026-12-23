@@ -110,6 +110,42 @@ final class StageRoundWriter
         return $day;
     }
 
+    /**
+     * @param array<int, TournamentTeam> $teams
+     */
+    public function appendMatch(
+        TournamentDay $day,
+        array $teams,
+        int $homeId,
+        int $awayId,
+        TournamentPlayoffRound $round,
+        int $slot,
+    ): void {
+        if ($homeId === $awayId || !isset($teams[$homeId], $teams[$awayId])) {
+            throw new TournamentRuleException('invalid_settings', 'A match needs two different teams.', 422);
+        }
+        $tournament = $day->getTournament();
+        $usable = $this->lanes->usableLaneNumbers($tournament->getNumberOfLanes(), $tournament->getExcludedLaneNumbers());
+        if ($usable === []) {
+            throw new TournamentRuleException('not_enough_lanes', 'There is no available lane.', 422);
+        }
+        $wave = 1;
+        foreach ($this->matches->findForDay($day) as $existing) {
+            $wave = max($wave, $existing->getWave() + 1);
+        }
+        $match = new TournamentMatch(
+            $day,
+            $usable[0],
+            TournamentMatchPhase::fromSystem($day->getStage()->getSystem()),
+            false,
+            $round,
+            $slot,
+        );
+        $match->setWave($wave);
+        $match->assignSides($teams[$homeId], $teams[$awayId], null, null);
+        $this->entityManager->persist($match);
+    }
+
     public function dayIsScored(TournamentDay $day): bool
     {
         $matches = $this->matches->findForDay($day);

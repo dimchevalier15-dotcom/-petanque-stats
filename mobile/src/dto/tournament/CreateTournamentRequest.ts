@@ -1,6 +1,6 @@
 export interface CreateTournamentStageRequest {
 	system: string;
-	settings: Record<string, number | string>;
+	settings: Record<string, number | string | boolean>;
 }
 
 export interface CreateTournamentRequest {

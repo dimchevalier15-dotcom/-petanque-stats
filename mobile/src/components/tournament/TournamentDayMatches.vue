@@ -6,9 +6,12 @@
       class="match"
       :class="{ 'match--mine': match.highlighted, 'match--fictional': match.fictional }"
     >
+      <p v-if="match.playoffRound === 'third_place'" class="round-note">
+        {{ t("tournaments.matches.rounds.third_place") }}
+      </p>
       <div class="line">
         <TournamentTeamCompositionHint
-          :label="sideName(match.team1)"
+          :label="sideLabel(match.team1)"
           :player-subtitle="sidePlayerName(match.team1)"
           :players="sidePlayers(match.team1)"
         />
@@ -99,7 +102,7 @@
         </div>
         <TournamentTeamCompositionHint
           align="right"
-          :label="sideName(match.team2)"
+          :label="sideLabel(match.team2)"
           :player-subtitle="sidePlayerName(match.team2)"
           :players="sidePlayers(match.team2)"
         />
@@ -116,14 +119,14 @@
           class="lane-select team-select"
           :disabled="daySaving"
         >
-          <option v-for="team in selectableTeams" :key="team.id" :value="team.id">{{ team.name }}</option>
+          <option v-for="team in selectableTeams" :key="team.id" :value="team.id">{{ teamOptionLabel(team) }}</option>
         </select>
         <select
           v-model.number="drafts[match.id].team2"
           class="lane-select team-select"
           :disabled="daySaving"
         >
-          <option v-for="team in selectableTeams" :key="team.id" :value="team.id">{{ team.name }}</option>
+          <option v-for="team in selectableTeams" :key="team.id" :value="team.id">{{ teamOptionLabel(team) }}</option>
         </select>
       </div>
       <div v-if="admin" class="edit-row">
@@ -159,11 +162,11 @@
           :disabled="daySaving"
           @change="onByeChange(index, Number(($event.target as HTMLSelectElement).value))"
         >
-          <option v-for="team in selectableTeams" :key="team.id" :value="team.id">{{ team.name }}</option>
+          <option v-for="team in selectableTeams" :key="team.id" :value="team.id">{{ teamOptionLabel(team) }}</option>
         </select>
         <TournamentTeamCompositionHint
           v-else
-          :label="teamName(teamId)"
+          :label="teamLabel(teamId)"
           :player-subtitle="teamPlayerName(teamId)"
           :players="teamPlayers(teamId)"
         />
@@ -206,6 +209,10 @@ import {
 	tournamentTeamFirstPlayerName,
 	tournamentTeamPlayers,
 } from "../../utils/tournamentMatchSideName";
+import {
+	teamNameWithSeeding,
+	tournamentTeamSeeding,
+} from "../../utils/tournamentSeeding";
 import TournamentTeamCompositionHint from "./TournamentTeamCompositionHint.vue";
 
 type EditKind = "score";
@@ -337,6 +344,24 @@ const selectableTeams = computed(() => {
 
 function teamName(teamId: number): string {
 	return props.teams.find((team) => team.id === teamId)?.name ?? String(teamId);
+}
+
+function teamLabel(teamId: number): string {
+	return teamNameWithSeeding(
+		teamName(teamId),
+		tournamentTeamSeeding(props.teams, teamId),
+	);
+}
+
+function teamOptionLabel(team: TournamentTeam): string {
+	return teamNameWithSeeding(team.name, team.seeding);
+}
+
+function sideLabel(side: TournamentMatchSide): string {
+	return teamNameWithSeeding(
+		sideName(side),
+		tournamentTeamSeeding(props.teams, side.teamId),
+	);
 }
 
 function teamPlayerName(teamId: number): string {
@@ -611,6 +636,13 @@ function scoreText(match: TournamentMatch): string {
 .match-list {
   display: grid;
   gap: var(--app-space-sm);
+}
+
+.round-note {
+  margin: 0;
+  color: var(--app-text-muted);
+  font-size: 0.8125rem;
+  font-weight: 700;
 }
 
 .match {

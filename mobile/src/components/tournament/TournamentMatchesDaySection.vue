@@ -54,6 +54,7 @@ import type {
 	TournamentTeam,
 	TournamentTeamPlayer,
 } from "../../models/TournamentTeam";
+import { teamNameWithSeeding } from "../../utils/tournamentSeeding";
 import DayMatches from "./TournamentDayMatches.vue";
 
 const props = defineProps<{
@@ -91,7 +92,11 @@ const emit = defineEmits<{
 const { t } = useI18n();
 
 function teamName(teamId: number): string {
-	return props.teams.find((team) => team.id === teamId)?.name ?? String(teamId);
+	const team = props.teams.find((item) => item.id === teamId);
+	if (!team) {
+		return String(teamId);
+	}
+	return teamNameWithSeeding(team.name, team.seeding);
 }
 
 function playerName(playerId: number): string {

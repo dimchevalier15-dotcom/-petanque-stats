@@ -1,17 +1,26 @@
+/**
+ * @vitest-environment node
+ */
 import { describe, expect, it } from "vitest";
 import type { Player } from "../models/Player";
 import {
 	canCommitTeamDraft,
+	defaultTeamPlayerLabel,
 	displayPendingTeamName,
 	rosterPlayerIdsFromPending,
 	teamNamePlaceholderFromPlayers,
 } from "./tournamentTeamDraft";
 
-function player(id: number, nickname = ""): Player {
+function player(
+	id: number,
+	nickname = "",
+	firstName = "Jean",
+	lastName = "Dupont",
+): Player {
 	return {
 		id,
-		firstName: "Jean",
-		lastName: "Dupont",
+		firstName,
+		lastName,
 		nickname,
 	};
 }
@@ -24,9 +33,21 @@ describe("tournamentTeamDraft", () => {
 		expect(canCommitTeamDraft("A", 4, 3)).toBe(false);
 	});
 
+	it("builds a default player label from last name and first initial", () => {
+		expect(defaultTeamPlayerLabel(player(1, "", "Dimitri", "Chevalier"))).toBe(
+			"Chevalier D.",
+		);
+		expect(defaultTeamPlayerLabel(player(2, "Jojo"))).toBe("Dupont J.");
+		expect(defaultTeamPlayerLabel(player(3, "", "Émile", "Martin"))).toBe(
+			"Martin É.",
+		);
+	});
+
 	it("builds a placeholder and display name from players", () => {
 		const players = [player(1, "Jojo"), player(2)];
-		expect(teamNamePlaceholderFromPlayers(players)).toBe("Jojo / Jean");
+		expect(teamNamePlaceholderFromPlayers(players)).toBe(
+			"Dupont J. / Dupont J.",
+		);
 		expect(
 			displayPendingTeamName({
 				localId: "a",
@@ -34,7 +55,7 @@ describe("tournamentTeamDraft", () => {
 				players,
 				seeding: null,
 			}),
-		).toBe("Jojo / Jean");
+		).toBe("Dupont J. / Dupont J.");
 		expect(
 			displayPendingTeamName({
 				localId: "b",

@@ -1,10 +1,22 @@
 <template>
   <div class="team-create-body">
     <p v-if="title" class="team-create-title">{{ title }}</p>
-    <label class="app-field">
-      <span>{{ t('tournaments.fields.teamName') }}</span>
-      <InputText v-model="teamName" :placeholder="namePlaceholder" fluid />
-    </label>
+    <div class="team-identity">
+      <label class="app-field team-name-field">
+        <span>{{ t('tournaments.fields.teamName') }}</span>
+        <InputText v-model="teamName" :placeholder="namePlaceholder" fluid />
+      </label>
+      <label v-if="showSeeding" class="app-field team-seeding-field">
+        <span>{{ t('tournaments.fields.seeding') }}</span>
+        <InputText
+          v-model.number="seeding"
+          type="number"
+          min="0"
+          max="1000000"
+          :disabled="seedingLocked"
+        />
+      </label>
+    </div>
     <TournamentPlayerAdd
       :key="playerAddKey"
       :placeholder="t('tournaments.admin.players')"
@@ -23,10 +35,7 @@
         @click="removePlayer(player.id)"
       />
     </div>
-    <label v-if="showSeeding" class="app-field">
-      <span>{{ t('tournaments.fields.seeding') }}</span>
-      <InputText v-model.number="seeding" type="number" min="0" max="1000000" fluid :disabled="seedingLocked" />
-    </label>
+    <p v-if="showSeeding" class="hint">{{ t('tournaments.fields.seedingHint') }}</p>
     <p class="hint">{{ teamSizeHint }}</p>
     <div class="team-create-actions">
       <Button
@@ -193,6 +202,32 @@ function submit(): void {
 .team-create-title {
   margin: 0;
   font-weight: 700;
+}
+
+.team-identity {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--app-space-sm);
+}
+
+.team-name-field {
+  flex: 1;
+  min-width: 0;
+}
+
+.team-seeding-field {
+  flex: 0 0 5rem;
+  width: 5rem;
+}
+
+.team-seeding-field > span {
+  white-space: nowrap;
+}
+
+.team-seeding-field :deep(input.p-inputtext) {
+  width: 100%;
+  text-align: center;
+  padding-inline: 0.35rem;
 }
 
 .chip {

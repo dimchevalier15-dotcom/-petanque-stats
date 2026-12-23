@@ -35,6 +35,7 @@ export interface TournamentStageDraft {
 	qualifiersPerGroup: number;
 	distribution: StageDistribution;
 	teamSize: 2 | 3;
+	thirdPlaceMatch: boolean;
 }
 
 export interface TournamentCreateDraft {

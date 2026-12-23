@@ -45,17 +45,18 @@
     <div v-else class="table-wrap app-card">
       <table>
         <colgroup>
+          <col v-if="!melee" class="c-seed" />
           <col class="c-rank" />
           <col class="c-team" />
-          <col span="8" class="c-num" />
+          <col :span="melee ? 6 : 7" class="c-num" />
         </colgroup>
         <thead>
           <tr>
+            <th v-if="!melee" class="col-seed">{{ t('tournaments.ranking.seeding') }}</th>
             <th class="col-rank">{{ t('tournaments.ranking.position') }}</th>
             <th class="col-team">{{ melee ? t('tournaments.ranking.player') : t('tournaments.ranking.team') }}</th>
             <th>{{ t('tournaments.ranking.played') }}</th>
             <th>{{ t('tournaments.ranking.wins') }}</th>
-            <th v-if="!melee">{{ t('tournaments.ranking.draws') }}</th>
             <th>{{ t('tournaments.ranking.losses') }}</th>
             <th v-if="!melee" class="col-pts">{{ t('tournaments.ranking.points') }}</th>
             <th>{{ t('tournaments.ranking.for') }}</th>
@@ -69,6 +70,7 @@
             :key="row.teamId"
             :class="{ 'row--qualified': row.qualifiedForPlayoffs }"
           >
+            <td v-if="!melee" class="col-seed">{{ formatTournamentSeeding(rowSeeding(row)) }}</td>
             <td class="col-rank">
               <span class="rank" :class="rankTone(row.position)">{{ row.position }}</span>
             </td>
@@ -88,7 +90,6 @@
             </td>
             <td>{{ row.played }}</td>
             <td>{{ row.wins }}</td>
-            <td v-if="!melee">{{ row.draws }}</td>
             <td>{{ row.losses }}</td>
             <td v-if="!melee" class="col-pts points">{{ row.points }}</td>
             <td>{{ row.pointsFor }}</td>
@@ -115,6 +116,10 @@ import type {
 	TournamentTeamPlayer,
 } from "../../models/TournamentTeam";
 import { tournamentTeamPlayers } from "../../utils/tournamentMatchSideName";
+import {
+	formatTournamentSeeding,
+	tournamentTeamSeeding,
+} from "../../utils/tournamentSeeding";
 import TournamentTeamCompositionHint from "./TournamentTeamCompositionHint.vue";
 
 type RankingStage = TournamentDetail["stages"][number];
@@ -216,6 +221,10 @@ function diffClass(value: number): string {
 		return "diff--neg";
 	}
 	return "";
+}
+
+function rowSeeding(row: TournamentStanding): number | null {
+	return tournamentTeamSeeding(props.teams ?? [], row.teamId);
 }
 
 function rowPlayers(row: TournamentStanding): TournamentTeamPlayer[] {
@@ -333,12 +342,16 @@ table {
   background: var(--app-surface);
 }
 
+.c-seed {
+  width: 8%;
+}
+
 .c-rank {
   width: 5%;
 }
 
 .c-team {
-  width: 27%;
+  width: 26%;
 }
 
 .c-num {
@@ -396,6 +409,12 @@ tbody td:first-child {
   padding-left: var(--app-space-sm);
 }
 
+.col-seed {
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+  color: var(--app-text-muted);
+}
+
 thead th:last-child,
 tbody td:last-child {
   padding-right: var(--app-space-sm);
@@ -403,7 +422,8 @@ tbody td:last-child {
 
 .col-rank,
 .col-team,
-thead .col-team {
+thead .col-team,
+thead .col-seed {
   text-align: left;
 }
 

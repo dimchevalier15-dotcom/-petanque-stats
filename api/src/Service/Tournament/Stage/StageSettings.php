@@ -22,7 +22,8 @@ final class StageSettings
             TournamentSystem::DOUBLE_ELIM_POOLS => $this->pools($raw, $hasNext),
             TournamentSystem::MELEE => $this->melee($raw, false),
             TournamentSystem::SUPER_MELEE => $this->melee($raw, true),
-            TournamentSystem::KNOCKOUT, TournamentSystem::DOUBLE_ELIMINATION, TournamentSystem::ABCD => [],
+            TournamentSystem::KNOCKOUT => ['thirdPlaceMatch' => $this->bool($raw, 'thirdPlaceMatch')],
+            TournamentSystem::DOUBLE_ELIMINATION, TournamentSystem::ABCD => [],
         };
     }
 
@@ -118,6 +119,14 @@ final class StageSettings
         }
 
         return $settings;
+    }
+
+    /**
+     * @param array<string, mixed> $raw
+     */
+    private function bool(array $raw, string $key): bool
+    {
+        return filter_var($raw[$key] ?? false, FILTER_VALIDATE_BOOLEAN);
     }
 
     /**

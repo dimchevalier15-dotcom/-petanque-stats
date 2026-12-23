@@ -28,6 +28,7 @@ export function emptyStageDraft(): TournamentStageDraft {
 		qualifiersPerGroup: 2,
 		distribution: "fixed_seeding",
 		teamSize: 2,
+		thirdPlaceMatch: true,
 	};
 }
 
@@ -187,7 +188,7 @@ function stageSettings(
 	stage: TournamentStageDraft,
 	system: TournamentSystemId,
 	hasNext: boolean,
-): Record<string, number | string> {
+): Record<string, number | string | boolean> {
 	if (system === "swiss") {
 		return hasNext
 			? { rounds: stage.rounds ?? 5, qualifiers: stage.qualifiers ?? 4 }
@@ -213,6 +214,9 @@ function stageSettings(
 	}
 	if (system === "super_melee") {
 		return { teamSize: stage.teamSize, rounds: stage.rounds ?? 5 };
+	}
+	if (system === "knockout") {
+		return { thirdPlaceMatch: stage.thirdPlaceMatch };
 	}
 	return {};
 }

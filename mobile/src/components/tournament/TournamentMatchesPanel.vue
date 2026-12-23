@@ -179,6 +179,10 @@ import type { TournamentTeam, TournamentTeamPlayer } from "../../models/Tourname
 import { downloadTournamentDayPdf } from "../../utils/exportTournamentDayPdf";
 import { formatTournamentMatchSideName } from "../../utils/tournamentMatchSideName";
 import {
+	teamNameWithSeeding,
+	tournamentTeamSeeding,
+} from "../../utils/tournamentSeeding";
+import {
 	currentPlayoffDayId,
 	latestRoundDayId,
 } from "../../utils/tournamentDays";
@@ -455,8 +459,14 @@ async function exportDayPdf(day: TournamentDay): Promise<void> {
 		},
 		day.matches.map((match) => ({
 			lane: match.laneNumber,
-			team1: formatTournamentMatchSideName(match.team1, t),
-			team2: formatTournamentMatchSideName(match.team2, t),
+			team1: teamNameWithSeeding(
+				formatTournamentMatchSideName(match.team1, t),
+				tournamentTeamSeeding(props.teams, match.team1.teamId),
+			),
+			team2: teamNameWithSeeding(
+				formatTournamentMatchSideName(match.team2, t),
+				tournamentTeamSeeding(props.teams, match.team2.teamId),
+			),
 		})),
 	);
 }
