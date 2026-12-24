@@ -4,6 +4,7 @@ export interface TournamentTeamPlayer {
 	lastName: string;
 	nickname: string;
 	userId: number | null;
+	withdrawn?: boolean;
 }
 
 export interface TournamentTeam {

@@ -203,6 +203,7 @@ final class TournamentViewFactory
                 $player->getLastName(),
                 $player->getNickname(),
                 $player->getUser()?->getId(),
+                $entry->isWithdrawn(),
             );
         }
 

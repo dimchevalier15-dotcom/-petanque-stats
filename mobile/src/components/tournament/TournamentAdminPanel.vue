@@ -42,7 +42,7 @@
           {{ t('tournaments.admin.meleeByes', { count: meleeByes }) }}
         </p>
         <p v-else-if="superMelee && detail.days.length < meleeRounds" class="hint">
-          {{ t('tournaments.admin.meleeReady', { count: detail.meleePlayers.length }) }}
+          {{ t('tournaments.admin.meleeReady', { count: activeMeleePlayers.length }) }}
         </p>
         <Button
           type="button"
@@ -90,7 +90,7 @@
 
     <section v-show="activeSection === 'teams' && individualRoster" class="teams-section">
       <header class="teams-toolbar">
-        <p class="hint">{{ t('tournaments.admin.meleeCount', { count: detail.meleePlayers.length }) }}</p>
+        <p class="hint">{{ t('tournaments.admin.meleeCount', { count: activeMeleePlayers.length }) }}</p>
         <Button
           v-if="meleeRosterOpen"
           type="button"
@@ -104,8 +104,10 @@
       </header>
       <p v-if="meleeMissing > 0" class="hint">{{ t('tournaments.errors.melee_incomplete', { count: meleeMissing }) }}</p>
       <p v-else-if="meleeByes > 0" class="hint">{{ t('tournaments.admin.meleeByes', { count: meleeByes }) }}</p>
-      <p v-else class="hint">{{ t('tournaments.admin.meleeReady', { count: detail.meleePlayers.length }) }}</p>
-      <p v-if="!meleeRosterOpen" class="hint">{{ t('tournaments.admin.meleeLocked') }}</p>
+      <p v-else class="hint">{{ t('tournaments.admin.meleeReady', { count: activeMeleePlayers.length }) }}</p>
+      <p v-if="superMelee && meleeRosterOpen && detail.days.length > 0" class="hint">{{ t('tournaments.admin.meleeRosterFlexible') }}</p>
+      <p v-else-if="superMelee && !meleeRosterOpen && detail.status !== 'finished'" class="hint">{{ t('tournaments.admin.meleeRoundOpen') }}</p>
+      <p v-else-if="!meleeRosterOpen" class="hint">{{ t('tournaments.admin.meleeLocked') }}</p>
       <div v-if="meleeRosterOpen && showMeleeAdd" class="team-create app-card melee-card">
         <TournamentPlayerAdd
           :placeholder="t('tournaments.admin.players')"
@@ -114,7 +116,7 @@
           @error="fail"
         />
       </div>
-      <p v-if="detail.meleePlayers.length === 0" class="empty-teams app-card melee-card">{{ t('tournaments.admin.noMeleePlayers') }}</p>
+      <p v-if="activeMeleePlayers.length === 0" class="empty-teams app-card melee-card">{{ t('tournaments.admin.noMeleePlayers') }}</p>
       <ul v-else class="player-list app-card melee-card">
         <li v-for="player in sortedMeleePlayers" :key="player.id" class="player-line">
           <span class="player-name">{{ player.firstName }} {{ player.lastName }}</span>
@@ -366,7 +368,7 @@ import type { TournamentDetail } from "../../models/TournamentDetail";
 import { usesIndividualRoster } from "../../models/TournamentFormat";
 import { tournamentsService } from "../../services/tournaments";
 import { useToast } from "primevue/usetoast";
-import { meleePlayersMissing, meleeSittingOut } from "../../utils/meleeRoster";
+import { meleePlayersMissing, meleeRoundScored, meleeSittingOut } from "../../utils/meleeRoster";
 import { tournamentErrorMessage } from "../../utils/tournamentError";
 import {
 	parseLaneNumbers,
@@ -440,22 +442,35 @@ const championship = computed(() => false);
 const individualRoster = computed(() => usesIndividualRoster(props.detail.format));
 const superMelee = computed(() => props.detail.format === "super_melee");
 const meleeRounds = computed(() => Number(props.detail.stages[0]?.settings.rounds ?? 0));
+const activeMeleePlayers = computed(() =>
+	props.detail.meleePlayers.filter((player) => player.withdrawn !== true),
+);
 const meleeMissing = computed(() =>
 	individualRoster.value
-		? meleePlayersMissing(props.detail.meleePlayers.length, props.detail.maxPlayersPerTeam)
+		? meleePlayersMissing(activeMeleePlayers.value.length, props.detail.maxPlayersPerTeam)
 		: 0,
 );
 const meleeByes = computed(() =>
 	superMelee.value
-		? meleeSittingOut(props.detail.meleePlayers.length, props.detail.maxPlayersPerTeam)
+		? meleeSittingOut(activeMeleePlayers.value.length, props.detail.maxPlayersPerTeam)
 		: 0,
 );
-const meleeRosterOpen = computed(
-	() => individualRoster.value && props.detail.status !== "finished" && props.detail.days.length === 0,
+const meleeRosterOpen = computed(() => {
+	if (!individualRoster.value || props.detail.status === "finished") {
+		return false;
+	}
+	if (superMelee.value) {
+		const lastDay = props.detail.days[props.detail.days.length - 1];
+		return lastDay === undefined || meleeRoundScored(lastDay);
+	}
+	return props.detail.days.length === 0;
+});
+const meleeRosterStarted = computed(
+	() => superMelee.value && props.detail.days.length > 0,
 );
-const meleePlayerIds = computed(() => props.detail.meleePlayers.map((player) => player.id));
+const meleePlayerIds = computed(() => activeMeleePlayers.value.map((player) => player.id));
 const sortedMeleePlayers = computed(() =>
-	[...props.detail.meleePlayers].sort(comparePlayersByName),
+	[...activeMeleePlayers.value].sort(comparePlayersByName),
 );
 const sortedTeams = computed(() =>
 	[...props.detail.teams]
@@ -747,7 +762,23 @@ async function createTeamFromForm(payload: {
 	}
 }
 
+function meleePlayerName(player: { firstName: string; lastName: string; nickname?: string }): string {
+	const name = `${player.firstName} ${player.lastName}`.trim();
+	if (name !== "") {
+		return name;
+	}
+	return player.nickname?.trim() || "";
+}
+
 async function addMeleePlayer(player: Player): Promise<void> {
+	if (
+		meleeRosterStarted.value &&
+		!window.confirm(
+			t("tournaments.admin.confirmAddMeleePlayer", { name: meleePlayerName(player) }),
+		)
+	) {
+		return;
+	}
 	try {
 		emit("updated", await tournamentsService.addMeleePlayer(props.detail.id, player.id));
 		showMeleeAdd.value = false;
@@ -757,6 +788,17 @@ async function addMeleePlayer(player: Player): Promise<void> {
 }
 
 async function removeMeleePlayer(playerId: number): Promise<void> {
+	const player = activeMeleePlayers.value.find((item) => item.id === playerId);
+	if (
+		meleeRosterStarted.value &&
+		!window.confirm(
+			t("tournaments.admin.confirmRemoveMeleePlayer", {
+				name: player ? meleePlayerName(player) : "",
+			}),
+		)
+	) {
+		return;
+	}
 	try {
 		emit("updated", await tournamentsService.removeMeleePlayer(props.detail.id, playerId));
 	} catch (error) {

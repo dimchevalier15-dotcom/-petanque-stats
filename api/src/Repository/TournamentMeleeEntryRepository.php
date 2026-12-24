@@ -40,6 +40,17 @@ final class TournamentMeleeEntryRepository extends ServiceEntityRepository
         return $entries;
     }
 
+    /**
+     * @return list<TournamentMeleeEntry>
+     */
+    public function findActiveForTournament(Tournament $tournament): array
+    {
+        return array_values(array_filter(
+            $this->findForTournament($tournament),
+            static fn (TournamentMeleeEntry $entry): bool => !$entry->isWithdrawn(),
+        ));
+    }
+
     public function findOneByTournamentAndPlayer(Tournament $tournament, Player $player): ?TournamentMeleeEntry
     {
         return $this->findOneBy(['tournament' => $tournament, 'player' => $player]);

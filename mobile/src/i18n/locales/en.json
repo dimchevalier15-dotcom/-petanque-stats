@@ -2311,6 +2311,7 @@
       "meleeHint": "Teams are drawn again every round. The draw uses as many matches of the chosen format as possible, and everyone plays: 2 versus 3 is allowed, and 1 versus 1 only as a last resort.",
       "thirdPlaceMatch": "Third-place match",
       "meleePlayersLater": "The tournament can be created with no players. Add them in the admin area until the first round.",
+      "superMeleePlayersLater": "The tournament can be created with no players. You can add or remove them in the admin area, including after the start, once the current round is finished.",
       "teamsEmpty": "No teams yet.",
       "addTeam": "Add to list",
       "editTeam": "Edit team",
@@ -2543,6 +2544,10 @@
       "meleeReady": "{count} player(s): matches can be generated.",
       "meleeByes": "{count} player(s) will sit out this round.",
       "meleeLocked": "The first round has been generated: the player list is fixed.",
+      "meleeRosterFlexible": "You can still add or remove a player. The change applies to the next round.",
+      "meleeRoundOpen": "Enter every result of the current round before changing the player list.",
+      "confirmAddMeleePlayer": "Do you really want to register {name}?",
+      "confirmRemoveMeleePlayer": "Are you sure you want to remove {name}?",
       "meleeProgress": "Round {done} generated out of {total}.",
       "players": "Add a player",
       "noTeams": "No team.",
@@ -2639,6 +2644,7 @@
       "invalid_melee_rounds": "Enter a number of rounds between 1 and 30.",
       "melee_incomplete": "{count} player(s) are missing to form a match.",
       "melee_roster_locked": "Players are fixed once the first round is generated.",
+      "melee_round_open": "Enter every result of the current round before changing the player list.",
       "melee_player_exists": "This player is already registered."
     }
   }

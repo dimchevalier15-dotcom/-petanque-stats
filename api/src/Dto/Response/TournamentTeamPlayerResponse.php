@@ -12,6 +12,7 @@ final class TournamentTeamPlayerResponse
         public string $lastName,
         public string $nickname,
         public ?int $userId,
+        public bool $withdrawn = false,
     ) {
     }
 }

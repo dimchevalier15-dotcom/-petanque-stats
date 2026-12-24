@@ -29,6 +29,9 @@ class TournamentMeleeEntry
     #[ORM\Column(name: 'created_at', type: 'datetime_immutable')]
     private DateTimeImmutable $createdAt;
 
+    #[ORM\Column]
+    private bool $withdrawn = false;
+
     public function __construct(Tournament $tournament, Player $player)
     {
         $this->tournament = $tournament;
@@ -54,5 +57,20 @@ class TournamentMeleeEntry
     public function getCreatedAt(): DateTimeImmutable
     {
         return $this->createdAt;
+    }
+
+    public function isWithdrawn(): bool
+    {
+        return $this->withdrawn;
+    }
+
+    public function withdraw(): void
+    {
+        $this->withdrawn = true;
+    }
+
+    public function restore(): void
+    {
+        $this->withdrawn = false;
     }
 }

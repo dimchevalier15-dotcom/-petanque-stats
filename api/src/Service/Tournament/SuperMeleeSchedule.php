@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Service\Tournament;
 
 use App\Entity\Player;
+use App\Entity\Tournament;
 use App\Entity\TournamentMatch;
 use App\Entity\TournamentMeleeAssignment;
 use App\Entity\TournamentStage;
@@ -44,6 +45,21 @@ final class SuperMeleeSchedule
         }
 
         return true;
+    }
+
+    public function lastRoundIsScored(Tournament $tournament): bool
+    {
+        $rounds = [];
+        foreach ($this->days->findForTournament($tournament) as $day) {
+            if ($day->getPhase() === TournamentDayPhase::SUPER_MELEE) {
+                $rounds[] = $day;
+            }
+        }
+        if ($rounds === []) {
+            return true;
+        }
+
+        return $this->roundIsScored($rounds[array_key_last($rounds)]);
     }
 
     public function generate(TournamentStage $stage): void
@@ -119,7 +135,7 @@ final class SuperMeleeSchedule
     private function players(TournamentStage $stage): array
     {
         $players = [];
-        foreach ($this->entries->findForTournament($stage->getTournament()) as $entry) {
+        foreach ($this->entries->findActiveForTournament($stage->getTournament()) as $entry) {
             $player = $entry->getPlayer();
             $players[(int) $player->getId()] = $player;
         }

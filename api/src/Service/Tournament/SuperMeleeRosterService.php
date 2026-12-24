@@ -9,7 +9,10 @@ use App\Dto\Response\TournamentDetailResponse;
 use App\Entity\Player;
 use App\Entity\Tournament;
 use App\Entity\TournamentMeleeEntry;
+use App\Entity\TournamentStage;
 use App\Entity\User;
+use App\Enum\TournamentStatus;
+use App\Enum\TournamentSystem;
 use App\Repository\PlayerRepository;
 use App\Repository\TournamentStageRepository;
 use App\Repository\TournamentDayRepository;
@@ -28,18 +31,24 @@ final class SuperMeleeRosterService
         private TournamentMeleeEntryRepository $entries,
         private TournamentMeleeAssignmentRepository $assignments,
         private TournamentStageRepository $stages,
+        private SuperMeleeSchedule $schedule,
     ) {
     }
 
     public function addPlayer(User $actor, int $tournamentId, AddTournamentTeamPlayerRequest $input): TournamentDetailResponse
     {
-        $tournament = $this->requireMelee($actor, $tournamentId);
-        $this->assertRosterOpen($tournament, null);
+        [$tournament, $stage] = $this->requireMelee($actor, $tournamentId);
+        $this->assertRosterOpen($tournament, $stage, null);
         $player = $this->requirePlayer($input->playerId);
-        if ($this->entries->findOneByTournamentAndPlayer($tournament, $player) !== null) {
+        $entry = $this->entries->findOneByTournamentAndPlayer($tournament, $player);
+        if ($entry !== null && !$entry->isWithdrawn()) {
             throw new TournamentRuleException('melee_player_exists', 'This player is already registered.', 409);
         }
-        $this->entityManager->persist(new TournamentMeleeEntry($tournament, $player));
+        if ($entry !== null) {
+            $entry->restore();
+        } else {
+            $this->entityManager->persist(new TournamentMeleeEntry($tournament, $player));
+        }
         $this->entityManager->flush();
 
         return $this->views->detail($actor, $tournament);
@@ -47,20 +56,27 @@ final class SuperMeleeRosterService
 
     public function removePlayer(User $actor, int $tournamentId, int $playerId): TournamentDetailResponse
     {
-        $tournament = $this->requireMelee($actor, $tournamentId);
+        [$tournament, $stage] = $this->requireMelee($actor, $tournamentId);
         $player = $this->requirePlayer($playerId);
         $entry = $this->entries->findOneByTournamentAndPlayer($tournament, $player);
-        if ($entry === null) {
+        if ($entry === null || $entry->isWithdrawn()) {
             throw new TournamentRuleException('player_not_found', 'This player is not registered.', 404);
         }
-        $this->assertRosterOpen($tournament, $player);
-        $this->entityManager->remove($entry);
+        $this->assertRosterOpen($tournament, $stage, $player);
+        if ($stage->getSystem() === TournamentSystem::SUPER_MELEE) {
+            $entry->withdraw();
+        } else {
+            $this->entityManager->remove($entry);
+        }
         $this->entityManager->flush();
 
         return $this->views->detail($actor, $tournament);
     }
 
-    private function requireMelee(User $actor, int $tournamentId): Tournament
+    /**
+     * @return array{0: Tournament, 1: TournamentStage}
+     */
+    private function requireMelee(User $actor, int $tournamentId): array
     {
         $tournament = $this->context->requireAdmin($actor, $tournamentId);
         $first = $this->stages->first($tournament);
@@ -68,11 +84,21 @@ final class SuperMeleeRosterService
             throw new TournamentRuleException('format_not_ready', 'This action belongs to an individual roster.', 422);
         }
 
-        return $tournament;
+        return [$tournament, $first];
     }
 
-    private function assertRosterOpen(Tournament $tournament, ?Player $player): void
+    private function assertRosterOpen(Tournament $tournament, TournamentStage $stage, ?Player $player): void
     {
+        if ($tournament->getStatus() === TournamentStatus::FINISHED) {
+            throw new TournamentRuleException('melee_roster_locked', 'Players are fixed once the tournament is finished.', 409);
+        }
+        if ($stage->getSystem() === TournamentSystem::SUPER_MELEE) {
+            if (!$this->schedule->lastRoundIsScored($tournament)) {
+                throw new TournamentRuleException('melee_round_open', 'Score every match of the current round before changing the player list.', 422);
+            }
+
+            return;
+        }
         $played = $player instanceof Player && $this->assignments->playerHasAssignment($tournament, $player);
         if ($played || $this->days->countForTournament($tournament) > 0) {
             throw new TournamentRuleException('melee_roster_locked', 'Players are fixed once the first round is generated.', 409);

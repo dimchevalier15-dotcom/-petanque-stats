@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { meleePlayersMissing, meleeSittingOut } from "./meleeRoster";
+import {
+	meleePlayersMissing,
+	meleeRoundScored,
+	meleeSittingOut,
+} from "./meleeRoster";
 
 describe("meleePlayersMissing", () => {
 	it("lets every field of at least four players start", () => {
@@ -21,5 +25,30 @@ describe("meleeSittingOut", () => {
 		expect(meleeSittingOut(7, 2)).toBe(0);
 		expect(meleeSittingOut(7, 3)).toBe(0);
 		expect(meleeSittingOut(1, 2)).toBe(0);
+	});
+});
+
+describe("meleeRoundScored", () => {
+	it("requires every match to have a decisive score", () => {
+		expect(meleeRoundScored({ matches: [] })).toBe(false);
+		expect(
+			meleeRoundScored({
+				matches: [
+					{ score1: 13, score2: 7 },
+					{ score1: 8, score2: 11 },
+				],
+			}),
+		).toBe(true);
+		expect(
+			meleeRoundScored({
+				matches: [
+					{ score1: 13, score2: 7 },
+					{ score1: null, score2: null },
+				],
+			}),
+		).toBe(false);
+		expect(meleeRoundScored({ matches: [{ score1: 10, score2: 10 }] })).toBe(
+			false,
+		);
 	});
 });

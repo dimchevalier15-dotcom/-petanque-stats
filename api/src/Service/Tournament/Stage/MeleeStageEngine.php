@@ -45,7 +45,7 @@ final class MeleeStageEngine implements StageEngine
         }
         $teamSize = $stage->intSetting('teamSize', 2);
         $players = [];
-        foreach ($this->entries->findForTournament($stage->getTournament()) as $entry) {
+        foreach ($this->entries->findActiveForTournament($stage->getTournament()) as $entry) {
             $players[] = $entry->getPlayer();
         }
         $missing = $this->formats->missingPlayers(count($players), $teamSize);

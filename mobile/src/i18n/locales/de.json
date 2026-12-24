@@ -2339,6 +2339,7 @@
       "meleeHint": "Die Teams werden jede Runde neu gelost. Die Auslosung nimmt so viele Spiele des gewählten Formats wie möglich, und alle spielen: 2 gegen 3 ist möglich, 1 gegen 1 nur als letzter Ausweg.",
       "thirdPlaceMatch": "Spiel um Platz drei",
       "meleePlayersLater": "Das Turnier kann ohne Spieler erstellt werden. Sie werden in der Verwaltung bis zur ersten Runde hinzugefügt.",
+      "superMeleePlayersLater": "Das Turnier kann ohne Spieler erstellt werden. Sie können sie in der Verwaltung hinzufügen oder entfernen, auch nach dem Start, sobald die laufende Runde beendet ist.",
       "teamsEmpty": "Noch keine Teams.",
       "addTeam": "Zur Liste hinzufügen",
       "editTeam": "Team bearbeiten",
@@ -2571,6 +2572,10 @@
       "meleeReady": "{count} Spieler: die Spiele können erzeugt werden.",
       "meleeByes": "{count} Spieler setzen diese Runde aus.",
       "meleeLocked": "Die erste Runde ist erzeugt: die Spielerliste ist fest.",
+      "meleeRosterFlexible": "Sie können weiterhin einen Spieler hinzufügen oder entfernen. Die Änderung gilt für die nächste Runde.",
+      "meleeRoundOpen": "Tragen Sie alle Ergebnisse der laufenden Runde ein, bevor Sie die Spielerliste ändern.",
+      "confirmAddMeleePlayer": "Möchten Sie {name} wirklich eintragen?",
+      "confirmRemoveMeleePlayer": "Sind Sie sicher, dass Sie {name} entfernen möchten?",
       "meleeProgress": "Runde {done} von {total} erzeugt.",
       "players": "Fügen Sie einen Spieler hinzu",
       "noTeams": "Kein Team.",
@@ -2667,6 +2672,7 @@
       "invalid_melee_rounds": "Geben Sie eine Rundenzahl zwischen 1 und 30 ein.",
       "melee_incomplete": "Es fehlen {count} Spieler, um ein Spiel zu bilden.",
       "melee_roster_locked": "Die Spieler sind fest, sobald die erste Runde erzeugt ist.",
+      "melee_round_open": "Tragen Sie alle Ergebnisse der laufenden Runde ein, bevor Sie die Spielerliste ändern.",
       "melee_player_exists": "Dieser Spieler ist bereits eingetragen."
     }
   }

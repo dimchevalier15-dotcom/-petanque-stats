@@ -2336,6 +2336,7 @@
       "meleeHint": "Les équipes sont tirées au sort à chaque tour. Le tirage vise un maximum de la formule choisie et fait jouer tout le monde : un 2 contre 3 est possible, un 1 contre 1 seulement en dernier recours.",
       "thirdPlaceMatch": "Match pour la troisième place",
       "meleePlayersLater": "Le tournoi peut être créé sans joueur. Vous les ajouterez dans l'administration, jusqu'au premier tour.",
+      "superMeleePlayersLater": "Le tournoi peut être créé sans joueur. Vous pourrez en ajouter ou en retirer dans l'administration, y compris après le début, une fois le tour en cours terminé.",
       "teamsEmpty": "Aucune équipe pour l'instant.",
       "addTeam": "Ajouter à la liste",
       "editTeam": "Modifier l'équipe",
@@ -2568,6 +2569,10 @@
       "meleeReady": "{count} joueur(s) : les matchs peuvent être générés.",
       "meleeByes": "{count} joueur(s) seront au repos sur ce tour.",
       "meleeLocked": "Le premier tour est généré : la liste des joueurs est figée.",
+      "meleeRosterFlexible": "Vous pouvez encore ajouter ou retirer un joueur. Le changement s'appliquera au prochain tour.",
+      "meleeRoundOpen": "Saisissez tous les résultats du tour en cours avant de modifier la liste des joueurs.",
+      "confirmAddMeleePlayer": "Voulez-vous vraiment inscrire {name} ?",
+      "confirmRemoveMeleePlayer": "Êtes-vous sûr de vouloir supprimer {name} ?",
       "meleeProgress": "Tour {done} généré sur {total}.",
       "players": "Ajouter un joueur",
       "noTeams": "Aucune équipe.",
@@ -2664,6 +2669,7 @@
       "invalid_melee_rounds": "Indiquez un nombre de tours entre 1 et 30.",
       "melee_incomplete": "Il manque {count} joueur(s) pour constituer un match.",
       "melee_roster_locked": "Les joueurs sont figés dès que le premier tour est généré.",
+      "melee_round_open": "Saisissez tous les résultats du tour en cours avant de modifier la liste des joueurs.",
       "melee_player_exists": "Ce joueur est déjà inscrit."
     }
   }

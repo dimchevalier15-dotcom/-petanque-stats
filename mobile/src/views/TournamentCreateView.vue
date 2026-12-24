@@ -171,7 +171,7 @@
       </div>
 
       <p v-else-if="step === 'teams' && individualRoster" class="hint">
-        {{ t('tournaments.createFlow.meleePlayersLater') }}
+        {{ t(superMelee ? 'tournaments.createFlow.superMeleePlayersLater' : 'tournaments.createFlow.meleePlayersLater') }}
       </p>
       <TournamentCreateTeamsStep
         v-else-if="step === 'teams'"
@@ -225,7 +225,7 @@
         <div class="review-row">
           <div>
             <p class="label">{{ individualRoster ? t('tournaments.admin.playerList') : t('tournaments.admin.teams') }}</p>
-            <p>{{ individualRoster ? t('tournaments.createFlow.meleePlayersLater') : teamsReviewSummary }}</p>
+            <p>{{ individualRoster ? t(superMelee ? 'tournaments.createFlow.superMeleePlayersLater' : 'tournaments.createFlow.meleePlayersLater') : teamsReviewSummary }}</p>
             <ul v-if="!individualRoster && draft.teams.length" class="review-teams">
               <li v-for="team in draft.teams" :key="team.localId">
                 {{ teamReviewName(team) }}
@@ -321,6 +321,7 @@ const individualRoster = computed(() => {
 	const first = selectedSystems(draft)[0];
 	return first !== undefined && usesIndividualRoster(first);
 });
+const superMelee = computed(() => selectedSystems(draft)[0] === "super_melee");
 const selectedStages = computed(() =>
 	draft.stages.filter((stage) => isTournamentSystemId(stage.system)),
 );

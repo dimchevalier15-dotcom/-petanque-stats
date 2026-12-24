@@ -2277,6 +2277,7 @@
       "meleeHint": "Tímy sa žrebujú znova v každom kole. Žreb použije čo najviac zápasov zvoleného formátu a hrajú všetci: 2 proti 3 je možné, 1 proti 1 len ako posledná možnosť.",
       "thirdPlaceMatch": "Zápas o tretie miesto",
       "meleePlayersLater": "Turnaj možno založiť bez hráčov. Pridáte ich v správe až do prvého kola.",
+      "superMeleePlayersLater": "Turnaj možno založiť bez hráčov. V správe ich môžete pridávať alebo odoberať aj po začiatku, keď je aktuálne kolo skončené.",
       "teamsEmpty": "Zatiaľ žiadne tímy.",
       "addTeam": "Pridať do zoznamu",
       "editTeam": "Upraviť tím",
@@ -2509,6 +2510,10 @@
       "meleeReady": "{count} hráčov: zápasy možno vygenerovať.",
       "meleeByes": "{count} hráčov bude v tomto kole odpočívať.",
       "meleeLocked": "Prvé kolo je vygenerované: zoznam hráčov je pevný.",
+      "meleeRosterFlexible": "Hráča môžete stále pridať alebo odobrať. Zmena sa prejaví v ďalšom kole.",
+      "meleeRoundOpen": "Pred úpravou zoznamu hráčov zadajte všetky výsledky aktuálneho kola.",
+      "confirmAddMeleePlayer": "Naozaj chcete zapísať hráča {name}?",
+      "confirmRemoveMeleePlayer": "Naozaj chcete odstrániť hráča {name}?",
       "meleeProgress": "Vygenerované kolo {done} z {total}.",
       "players": "Pridať hráča",
       "noTeams": "Žiadny tím.",
@@ -2605,6 +2610,7 @@
       "invalid_melee_rounds": "Zadajte počet kôl od 1 do 30.",
       "melee_incomplete": "Chýba {count} hráčov na zostavenie zápasu.",
       "melee_roster_locked": "Hráči sú pevní, keď je vygenerované prvé kolo.",
+      "melee_round_open": "Pred úpravou zoznamu hráčov zadajte všetky výsledky aktuálneho kola.",
       "melee_player_exists": "Tento hráč je už zapísaný."
     }
   }
