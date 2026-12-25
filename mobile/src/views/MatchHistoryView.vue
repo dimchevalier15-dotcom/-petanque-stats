@@ -28,6 +28,8 @@
           type="button"
           class="match-card app-card"
           :class="{ 'match-card--refused': m.refused }"
+          data-cy="history-match"
+          :data-match-id="m.id"
           @click="open(m.id)"
         >
           <div class="head">
@@ -52,7 +54,7 @@
             </span>
             <Tag v-if="contextLabels(m).stage" :value="contextLabels(m).stage" severity="info" />
           </div>
-          <div class="score">{{ m.scoreA }} - {{ m.scoreB }}</div>
+          <div class="score" data-cy="history-match-score">{{ m.scoreA }} - {{ m.scoreB }}</div>
         </button>
       </li>
     </ul>

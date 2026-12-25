@@ -12,6 +12,14 @@ export interface MatchParticipant {
   id: number
   label: string
   shortLabel: string
+  /**
+   * Last name of the underlying Player, when known.
+   *
+   * Used to derive the default team name locally, exactly like the server does
+   * (MatchService::resolveTeamName falls back to the first player's last name).
+   * Absent for participants typed on the spot, which have no Player yet.
+   */
+  lastName?: string
 }
 
 export interface MatchSetup {

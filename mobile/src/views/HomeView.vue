@@ -67,7 +67,7 @@
     <AppUpdateRecommendedBanner />
 
     <section class="primary-actions">
-      <button type="button" class="new-match-cta" @click="goNewMatch">
+      <button type="button" class="new-match-cta" data-cy="home-new-match" @click="goNewMatch">
         <span class="new-match-cta-icon" aria-hidden="true">
           <i class="pi pi-plus" />
         </span>
@@ -287,7 +287,7 @@ onMounted(refreshPendingCount)
   border: none;
   border-radius: var(--app-radius);
   background: linear-gradient(160deg, var(--app-primary), var(--app-primary-dark));
-  color: #fff;
+  color: var(--app-on-primary);
   box-shadow: var(--app-shadow-md);
   cursor: pointer;
   font: inherit;

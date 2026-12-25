@@ -1,0 +1,6 @@
+# Runtime files for the isolated Cypress stack (generated, never committed).
+#
+# Everything here belongs to the Cypress environment only: JWT keys, Symfony cache/logs.
+# The development stack keeps using api/config/jwt and api/var untouched.
+*
+!.gitignore

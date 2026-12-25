@@ -10,16 +10,36 @@
       <Message v-if="errorMessage" severity="error">{{ errorMessage }}</Message>
       <label class="app-field">
         <span>{{ t('auth.email') }}</span>
-        <InputText v-model="email" type="email" autocomplete="email" required fluid />
+        <InputText
+          v-model="email"
+          type="email"
+          autocomplete="email"
+          required
+          fluid
+          data-cy="login-email"
+        />
       </label>
       <label class="app-field">
         <span>{{ t('auth.password') }}</span>
-        <Password v-model="password" :feedback="false" toggleMask autocomplete="current-password" fluid />
+        <Password
+          v-model="password"
+          :feedback="false"
+          toggleMask
+          autocomplete="current-password"
+          fluid
+          :input-props="{ 'data-cy': 'login-password' }"
+        />
       </label>
       <p class="forgot-row">
         <router-link :to="{ name: 'forgotPassword' }">{{ t('auth.forgot.link') }}</router-link>
       </p>
-      <Button type="submit" :label="t('auth.login.submit')" :disabled="loading" class="w-full" />
+      <Button
+        type="submit"
+        :label="t('auth.login.submit')"
+        :disabled="loading"
+        class="w-full"
+        data-cy="login-submit"
+      />
       <p class="alt">
         {{ t('auth.noAccount') }}
         <router-link :to="registerLink">{{ t('auth.register.link') }}</router-link>

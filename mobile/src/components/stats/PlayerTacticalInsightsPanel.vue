@@ -340,7 +340,7 @@ function formatPointBarRate(rate: number): string {
   margin-top: 0.25rem;
   height: 0.375rem;
   border-radius: 999px;
-  background: rgba(15, 23, 42, 0.08);
+  background: color-mix(in srgb, var(--app-text) 12%, transparent);
   overflow: hidden;
 }
 

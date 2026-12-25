@@ -81,6 +81,7 @@ export function participantFromPlayer(player: Player): MatchParticipant {
     id: player.id,
     label: formatPlayerLabel(player),
     shortLabel: (player.nickname || player.firstName || fullName).trim(),
+    lastName: player.lastName,
   }
 }
 

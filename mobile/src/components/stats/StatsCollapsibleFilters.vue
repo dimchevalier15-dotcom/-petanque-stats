@@ -70,7 +70,7 @@ const { t } = useI18n()
   padding: 0 0.35rem;
   border-radius: 999px;
   background: var(--app-primary);
-  color: #fff;
+  color: var(--app-on-primary);
   font-size: 0.6875rem;
   font-weight: 700;
 }

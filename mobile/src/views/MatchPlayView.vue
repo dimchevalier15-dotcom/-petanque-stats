@@ -11,7 +11,10 @@
         :aria-label="t('play.nav.prevEnd')"
       />
       <div class="scoreboard-main">
-        <span class="end-pill">{{ t('play.end') }} {{ currentEnd.index }}</span>
+        <span class="end-pill" data-cy="play-end-label">
+          {{ t('play.end') }}
+          <span data-cy="play-end-number">{{ currentEnd.index }}</span>
+        </span>
         <div class="score-row">
           <div class="score-heading">
             <div class="score-heading-left">
@@ -34,9 +37,9 @@
             </button>
           </div>
           <div class="score-values">
-            <strong class="score-value score-value--a">{{ scoreA }}</strong>
+            <strong class="score-value score-value--a" data-cy="play-score-a">{{ scoreA }}</strong>
             <span class="score-sep">–</span>
-            <strong class="score-value score-value--b">{{ scoreB }}</strong>
+            <strong class="score-value score-value--b" data-cy="play-score-b">{{ scoreB }}</strong>
           </div>
         </div>
       </div>
@@ -59,6 +62,7 @@
           min="6"
           max="20"
           class="distance-estimate-input"
+          data-cy="play-distance"
         />
         <span class="distance-estimate-unit">m</span>
       </div>
@@ -66,8 +70,8 @@
 
     <div class="teams">
       <section class="team team--a">
-        <h3 class="team-title">{{ teamALabel }}</h3>
-        <template v-for="slot in teamASlots" :key="`slot-a-${slot.originalPlayerId}`">
+        <h3 class="team-title" data-cy="play-team-a">{{ teamALabel }}</h3>
+        <template v-for="(slot, slotIndex) in teamASlots" :key="`slot-a-${slot.originalPlayerId}`">
           <article
             v-if="slot.isSubstitutedOut && hasPlayedBallsInEnd(slot.originalPlayerId, currentEnd)"
             class="player player--out"
@@ -123,6 +127,7 @@
                 text
                 rounded
                 class="ball"
+                :data-cy="`play-ball-A${slotIndex + 1}-${i}`"
                 :class="{ 'ball--played': noteAt(slot.activePlayerId, i - 1) !== undefined, 'ball--empty': noteAt(slot.activePlayerId, i - 1) === undefined }"
                 :disabled="!canEnterBall(slot.activePlayerId, i - 1)"
                 @click="openNote($event, slot.activePlayerId, i - 1)"
@@ -133,8 +138,8 @@
       </section>
 
       <section class="team team--b">
-        <h3 class="team-title">{{ teamBLabel }}</h3>
-        <template v-for="slot in teamBSlots" :key="`slot-b-${slot.originalPlayerId}`">
+        <h3 class="team-title" data-cy="play-team-b">{{ teamBLabel }}</h3>
+        <template v-for="(slot, slotIndex) in teamBSlots" :key="`slot-b-${slot.originalPlayerId}`">
           <article
             v-if="slot.isSubstitutedOut && hasPlayedBallsInEnd(slot.originalPlayerId, currentEnd)"
             class="player player--out"
@@ -190,6 +195,7 @@
                 text
                 rounded
                 class="ball"
+                :data-cy="`play-ball-B${slotIndex + 1}-${i}`"
                 :class="{ 'ball--played': noteAt(slot.activePlayerId, i - 1) !== undefined, 'ball--empty': noteAt(slot.activePlayerId, i - 1) === undefined }"
                 :disabled="!canEnterBall(slot.activePlayerId, i - 1)"
                 @click="openNote($event, slot.activePlayerId, i - 1)"
@@ -242,12 +248,16 @@
     </Dialog>
 
     <OverlayPanel ref="op" class="note-overlay-panel" appendTo="body">
-      <div class="note-overlay">
+      <div class="note-overlay" data-cy="note-panel">
         <div v-if="setup.statisticsMode === 'standard'" class="note-overlay-header">
           <NotationHelpButton compact @click="notationHelpVisible = true" />
         </div>
         <div class="shot-type">
-          <SelectButton v-model="shotType" :options="shotOptions" optionLabel="label" optionValue="value" size="small" />
+          <SelectButton v-model="shotType" :options="shotOptions" optionLabel="label" optionValue="value" size="small">
+            <template #option="{ option }">
+              <span :data-cy="`note-shot-type-${option.value}`">{{ option.label }}</span>
+            </template>
+          </SelectButton>
         </div>
         <label v-if="shotType === 'tir'" class="cochonnet-toggle">
           <input v-model="cochonnetShot" type="checkbox" class="cochonnet-toggle-input" />
@@ -261,6 +271,7 @@
             :severity="severityFor(opt)"
             size="small"
             class="note-btn"
+            :data-cy="`note-option-${opt}`"
             @click="applyNote(opt)"
           />
         </div>
@@ -276,17 +287,21 @@
       class="play-dialog end-score-dialog"
       position="bottom"
     >
-      <div class="end-score">
+      <div class="end-score" data-cy="end-score-dialog">
         <p v-if="!currentEndComplete" class="end-score-hint">{{ t('play.endScore.earlyHint') }}</p>
         <p v-else class="end-score-hint">{{ t('play.endScore.zeroHint') }}</p>
         <div class="winner">
-          <SelectButton v-model="winner" :options="winnerOptions" optionLabel="label" optionValue="value" />
+          <SelectButton v-model="winner" :options="winnerOptions" optionLabel="label" optionValue="value" data-cy="end-score-winner">
+            <template #option="{ option }">
+              <span :data-cy="`end-score-winner-${option.value}`">{{ option.label }}</span>
+            </template>
+          </SelectButton>
         </div>
         <div class="points">
-          <InputText v-model.number="points" type="number" :min="pointsMin" :max="pointsMax" />
+          <InputText v-model.number="points" type="number" :min="pointsMin" :max="pointsMax" data-cy="end-score-points" />
         </div>
         <div class="actions">
-          <Button :label="t('play.actions.saveEnd')" @click="confirmEndScore" :disabled="!canSaveEndScore" />
+          <Button :label="t('play.actions.saveEnd')" @click="confirmEndScore" :disabled="!canSaveEndScore" data-cy="end-score-save" />
         </div>
       </div>
     </Dialog>
@@ -345,7 +360,7 @@
           @click="undoPreviousShot"
         />
         <div v-if="canValidateEnd && !scoreDialog" class="play-actions-primary">
-          <Button class="validate-end-btn" size="small" :label="t('play.actions.validateEnd')" icon="pi pi-check" @click="reopenEndDialog" />
+          <Button class="validate-end-btn" size="small" :label="t('play.actions.validateEnd')" icon="pi pi-check" data-cy="play-validate-end" @click="reopenEndDialog" />
           <Button class="cancel-end-btn" size="small" :label="t('play.actions.cancelEnd')" icon="pi pi-times" severity="secondary" outlined @click="openCancelDialog" />
         </div>
         <div class="play-actions-secondary">
@@ -358,7 +373,7 @@
             outlined
             @click="togglePlayOptions"
           />
-          <Button class="finish-btn" size="small" :label="t('play.actions.finish')" icon="pi pi-flag" severity="secondary" text @click="openFinishDialog" />
+          <Button class="finish-btn" size="small" :label="t('play.actions.finish')" icon="pi pi-flag" severity="secondary" text data-cy="play-finish" @click="openFinishDialog" />
         </div>
       </footer>
       <Menu ref="playOptionsMenu" :model="playOptionsItems" popup class="play-options-menu" />
@@ -431,7 +446,7 @@
       </div>
     </Dialog>
 
-    <Dialog v-model:visible="finishDialog" :modal="true" :header="t('play.finish.title')" :closable="false" class="play-dialog">
+    <Dialog v-model:visible="finishDialog" :modal="true" :header="t('play.finish.title')" :closable="false" class="play-dialog" data-cy="finish-dialog">
       <div class="finish-content">
         <p>{{ t('play.finish.message1') }}</p>
         <p>{{ t('play.finish.message2') }}</p>
@@ -441,7 +456,7 @@
         <p v-if="finishError" class="substitution-error" role="alert">{{ finishError }}</p>
         <div class="actions">
           <Button :label="t('play.finish.abort')" severity="secondary" :disabled="saving" @click="finishDialog = false" />
-          <Button :label="t('play.finish.confirm')" icon="pi pi-check" :loading="saving" @click="confirmFinish" />
+          <Button :label="t('play.finish.confirm')" icon="pi pi-check" :loading="saving" data-cy="finish-confirm" @click="confirmFinish" />
         </div>
       </div>
     </Dialog>
@@ -675,8 +690,17 @@ function persistPlayState(state: MatchPlayState): void {
 }
 
 // Team names come from the local draft: nothing is fetched during the match (ADR-001).
+// When the user left the optional name empty, the default is derived locally from the first
+// player's last name, exactly like the server does — so the scoreboard shows real names
+// straight away instead of a generic "Team A".
 const teamNames = ref<MatchTeamNames>({ teamAName: setup.teamAName, teamBName: setup.teamBName })
-const { teamALabel, teamBLabel } = useMatchTeamLabels(teamNames, t)
+const teamRosters = computed(() => {
+  const byId = new Map(setup.participants.map((participant) => [participant.id, participant]))
+  const pick = (ids: readonly number[]): MatchParticipant[] =>
+    ids.map((id) => byId.get(id)).filter((participant): participant is MatchParticipant => participant !== undefined)
+  return { teamA: pick(setup.teamA), teamB: pick(setup.teamB) }
+})
+const { teamALabel, teamBLabel } = useMatchTeamLabels(teamNames, t, teamRosters)
 
 const { saving, progress, save } = useMatchFinalization(setup, {
   serverId: draftForMatch?.serverId ?? null,

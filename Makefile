@@ -1,4 +1,4 @@
-.PHONY: up down build logs api mobile lint fix test sync prod-build prod-up prod-down prod-logs prod-migrate
+.PHONY: up down build logs api mobile lint fix test sync prod-build prod-up prod-down prod-logs prod-migrate cypress-test cypress-open cypress-reset
 
 COMPOSE = docker compose
 
@@ -48,3 +48,21 @@ prod-logs:
 
 prod-migrate:
 	$(COMPOSE) -f docker-compose.prod.yml exec api php bin/console doctrine:migrations:migrate --no-interaction
+
+# ---------------------------------------------------------------------------
+# Cypress end-to-end suite
+#
+# Fully isolated from the development stack: own compose project, own containers,
+# own network, own MySQL volume and database (petanque_cypress), own JWT keys,
+# own ports (8081 API / 5174 frontend). Never reads or writes development data.
+# See docs/cypress-e2e.md.
+# ---------------------------------------------------------------------------
+
+cypress-test:
+	./scripts/cypress-e2e.sh run
+
+cypress-open:
+	./scripts/cypress-e2e.sh open
+
+cypress-reset:
+	./scripts/cypress-e2e.sh reset

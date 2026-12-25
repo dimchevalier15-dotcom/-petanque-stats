@@ -125,6 +125,7 @@ import MatchAdvancedInsightsPanel from '../components/match/MatchAdvancedInsight
 import MatchSummaryTabNav, { type MatchSummaryTab } from '../components/match/MatchSummaryTabNav.vue'
 import type { MatchSummary } from '../models/MatchSummary'
 import type { MatchInsights } from '../models/MatchInsights'
+import type { MatchParticipant } from '../models/MatchDraft'
 import { useMatchTeamLabels } from '../composables/useMatchTeamLabels'
 import {
   buildPlayerComparisonChart,
@@ -142,7 +143,9 @@ const router = useRouter()
 const draftId = Number(route.params.id)
 const activeTab = ref<MatchSummaryTab>('overview')
 const teamNames = ref({ teamAName: null as string | null, teamBName: null as string | null })
-const { teamALabel, teamBLabel } = useMatchTeamLabels(teamNames, t)
+// Default team names are derived locally from the draft roster, like the server does.
+const teamRosters = ref<{ teamA: MatchParticipant[]; teamB: MatchParticipant[] } | null>(null)
+const { teamALabel, teamBLabel } = useMatchTeamLabels(teamNames, t, teamRosters)
 
 const summary = ref<MatchSummary | null>(null)
 const insights = ref<MatchInsights | null>(null)
@@ -193,6 +196,10 @@ onMounted(() => {
     return
   }
   teamNames.value = { teamAName: draft.teamAName, teamBName: draft.teamBName }
+  const byId = new Map(draft.participants.map((participant) => [participant.id, participant]))
+  const pick = (ids: readonly number[]): MatchParticipant[] =>
+    ids.map((id) => byId.get(id)).filter((participant): participant is MatchParticipant => participant !== undefined)
+  teamRosters.value = { teamA: pick(draft.teamA), teamB: pick(draft.teamB) }
   summary.value = buildLocalMatchSummary(draft)
   const localInsights = buildLocalMatchInsights({
     type: draft.type,

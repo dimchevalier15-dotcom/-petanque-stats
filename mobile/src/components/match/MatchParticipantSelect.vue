@@ -8,6 +8,7 @@
     :loading="searching"
     force-selection
     fluid
+    :data-cy="dataCy"
     :pt="{ input: { autocomplete: 'off' } }"
     @complete="onComplete"
     @item-select="onItemSelect"
@@ -15,11 +16,15 @@
     @blur="emit('blur')"
   >
     <template #option="{ option }">
-      <span v-if="option.id === PROVISIONAL_OPTION_ID" class="participant-option participant-option--new">
+      <span
+        v-if="option.id === PROVISIONAL_OPTION_ID"
+        class="participant-option participant-option--new"
+        data-cy="participant-option-provisional"
+      >
         <i class="pi pi-user-plus" aria-hidden="true" />
         <span>{{ t('matches.create.addProvisional', { name: option.label }) }}</span>
       </span>
-      <span v-else class="participant-option">{{ option.label }}</span>
+      <span v-else class="participant-option" data-cy="participant-option-player">{{ option.label }}</span>
     </template>
   </AutoComplete>
 </template>
@@ -42,11 +47,14 @@ const props = withDefaults(
     placeholder?: string
     invalid?: boolean
     excludeIds?: number[]
+    /** Optional data-cy prefix, mirrored on the wrapper and on the inner input. */
+    dataCy?: string
   }>(),
   {
     placeholder: '',
     invalid: false,
     excludeIds: () => [],
+    dataCy: undefined,
   },
 )
 

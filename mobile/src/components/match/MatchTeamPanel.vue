@@ -16,6 +16,7 @@
         :placeholder="t('matches.fields.playerN', { n: slot })"
         :invalid="setup.showSlotError(team, slot)"
         :exclude-ids="setup.excludedIdsFor(team, slot)"
+        :data-cy="`new-match-player-${team}${slot}`"
         @update:model-value="(value) => setup.select(team, slot, value)"
         @create="(name) => setup.addProvisional(team, slot, name)"
         @blur="setup.touch(team, slot)"

@@ -1076,7 +1076,7 @@ async function saveSettings(): Promise<void> {
   border-radius: 50% !important;
   background: var(--app-primary) !important;
   border-color: var(--app-primary) !important;
-  color: #fff !important;
+  color: var(--app-on-primary) !important;
 }
 
 .team-create,

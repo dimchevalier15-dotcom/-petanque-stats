@@ -452,15 +452,15 @@ function bucketLabel(bucket: string): string {
 .tactical-block {
   padding: var(--app-space-md);
   border-radius: var(--app-radius-md, 0.75rem);
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--app-border);
   background: var(--app-surface);
   display: grid;
   gap: var(--app-space-sm);
 }
 
 .tactical-block--hero {
-  border-color: #cbd5e1;
-  background: linear-gradient(180deg, #f8fafc 0%, #fff 100%);
+  border-color: var(--app-border-strong);
+  background: var(--app-surface-muted);
 }
 
 .tactical-block h3 {
@@ -495,13 +495,13 @@ function bucketLabel(bucket: string): string {
 }
 
 .marking-team--a {
-  background: #f0fdf4;
-  border: 1px solid #bbf7d0;
+  background: var(--app-success-bg);
+  border: 1px solid var(--app-success-border);
 }
 
 .marking-team--b {
-  background: #eff6ff;
-  border: 1px solid #bfdbfe;
+  background: var(--app-info-bg);
+  border: 1px solid var(--app-info-border);
 }
 
 .marking-team-label {
@@ -530,7 +530,7 @@ function bucketLabel(bucket: string): string {
   margin-top: 0.25rem;
   height: 0.375rem;
   border-radius: 999px;
-  background: rgba(15, 23, 42, 0.08);
+  background: color-mix(in srgb, var(--app-text) 12%, transparent);
   overflow: hidden;
 }
 
@@ -584,13 +584,13 @@ function bucketLabel(bucket: string): string {
 }
 
 .compare-card--a {
-  background: #f0fdf4;
-  border: 1px solid #bbf7d0;
+  background: var(--app-success-bg);
+  border: 1px solid var(--app-success-border);
 }
 
 .compare-card--b {
-  background: #eff6ff;
-  border: 1px solid #bfdbfe;
+  background: var(--app-info-bg);
+  border: 1px solid var(--app-info-border);
 }
 
 .compare-label {
@@ -683,7 +683,7 @@ function bucketLabel(bucket: string): string {
   gap: var(--app-space-sm);
   padding: 0.5rem 0.625rem;
   border-radius: 0.5rem;
-  background: #f8fafc;
+  background: var(--app-surface-muted);
   font-size: 0.8125rem;
 }
 

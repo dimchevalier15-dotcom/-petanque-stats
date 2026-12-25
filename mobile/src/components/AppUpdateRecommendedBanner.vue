@@ -44,9 +44,9 @@ const appUpdate = useAppUpdateStore()
   gap: var(--app-space-sm);
   padding: var(--app-space-md);
   margin-bottom: var(--app-space-md);
-  border-color: #bfdbfe;
-  background: #eff6ff;
-  color: #1e3a8a;
+  border-color: var(--app-info-border);
+  background: var(--app-info-bg);
+  color: var(--app-text);
 }
 
 .banner-text {

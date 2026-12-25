@@ -514,7 +514,7 @@ async function onSubmit(): Promise<void> {
 .stepper-item.current .dot {
   border-color: var(--app-primary);
   background: var(--app-primary);
-  color: #fff;
+  color: var(--app-on-primary);
 }
 
 .stepper-item.current .stepper-label {

@@ -3,20 +3,20 @@
     <PageHeader :title="t('summary.title')" :back-to="{ name: 'home' }" />
 
     <section class="summary">
-      <div class="hero-banner app-card" :class="winnerClass">
-        <span class="winner-badge">{{ winnerText }}</span>
+      <div class="hero-banner app-card" :class="winnerClass" data-cy="summary-hero">
+        <span class="winner-badge" data-cy="summary-winner">{{ winnerText }}</span>
         <div class="score-row">
           <div class="score-team" :class="{ 'score-team--win': summary.winner === 'A' }">
             <span class="score-label">{{ teamALabel }}</span>
-            <strong>{{ summary.scoreA }}</strong>
+            <strong data-cy="summary-score-a">{{ summary.scoreA }}</strong>
           </div>
           <span class="score-sep">–</span>
           <div class="score-team" :class="{ 'score-team--win': summary.winner === 'B' }">
             <span class="score-label">{{ teamBLabel }}</span>
-            <strong>{{ summary.scoreB }}</strong>
+            <strong data-cy="summary-score-b">{{ summary.scoreB }}</strong>
           </div>
         </div>
-        <span class="ends-meta">{{ t('summary.ends', { n: summary.ends }) }}</span>
+        <span class="ends-meta" data-cy="summary-ends">{{ t('summary.ends', { n: summary.ends }) }}</span>
       </div>
 
       <MatchSummaryTabNav v-if="hasTacticsInsights" v-model="activeTab" />

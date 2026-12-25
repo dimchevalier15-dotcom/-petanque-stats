@@ -292,7 +292,7 @@ function removeTeam(localId: string): void {
     color-mix(in srgb, var(--app-primary-soft) 55%, var(--app-surface)) 100%
   );
   border-top: 1px solid color-mix(in srgb, var(--app-primary) 12%, transparent);
-  box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 65%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--app-surface) 65%, transparent);
 }
 
 .team-create :deep(.team-create-title) {

@@ -1,0 +1,85 @@
+# Dedicated stack for the Cypress end-to-end suite.
+#
+# This file must never be merged with docker-compose.yml: it owns its own project name, its own
+# containers, its own network and its own MySQL volume, so the development stack is never
+# started, stopped, read or written by the Cypress commands.
+#
+#   docker compose -p petanque_cypress -f docker-compose.cypress.yml ...
+#
+# Ports are shifted (8081 / 5174) because the development stack already holds 8080 / 5173.
+# MySQL is intentionally not published on the host: only the Cypress API may reach it.
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: petanque_cypress_mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: petanque_cypress
+      MYSQL_USER: petanque
+      MYSQL_PASSWORD: petanque
+    volumes:
+      - cypress_mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-ppetanque"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  api:
+    build:
+      context: ./api
+    container_name: petanque_cypress_api
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      # "test" keeps the E2E stack away from any development artefact (relaxed rate limiters,
+      # null mailer) and matches what the PHPUnit suite already uses.
+      APP_ENV: test
+      APP_DEBUG: 0
+      APP_SECRET: cypress-app-secret
+      # dbname_suffix= neutralises the "_test" suffix added by config/packages/doctrine.yaml in
+      # the test environment, so the database is exactly "petanque_cypress".
+      DATABASE_URL: "mysql://petanque:petanque@mysql:3306/petanque_cypress?serverVersion=8.0&charset=utf8mb4&dbname_suffix="
+      DEFAULT_URI: http://localhost:8081
+      FRONTEND_BASE_URL: http://localhost:5174
+      MAIL_FROM: noreply@petanque-analytics.com
+      MAIL_FROM_NAME: "Pétanque Analytics"
+      MAILER_DSN: "null://null"
+      APP_LATEST_VERSION: "2.0.1"
+      APP_MINIMUM_VERSION: "1.5.0"
+      APP_ANDROID_STORE_URL: "https://play.google.com/store/apps/details?id=com.petanquestats.app"
+      # Dedicated JWT keys and isolated cache/log directories: nothing is shared with dev.
+      JWT_SECRET_KEY: /jwt/private.pem
+      JWT_PUBLIC_KEY: /jwt/public.pem
+      JWT_PASSPHRASE: cypress-jwt-passphrase
+      APP_CACHE_DIR: var/cache/cypress
+      APP_LOG_DIR: var/log/cypress
+    ports:
+      - "8081:8000"
+    volumes:
+      - ./api:/app
+      # The container writes its cache/logs in an isolated directory instead of api/var.
+      - ./cypress/.runtime/api-var:/app/var
+      - ./cypress/.runtime/jwt:/jwt
+
+  mobile:
+    build:
+      context: ./mobile
+      dockerfile: Dockerfile
+    container_name: petanque_cypress_mobile
+    depends_on:
+      - api
+    environment:
+      NODE_ENV: development
+    ports:
+      - "5174:5173"
+    volumes:
+      - ./mobile:/app
+      - /app/node_modules
+    command: ["npm", "run", "dev", "--", "--host", "0.0.0.0"]
+
+volumes:
+  cypress_mysql_data:
+    name: petanque_cypress_mysql_data

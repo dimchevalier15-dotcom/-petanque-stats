@@ -14,6 +14,7 @@
           option-label="label"
           option-value="value"
           class="type-picker"
+          data-cy="new-match-type"
         />
       </section>
 
@@ -96,6 +97,7 @@
           icon="pi pi-play"
           :loading="submitting"
           :disabled="submitting || !canStart"
+          data-cy="new-match-start"
         />
       </div>
     </form>

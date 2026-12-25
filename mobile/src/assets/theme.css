@@ -11,6 +11,7 @@
   --app-primary-soft: #e5ebff;
   --app-accent: #b8923a;
 
+  --app-on-primary: #ffffff;
   --app-header-bg: #12254a;
   --app-header-text: #ffffff;
   --app-header-muted: rgba(255, 255, 255, 0.72);
@@ -83,6 +84,7 @@
   --app-primary-soft: #12304a;
   --app-accent: #e5b94e;
 
+  --app-on-primary: #06222f;
   --app-header-bg: #0b1220;
   --app-header-text: #eef1f6;
   --app-header-muted: #8fa0bd;

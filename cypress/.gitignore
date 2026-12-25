@@ -1,0 +1,9 @@
+# Cypress artefacts
+node_modules/
+videos/
+screenshots/
+downloads/
+
+# Generated runtime files (JWT keys, isolated Symfony cache/logs)
+.runtime/*
+!.runtime/.gitignore

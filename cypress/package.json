@@ -1,0 +1,15 @@
+{
+  "name": "petanque-cypress",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Isolated end-to-end test suite for Pétanque Analytics",
+  "scripts": {
+    "cypress:run": "cypress run",
+    "cypress:open": "cypress open"
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.10",
+    "cypress": "^15.21.2",
+    "typescript": "^5.5.4"
+  }
+}
