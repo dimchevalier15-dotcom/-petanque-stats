@@ -2521,6 +2521,13 @@
       }
     },
     "ranking": {
+      "bracketEmpty": "Der Turnierbaum erscheint nach der Auslosung.",
+      "exempt": "Freilos",
+      "places": "Plätze {from} bis {to}",
+      "mainBracket": "Hauptfeld",
+      "winnersBracket": "Siegerrunde",
+      "losersBracket": "Verliererrunde",
+      "grandFinalBracket": "Großes Finale",
       "stages": "Phasen",
       "empty": "Kein Team in der Gesamtwertung.",
       "emptyPlayers": "Kein Spieler in der Rangliste.",

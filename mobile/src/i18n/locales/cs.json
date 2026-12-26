@@ -2521,6 +2521,13 @@
       }
     },
     "ranking": {
+      "bracketEmpty": "Pavouk se zobrazí po losování.",
+      "exempt": "Volný los",
+      "places": "Místa {from} až {to}",
+      "mainBracket": "Hlavní pavouk",
+      "winnersBracket": "Pavouk vítězů",
+      "losersBracket": "Pavouk poražených",
+      "grandFinalBracket": "Velké finále",
       "stages": "Fáze",
       "empty": "Žádný tým v pořadí.",
       "emptyPlayers": "V pořadí není žádný hráč.",

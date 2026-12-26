@@ -40,4 +40,5 @@ export interface TournamentDay {
 	exemptTeamIds?: number[];
 	bracketKey?: string | null;
 	stageId?: number;
+	drawOrder?: number[];
 }

@@ -39,6 +39,8 @@
         :format="detail.format"
         :stages="detail.stages"
         :teams="detail.teams"
+        :days="detail.days"
+        :viewer-team-id="detail.viewerTeamId"
         :melee-players="detail.meleePlayers"
       />
       <TournamentAdminPanel

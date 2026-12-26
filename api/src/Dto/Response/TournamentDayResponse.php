@@ -12,6 +12,7 @@ final class TournamentDayResponse
      * @param list<TournamentMatchResponse> $matches
      * @param list<int> $byeTeamIds
      * @param list<int> $exemptTeamIds
+     * @param list<int> $drawOrder
      */
     public function __construct(
         public int $id,
@@ -29,6 +30,7 @@ final class TournamentDayResponse
         public array $exemptTeamIds = [],
         public ?string $bracketKey = null,
         public ?int $stageId = null,
+        public array $drawOrder = [],
     ) {
     }
 }

@@ -2493,6 +2493,13 @@
       }
     },
     "ranking": {
+      "bracketEmpty": "The bracket will appear after the draw.",
+      "exempt": "Bye",
+      "places": "Places {from} to {to}",
+      "mainBracket": "Main bracket",
+      "winnersBracket": "Winners bracket",
+      "losersBracket": "Losers bracket",
+      "grandFinalBracket": "Grand final",
       "stages": "Stages",
       "empty": "No team in the standings.",
       "emptyPlayers": "No player in the standings.",

@@ -2459,6 +2459,13 @@
       }
     },
     "ranking": {
+      "bracketEmpty": "Pavúk sa zobrazí po žrebovaní.",
+      "exempt": "Voľný žreb",
+      "places": "Miesta {from} až {to}",
+      "mainBracket": "Hlavný pavúk",
+      "winnersBracket": "Pavúk víťazov",
+      "losersBracket": "Pavúk porazených",
+      "grandFinalBracket": "Veľké finále",
       "stages": "Fázy",
       "empty": "V poradí zatiaľ nie je žiadny tím.",
       "emptyPlayers": "V poradí nie je žiadny hráč.",

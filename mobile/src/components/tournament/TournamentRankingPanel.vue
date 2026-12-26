@@ -22,7 +22,15 @@
       </div>
     </nav>
 
-    <template v-if="ranking.groups.length > 0">
+    <TournamentBracket
+      v-if="bracketStage"
+      :system="bracketStage.system"
+      :days="bracketDays"
+      :teams="teams ?? []"
+      :viewer-team-id="viewerTeamId ?? null"
+    />
+
+    <template v-if="!bracketStage && ranking.groups.length > 0">
       <nav class="group-tabs" role="tablist" :aria-label="t('tournaments.ranking.groups')">
         <button
           v-for="group in ranking.groups"
@@ -40,9 +48,9 @@
       <p class="hint">{{ groupHint }}</p>
     </template>
 
-    <p v-if="visibleRows.length === 0" class="empty">{{ melee ? t('tournaments.ranking.emptyPlayers') : t('tournaments.ranking.empty') }}</p>
+    <p v-if="!bracketStage && visibleRows.length === 0" class="empty">{{ melee ? t('tournaments.ranking.emptyPlayers') : t('tournaments.ranking.empty') }}</p>
 
-    <div v-else class="table-wrap app-card">
+    <div v-else-if="!bracketStage" class="table-wrap app-card">
       <table>
         <colgroup>
           <col v-if="!melee" class="c-seed" />
@@ -105,6 +113,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
+import type { TournamentDay } from "../../models/TournamentDay";
 import type { TournamentDetail } from "../../models/TournamentDetail";
 import {
 	type TournamentRanking,
@@ -120,6 +129,8 @@ import {
 	formatTournamentSeeding,
 	tournamentTeamSeeding,
 } from "../../utils/tournamentSeeding";
+import { isBracketSystem } from "../../utils/tournamentBracket";
+import TournamentBracket from "./TournamentBracket.vue";
 import TournamentTeamCompositionHint from "./TournamentTeamCompositionHint.vue";
 
 type RankingStage = TournamentDetail["stages"][number];
@@ -130,6 +141,8 @@ const props = defineProps<{
 	stages?: RankingStage[];
 	teams?: TournamentTeam[];
 	meleePlayers?: TournamentTeamPlayer[];
+	days?: TournamentDay[];
+	viewerTeamId?: number | null;
 }>();
 
 const { t, te } = useI18n();
@@ -146,6 +159,15 @@ const ranking = computed(
 );
 const format = computed(() => activeStage.value?.system ?? props.format ?? "");
 const melee = computed(() => format.value === "super_melee");
+// Elimination stages are read as a bracket rather than a table.
+const bracketStage = computed(() =>
+	activeStage.value && isBracketSystem(activeStage.value.system)
+		? activeStage.value
+		: null,
+);
+const bracketDays = computed(() =>
+	(props.days ?? []).filter((day) => day.stageId === bracketStage.value?.id),
+);
 const groupHint = computed(() =>
 	format.value === "round_robin" || format.value === "double_elim_pools"
 		? t("tournaments.ranking.slovakHint")

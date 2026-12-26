@@ -2518,6 +2518,13 @@
       }
     },
     "ranking": {
+      "bracketEmpty": "Le tableau apparaîtra après le tirage.",
+      "exempt": "Exempt",
+      "places": "Places {from} à {to}",
+      "mainBracket": "Tableau principal",
+      "winnersBracket": "Tableau des vainqueurs",
+      "losersBracket": "Tableau des perdants",
+      "grandFinalBracket": "Grande finale",
       "stages": "Phases",
       "empty": "Aucune équipe au classement.",
       "emptyPlayers": "Aucun joueur au classement.",
