@@ -14,7 +14,7 @@ export interface TournamentMatch {
 	score1: number | null;
 	score2: number | null;
 	laneNumber: number;
-	status: "scheduled" | "finished";
+	status: "scheduled" | "in_progress" | "finished";
 	fictional: boolean;
 	phase: string;
 	playoffRound: string | null;
@@ -39,4 +39,5 @@ export interface TournamentDay {
 	byeTeamIds?: number[];
 	exemptTeamIds?: number[];
 	bracketKey?: string | null;
+	stageId?: number;
 }

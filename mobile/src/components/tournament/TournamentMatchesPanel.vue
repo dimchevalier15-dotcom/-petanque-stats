@@ -27,6 +27,8 @@
           :day="selectedPlayoffDay"
           :teams="teams"
           :melee-players="meleePlayers"
+          :stages="stages"
+          :viewer-team-id="viewerTeamId"
           :admin="admin"
           :deleting-day="deletingDay"
           :save-score="saveScore"
@@ -60,6 +62,8 @@
           :day="selectedChampionshipDay"
           :teams="teams"
           :melee-players="meleePlayers"
+          :stages="stages"
+          :viewer-team-id="viewerTeamId"
           :admin="admin"
           :deleting-day="deletingDay"
           :save-score="saveScore"
@@ -123,6 +127,8 @@
           :day="selectedPlayoffDay"
           :teams="teams"
           :melee-players="meleePlayers"
+          :stages="stages"
+          :viewer-team-id="viewerTeamId"
           :admin="admin"
           :deleting-day="deletingDay"
           :save-score="saveScore"
@@ -155,6 +161,8 @@
           :day="selectedChampionshipDay"
           :teams="teams"
           :melee-players="meleePlayers"
+          :stages="stages"
+          :viewer-team-id="viewerTeamId"
           :admin="admin"
           :deleting-day="deletingDay"
           :save-score="saveScore"
@@ -175,17 +183,18 @@
 import { computed, nextTick, onMounted, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import type { TournamentDay } from "../../models/TournamentDay";
+import type { TournamentDetail } from "../../models/TournamentDetail";
 import type { TournamentTeam, TournamentTeamPlayer } from "../../models/TournamentTeam";
 import { downloadTournamentDayPdf } from "../../utils/exportTournamentDayPdf";
+import {
+	currentPlayoffDayId,
+	defaultRoundDayId,
+} from "../../utils/tournamentDays";
 import { formatTournamentMatchSideName } from "../../utils/tournamentMatchSideName";
 import {
 	teamNameWithSeeding,
 	tournamentTeamSeeding,
 } from "../../utils/tournamentSeeding";
-import {
-	currentPlayoffDayId,
-	latestRoundDayId,
-} from "../../utils/tournamentDays";
 
 import TournamentMatchesDaySection from "./TournamentMatchesDaySection.vue";
 
@@ -194,13 +203,20 @@ type PhaseView = "championship" | "playoff";
 const props = defineProps<{
 	tournamentName: string;
 	days: TournamentDay[];
+	stages: TournamentDetail["stages"];
+	viewerTeamId: number | null;
 	teams: TournamentTeam[];
 	meleePlayers?: TournamentTeamPlayer[];
 	playoffsGenerated?: boolean;
 	admin: boolean;
 	saveScore: (
 		payload:
-			| { matchId: number; score1: number; score2: number }
+			| {
+					matchId: number;
+					score1: number | null;
+					score2: number | null;
+					live?: boolean;
+			  }
 			| { matchId: number; clear: true },
 	) => Promise<boolean>;
 	saveDay: (payload: {
@@ -253,7 +269,9 @@ const splitByPhase = computed(
 	() => props.playoffsGenerated && visiblePlayoffDays.value.length > 0,
 );
 
-const currentChampionshipId = computed(() => latestRoundDayId(props.days));
+const currentChampionshipId = computed(() =>
+	defaultRoundDayId(championshipTabDays.value),
+);
 const currentPlayoffId = computed(() =>
 	currentPlayoffDayId(props.days),
 );

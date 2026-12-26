@@ -241,9 +241,12 @@ class TournamentMatch
         return $this->updatedAt;
     }
 
-    public function hasScore(): bool
+    /**
+     * A live score does not count: only a finished match has a result.
+     */
+    public function isFinished(): bool
     {
-        return $this->score1 !== null && $this->score2 !== null;
+        return $this->status === TournamentMatchStatus::FINISHED;
     }
 
     public function assignSides(
@@ -261,19 +264,21 @@ class TournamentMatch
         $this->touch();
     }
 
-    public function recordScore(?int $score1, ?int $score2): void
+    public function recordScore(?int $score1, ?int $score2, bool $finished = true): void
     {
         $this->score1 = $score1;
         $this->score2 = $score2;
-        $this->status = $score1 !== null && $score2 !== null
-            ? TournamentMatchStatus::FINISHED
-            : TournamentMatchStatus::SCHEDULED;
+        $this->status = match (true) {
+            $score1 === null && $score2 === null => TournamentMatchStatus::SCHEDULED,
+            $finished && $score1 !== null && $score2 !== null => TournamentMatchStatus::FINISHED,
+            default => TournamentMatchStatus::IN_PROGRESS,
+        };
         $this->touch();
     }
 
     public function winnerTeam(): ?TournamentTeam
     {
-        if (!$this->hasScore() || $this->score1 === $this->score2) {
+        if (!$this->isFinished() || $this->score1 === $this->score2) {
             return null;
         }
 

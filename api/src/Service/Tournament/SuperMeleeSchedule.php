@@ -105,7 +105,7 @@ final class SuperMeleeSchedule
         foreach ($played as $match) {
             $home = $match->getScore1();
             $away = $match->getScore2();
-            if ($home === null || $away === null || $home === $away || $home < 0 || $home > 13 || $away < 0 || $away > 13) {
+            if (!$match->isFinished() || $home === null || $away === null || $home === $away || $home < 0 || $home > 13 || $away < 0 || $away > 13) {
                 return false;
             }
         }

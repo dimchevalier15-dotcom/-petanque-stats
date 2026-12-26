@@ -1,5 +1,5 @@
 <template>
-  <header class="page-header">
+  <header ref="header" class="page-header">
     <div class="leading">
       <Button
         v-if="showBack"
@@ -22,6 +22,7 @@
 </template>
 
 <script setup lang="ts">
+import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter, type RouteLocationRaw } from 'vue-router'
 import Button from 'primevue/button'
@@ -38,6 +39,27 @@ const props = withDefaults(
 
 const { t } = useI18n()
 const router = useRouter()
+
+// Lets other sticky elements sit right below this header, whatever its height.
+const header = ref<HTMLElement | null>(null)
+const HEIGHT_VAR = '--app-page-header-offset'
+let observer: ResizeObserver | undefined
+
+onMounted(() => {
+  const element = header.value
+  if (!element) {
+    return
+  }
+  observer = new ResizeObserver(() => {
+    document.documentElement.style.setProperty(HEIGHT_VAR, `${element.offsetHeight}px`)
+  })
+  observer.observe(element)
+})
+
+onBeforeUnmount(() => {
+  observer?.disconnect()
+  document.documentElement.style.removeProperty(HEIGHT_VAR)
+})
 
 function onBack() {
   if (props.backTo) {

@@ -2450,6 +2450,7 @@
       "fakeTeam": "Fiktivní tým"
     },
     "actions": {
+      "finishMatch": "Zápas skončil",
       "search": "Vyhledávání",
       "save": "Uložit",
       "add": "Přidat",
@@ -2479,6 +2480,7 @@
       "score": "Skóre"
     },
     "matches": {
+      "scoreRange": "Skóre od 0 do 13",
       "empty": "Ještě žádný den.",
       "championship": "Mistrovství",
       "playoffs": "Play-off",

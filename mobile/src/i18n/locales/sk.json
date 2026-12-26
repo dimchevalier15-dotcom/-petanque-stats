@@ -2388,6 +2388,7 @@
       "fakeTeam": "Fiktívny tím"
     },
     "actions": {
+      "finishMatch": "Zápas skončil",
       "search": "Hľadať",
       "save": "Uložiť",
       "add": "Pridať",
@@ -2417,6 +2418,7 @@
       "score": "Skóre"
     },
     "matches": {
+      "scoreRange": "Skóre od 0 do 13",
       "empty": "Zatiaľ žiadny deň.",
       "championship": "Šampionát",
       "playoffs": "Play-off",

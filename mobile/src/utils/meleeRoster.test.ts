@@ -17,6 +17,14 @@ describe("meleePlayersMissing", () => {
 		expect(meleePlayersMissing(1, 3)).toBe(3);
 		expect(meleePlayersMissing(3, 2)).toBe(1);
 	});
+
+	it("ignores a live score until the match is finished", () => {
+		expect(
+			meleeRoundScored({
+				matches: [{ status: "in_progress", score1: 9, score2: 4 }],
+			}),
+		).toBe(false);
+	});
 });
 
 describe("meleeSittingOut", () => {
@@ -26,6 +34,14 @@ describe("meleeSittingOut", () => {
 		expect(meleeSittingOut(7, 3)).toBe(0);
 		expect(meleeSittingOut(1, 2)).toBe(0);
 	});
+
+	it("ignores a live score until the match is finished", () => {
+		expect(
+			meleeRoundScored({
+				matches: [{ status: "in_progress", score1: 9, score2: 4 }],
+			}),
+		).toBe(false);
+	});
 });
 
 describe("meleeRoundScored", () => {
@@ -34,21 +50,31 @@ describe("meleeRoundScored", () => {
 		expect(
 			meleeRoundScored({
 				matches: [
-					{ score1: 13, score2: 7 },
-					{ score1: 8, score2: 11 },
+					{ status: "finished", score1: 13, score2: 7 },
+					{ status: "finished", score1: 8, score2: 11 },
 				],
 			}),
 		).toBe(true);
 		expect(
 			meleeRoundScored({
 				matches: [
-					{ score1: 13, score2: 7 },
-					{ score1: null, score2: null },
+					{ status: "finished", score1: 13, score2: 7 },
+					{ status: "finished", score1: null, score2: null },
 				],
 			}),
 		).toBe(false);
-		expect(meleeRoundScored({ matches: [{ score1: 10, score2: 10 }] })).toBe(
-			false,
-		);
+		expect(
+			meleeRoundScored({
+				matches: [{ status: "finished", score1: 10, score2: 10 }],
+			}),
+		).toBe(false);
+	});
+
+	it("ignores a live score until the match is finished", () => {
+		expect(
+			meleeRoundScored({
+				matches: [{ status: "in_progress", score1: 9, score2: 4 }],
+			}),
+		).toBe(false);
 	});
 });

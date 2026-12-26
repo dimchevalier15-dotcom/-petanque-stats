@@ -20,6 +20,7 @@ use App\Entity\TournamentTeam;
 use App\Entity\User;
 use App\Enum\TournamentDayStatus;
 use App\Enum\TournamentMatchPhase;
+use App\Enum\TournamentMatchStatus;
 use App\Enum\TournamentStatus;
 use App\Repository\TournamentDayRepository;
 use App\Repository\TournamentMatchRepository;
@@ -99,11 +100,14 @@ final class TournamentScheduleService
                 $this->tournaments->lockById((int) $tournament->getId());
                 $match = $this->context->requireMatch($tournament, $matchId);
                 $this->assertCanScore($user, $tournament, $match);
-                [$score1, $score2] = $this->validatedScore($match, $input);
-                $match->recordScore($score1, $score2);
-                $this->refreshDayStatus($match->getDay());
-                $this->refreshTournamentStatus($tournament);
-                $this->entityManager->flush();
+                // A late live update must not reopen a match someone has just finished.
+                if (!$input->live || !$match->isFinished()) {
+                    [$score1, $score2] = $this->validatedScore($match, $input);
+                    $match->recordScore($score1, $score2, !$input->live);
+                    $this->refreshDayStatus($match->getDay());
+                    $this->refreshTournamentStatus($tournament);
+                    $this->entityManager->flush();
+                }
 
                 return $this->views->match($match, $this->context->viewerTeamId($user, $tournament), $this->context->viewerIsAdmin($user, $tournament));
             });
@@ -241,6 +245,15 @@ final class TournamentScheduleService
         if ($input->clear) {
             return [null, null];
         }
+        if ($input->live) {
+            foreach ([$input->score1, $input->score2] as $score) {
+                if ($score !== null && ($score < 0 || $score > 13)) {
+                    throw new TournamentRuleException('score_out_of_range', 'Scores must be between 0 and 13.', 422);
+                }
+            }
+
+            return [$input->score1, $input->score2];
+        }
         if ($input->score1 === null || $input->score2 === null) {
             throw new TournamentRuleException('score_required', 'Both scores are required.', 422);
         }
@@ -267,7 +280,7 @@ final class TournamentScheduleService
         }
         $started = false;
         foreach ($this->matches->findForDay($day) as $match) {
-            if (!$match->isFictional() && $match->hasScore()) {
+            if (!$match->isFictional() && $match->getStatus() !== TournamentMatchStatus::SCHEDULED) {
                 $started = true;
                 break;
             }

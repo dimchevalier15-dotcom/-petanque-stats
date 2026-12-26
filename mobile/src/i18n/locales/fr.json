@@ -2447,6 +2447,7 @@
       "fakeTeam": "Équipe fictive"
     },
     "actions": {
+      "finishMatch": "Match terminé",
       "search": "Rechercher",
       "save": "Enregistrer",
       "add": "Ajouter",
@@ -2476,6 +2477,7 @@
       "score": "Score"
     },
     "matches": {
+      "scoreRange": "Score entre 0 et 13",
       "empty": "Aucune journée pour le moment.",
       "championship": "Championnat",
       "playoffs": "Play-offs",

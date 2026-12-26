@@ -9,6 +9,7 @@ use App\Entity\TournamentDay;
 use App\Entity\TournamentMatch;
 use App\Entity\TournamentTeam;
 use App\Enum\TournamentMatchPhase;
+use App\Enum\TournamentMatchStatus;
 use App\Enum\TournamentPlayoffRound;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
@@ -73,8 +74,8 @@ final class TournamentMatchRepository extends ServiceEntityRepository
             ->andWhere('match.tournament = :tournament')
             ->andWhere('match.phase = :phase')
             ->andWhere('match.fictional = false')
-            ->andWhere('match.score1 IS NOT NULL')
-            ->andWhere('match.score2 IS NOT NULL')
+            ->andWhere('match.status = :status')
+            ->setParameter('status', TournamentMatchStatus::FINISHED)
             ->setParameter('tournament', $tournament)
             ->setParameter('phase', TournamentMatchPhase::ROUND_ROBIN)
             ->getQuery()

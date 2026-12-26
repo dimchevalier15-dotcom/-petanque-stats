@@ -15,4 +15,6 @@ final class UpdateTournamentMatchScoreRequest
     public ?int $score2 = null;
 
     public bool $clear = false;
+
+    public bool $live = false;
 }

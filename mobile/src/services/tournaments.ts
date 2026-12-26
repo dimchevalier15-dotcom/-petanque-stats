@@ -298,7 +298,9 @@ export const tournamentsService = {
 	async updateScore(
 		tournamentId: number,
 		matchId: number,
-		payload: { score1: number; score2: number } | { clear: true },
+		payload:
+			| { score1: number | null; score2: number | null; live?: boolean }
+			| { clear: true },
 	): Promise<TournamentDetail> {
 		await api.patch(
 			`/tournaments/${tournamentId}/matches/${matchId}/score`,

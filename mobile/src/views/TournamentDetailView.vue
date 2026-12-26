@@ -21,6 +21,8 @@
         :key="revision"
         :tournament-name="detail.name"
         :days="detail.days"
+        :stages="detail.stages"
+        :viewer-team-id="detail.viewerTeamId"
         :teams="detail.teams"
         :melee-players="detail.meleePlayers"
         :playoffs-generated="false"
@@ -53,7 +55,7 @@
 <script setup lang="ts">
 import Message from "primevue/message";
 import SelectButton from "primevue/selectbutton";
-import { computed, onMounted, ref, watch } from "vue";
+import { computed, onMounted, onUnmounted, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRoute } from "vue-router";
 import AppPage from "../components/layout/AppPage.vue";
@@ -66,6 +68,7 @@ import type { TournamentDetail } from "../models/TournamentDetail";
 import { formatHasRanking } from "../models/TournamentFormat";
 import { tournamentsService } from "../services/tournaments";
 import { tournamentErrorMessage } from "../utils/tournamentError";
+import { LIVE_REFRESH_MS } from "../composables/useTournamentPublicPolling";
 
 const { t, te } = useI18n();
 const route = useRoute();
@@ -117,9 +120,54 @@ function apply(next: TournamentDetail, options?: { remount?: boolean }): void {
 	error.value = "";
 }
 
-async function saveScore(
+// Saves run one after the other: a blur save must land before "match finished".
+let scoreQueue: Promise<unknown> = Promise.resolve();
+let pendingSaves = 0;
+let saveCount = 0;
+
+function saveScore(payload: Parameters<typeof sendScore>[0]): Promise<boolean> {
+	pendingSaves += 1;
+	saveCount += 1;
+	const result = scoreQueue
+		.then(() => sendScore(payload))
+		.finally(() => {
+			pendingSaves -= 1;
+		});
+	scoreQueue = result;
+	return result;
+}
+
+// Shows the scores typed by others, without overwriting a save in progress.
+async function refresh(): Promise<void> {
+	const current = detail.value;
+	if (!current || current.status === "finished" || pendingSaves > 0 || document.hidden) {
+		return;
+	}
+	const savesBefore = saveCount;
+	try {
+		const next = await tournamentsService.get(current.id);
+		if (savesBefore === saveCount && detail.value?.id === next.id) {
+			detail.value = next;
+		}
+	} catch {
+		// The next tick retries.
+	}
+}
+
+let refreshTimer: number | undefined;
+onMounted(() => {
+	refreshTimer = window.setInterval(() => void refresh(), LIVE_REFRESH_MS);
+});
+onUnmounted(() => window.clearInterval(refreshTimer));
+
+async function sendScore(
 	payload:
-		| { matchId: number; score1: number; score2: number }
+		| {
+				matchId: number;
+				score1: number | null;
+				score2: number | null;
+				live?: boolean;
+		  }
 		| { matchId: number; clear: true },
 ): Promise<boolean> {
 	if (!detail.value) {
@@ -129,7 +177,11 @@ async function saveScore(
 		const body =
 			"clear" in payload
 				? { clear: true as const }
-				: { score1: payload.score1, score2: payload.score2 };
+				: {
+						score1: payload.score1,
+						score2: payload.score2,
+						live: payload.live === true,
+					};
 		apply(
 			await tournamentsService.updateScore(
 				detail.value.id,

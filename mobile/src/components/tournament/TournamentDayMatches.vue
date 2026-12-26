@@ -1,155 +1,171 @@
 <template>
   <div class="match-list">
-    <article
-      v-for="match in day.matches"
-      :key="match.id"
-      class="match"
-      :class="{ 'match--mine': match.highlighted, 'match--fictional': match.fictional }"
+    <section
+      v-for="section in sections"
+      :key="section.number ?? 'none'"
+      class="match-group"
     >
-      <p v-if="match.playoffRound === 'third_place'" class="round-note">
-        {{ t("tournaments.matches.rounds.third_place") }}
-      </p>
-      <div class="line">
-        <TournamentTeamCompositionHint
-          :label="sideLabel(match.team1)"
-          :player-subtitle="sidePlayerName(match.team1)"
-          :players="sidePlayers(match.team1)"
-        />
-        <div class="score-cell">
-          <div v-if="showScoreRead(match)" class="score-read">
-            <span class="score">{{ scoreText(match) }}</span>
-            <Button
-              type="button"
-              icon="pi pi-pencil"
-              text
-              rounded
-              size="small"
-              class="score-edit-btn"
-              :aria-label="t('tournaments.actions.editScore')"
-              :disabled="isSaving(match.id, 'score')"
-              @click="openScoreEdit(match.id)"
-            />
-            <Button
-              type="button"
-              icon="pi pi-eraser"
-              text
-              rounded
-              size="small"
-              severity="danger"
-              class="score-edit-btn"
-              :aria-label="t('tournaments.actions.clearScore')"
-              :disabled="isSaving(match.id, 'score')"
-              @click="clearScore(match.id)"
-            />
-          </div>
-          <template v-else-if="match.viewerCanEditScore">
-            <div class="score-inputs">
-              <InputText
-                v-model="drafts[match.id].score1"
-                type="number"
-                inputmode="numeric"
-                min="0"
-                max="13"
-                class="score-input"
+      <h3 v-if="section.number !== null" class="group-header">
+        {{ t("tournaments.ranking.group", { number: section.number }) }}
+      </h3>
+      <article
+        v-for="match in section.matches"
+        :key="match.id"
+        class="match"
+        :class="[`match--${match.status}`, { 'match--mine': match.highlighted, 'match--fictional': match.fictional }]"
+      >
+        <p v-if="match.playoffRound === 'third_place'" class="round-note">
+          {{ t("tournaments.matches.rounds.third_place") }}
+        </p>
+        <div class="line">
+          <TournamentTeamCompositionHint
+            :label="sideLabel(match.team1)"
+            :player-subtitle="sidePlayerName(match.team1)"
+            :players="sidePlayers(match.team1)"
+          />
+          <div class="score-cell">
+            <div v-if="showScoreRead(match)" class="score-read">
+              <span class="score">{{ scoreText(match) }}</span>
+              <Button
+                type="button"
+                icon="pi pi-pencil"
+                text
+                rounded
+                size="small"
+                class="score-edit-btn"
+                :aria-label="t('tournaments.actions.editScore')"
                 :disabled="isSaving(match.id, 'score')"
+                @click="openScoreEdit(match.id)"
               />
-              <span class="score-sep" aria-hidden="true">–</span>
-              <InputText
-                v-model="drafts[match.id].score2"
-                type="number"
-                inputmode="numeric"
-                min="0"
-                max="13"
-                class="score-input"
+              <Button
+                type="button"
+                icon="pi pi-eraser"
+                text
+                rounded
+                size="small"
+                severity="danger"
+                class="score-edit-btn"
+                :aria-label="t('tournaments.actions.clearScore')"
                 :disabled="isSaving(match.id, 'score')"
+                @click="clearScore(match.id)"
               />
             </div>
-            <div v-if="showSaveAction(match, 'score') || (scoreEditMode[match.id] && hasScore(match) && !scoreDirty(match))" class="score-actions">
-              <Button
-                v-if="showSaveAction(match, 'score')"
-                type="button"
-                size="small"
-                class="match-validate-btn score-validate-btn"
-                :class="{ 'match-validate-btn--saved': savePhase(match.id, 'score') === 'success' }"
-                icon="pi pi-check"
-                :loading="savePhase(match.id, 'score') === 'loading'"
-                :disabled="savePhase(match.id, 'score') === 'success'"
-                :label="validateLabel(match.id, 'score')"
-                @click="submitScore(match.id)"
-              />
-              <template v-else-if="scoreEditMode[match.id] && hasScore(match) && !scoreDirty(match)">
+            <template v-else-if="match.viewerCanEditScore">
+              <div class="score-inputs">
+                <InputText
+                  :model-value="drafts[match.id].score1"
+                  type="text"
+                  inputmode="numeric"
+                  maxlength="2"
+                  autocomplete="off"
+                  class="score-input"
+                  :invalid="!validScore(drafts[match.id].score1)"
+                  :disabled="isSaving(match.id, 'score')"
+                  @update:model-value="drafts[match.id].score1 = $event ?? ''"
+                  @beforeinput="onlyDigits"
+                  @blur="saveLive(match)"
+                />
+                <span class="score-sep" aria-hidden="true">–</span>
+                <InputText
+                  :model-value="drafts[match.id].score2"
+                  type="text"
+                  inputmode="numeric"
+                  maxlength="2"
+                  autocomplete="off"
+                  class="score-input"
+                  :invalid="!validScore(drafts[match.id].score2)"
+                  :disabled="isSaving(match.id, 'score')"
+                  @update:model-value="drafts[match.id].score2 = $event ?? ''"
+                  @beforeinput="onlyDigits"
+                  @blur="saveLive(match)"
+                />
+              </div>
+              <small v-if="!validDraft(match.id)" class="score-error" role="alert">{{ t("tournaments.matches.scoreRange") }}</small>
+              <div class="score-actions">
                 <Button
                   type="button"
                   size="small"
-                  severity="danger"
                   outlined
-                  :label="t('tournaments.actions.clearScore')"
+                  class="finish-btn"
+                  icon="pi pi-flag-fill"
+                  :label="match.status === 'finished' ? t('tournaments.actions.validate') : t('tournaments.actions.finishMatch')"
                   :loading="savePhase(match.id, 'score') === 'loading'"
-                  :disabled="isSaving(match.id, 'score')"
-                  @click="clearScore(match.id)"
+                  :disabled="!canFinish(match)"
+                  @click="submitScore(match.id)"
                 />
-                <button
-                  type="button"
-                  class="score-cancel"
-                  @click="closeScoreEdit(match.id)"
-                >
-                  {{ t('tournaments.actions.cancel') }}
-                </button>
-              </template>
-            </div>
-          </template>
-          <span v-else class="score">{{ scoreText(match) }}</span>
+                <template v-if="match.status === 'finished'">
+                  <Button
+                    type="button"
+                    size="small"
+                    severity="danger"
+                    text
+                    :label="t('tournaments.actions.clearScore')"
+                    :disabled="isSaving(match.id, 'score')"
+                    @click="clearScore(match.id)"
+                  />
+                  <button type="button" class="score-cancel" @click="cancelScoreEdit(match)">
+                    {{ t('tournaments.actions.cancel') }}
+                  </button>
+                </template>
+              </div>
+            </template>
+            <span v-else class="score">{{ scoreText(match) }}</span>
+          </div>
+          <TournamentTeamCompositionHint
+            align="right"
+            :label="sideLabel(match.team2)"
+            :player-subtitle="sidePlayerName(match.team2)"
+            :players="sidePlayers(match.team2)"
+          />
         </div>
-        <TournamentTeamCompositionHint
-          align="right"
-          :label="sideLabel(match.team2)"
-          :player-subtitle="sidePlayerName(match.team2)"
-          :players="sidePlayers(match.team2)"
-        />
-      </div>
-      <div class="meta">
-        <span>{{ t('tournaments.matches.lane', { lane: match.laneNumber }) }}</span>
-        <span v-if="(match.wave ?? 1) > 1">{{ t('tournaments.matches.wave', { wave: match.wave }) }}</span>
-        <span>{{ t(`tournaments.matches.${match.status}`) }}</span>
-        <span v-if="match.fictional">{{ t('tournaments.matches.fictional') }}</span>
-      </div>
-      <div v-if="canEditTeams(match)" class="edit-row">
-        <select
-          v-model.number="drafts[match.id].team1"
-          class="lane-select team-select"
-          :disabled="daySaving"
-        >
-          <option v-for="team in selectableTeams" :key="team.id" :value="team.id">{{ teamOptionLabel(team) }}</option>
-        </select>
-        <select
-          v-model.number="drafts[match.id].team2"
-          class="lane-select team-select"
-          :disabled="daySaving"
-        >
-          <option v-for="team in selectableTeams" :key="team.id" :value="team.id">{{ teamOptionLabel(team) }}</option>
-        </select>
-      </div>
-      <div v-if="admin" class="edit-row">
-        <select
-          v-model.number="drafts[match.id].lane"
-          class="lane-select lane-select--solo"
-          :disabled="daySaving"
-        >
-          <option v-for="lane in day.usableLaneNumbers" :key="lane" :value="lane">{{ lane }}</option>
-        </select>
-      </div>
-      <div v-if="canDeleteCatchUp(match)" class="edit-row">
-        <Button
-          type="button"
-          severity="danger"
-          text
-          :label="t('tournaments.actions.deleteCatchUpMatch')"
-          :loading="deletingMatchId === match.id"
-          :disabled="deletingMatchId !== null"
-          @click="removeCatchUp(match.id)"
-        />
-      </div>
-    </article>
+        <div class="meta">
+          <span>{{ t('tournaments.matches.lane', { lane: match.laneNumber }) }}</span>
+          <span v-if="(match.wave ?? 1) > 1">{{ t('tournaments.matches.wave', { wave: match.wave }) }}</span>
+          <span class="status" :class="`status--${match.status}`">
+            <span v-if="match.status === 'in_progress'" class="live-dot" aria-hidden="true" />
+            <i v-else-if="match.status === 'finished'" class="pi pi-check-circle" aria-hidden="true" />
+            {{ t(`tournaments.matches.${match.status}`) }}
+          </span>
+          <span v-if="match.fictional">{{ t('tournaments.matches.fictional') }}</span>
+        </div>
+        <div v-if="canEditTeams(match)" class="edit-row">
+          <select
+            v-model.number="drafts[match.id].team1"
+            class="lane-select team-select"
+            :disabled="daySaving"
+          >
+            <option v-for="team in selectableTeams" :key="team.id" :value="team.id">{{ teamOptionLabel(team) }}</option>
+          </select>
+          <select
+            v-model.number="drafts[match.id].team2"
+            class="lane-select team-select"
+            :disabled="daySaving"
+          >
+            <option v-for="team in selectableTeams" :key="team.id" :value="team.id">{{ teamOptionLabel(team) }}</option>
+          </select>
+        </div>
+        <div v-if="admin" class="edit-row">
+          <select
+            v-model.number="drafts[match.id].lane"
+            class="lane-select lane-select--solo"
+            :disabled="daySaving"
+          >
+            <option v-for="lane in day.usableLaneNumbers" :key="lane" :value="lane">{{ lane }}</option>
+          </select>
+        </div>
+        <div v-if="canDeleteCatchUp(match)" class="edit-row">
+          <Button
+            type="button"
+            severity="danger"
+            text
+            :label="t('tournaments.actions.deleteCatchUpMatch')"
+            :loading="deletingMatchId === match.id"
+            :disabled="deletingMatchId !== null"
+            @click="removeCatchUp(match.id)"
+          />
+        </div>
+      </article>
+    </section>
     <article v-if="byeDraft.length" class="match match--bye">
       <div class="meta">
         <span>{{ t(roundDay ? "tournaments.matches.byes" : "tournaments.matches.resting") }}</span>
@@ -209,6 +225,7 @@ import {
 	tournamentTeamFirstPlayerName,
 	tournamentTeamPlayers,
 } from "../../utils/tournamentMatchSideName";
+import { groupMatches } from "../../utils/tournamentGroups";
 import {
 	teamNameWithSeeding,
 	tournamentTeamSeeding,
@@ -224,10 +241,17 @@ const props = defineProps<{
 	day: TournamentDay;
 	teams: TournamentTeam[];
 	meleePlayers?: TournamentTeamPlayer[];
+	teamGroups: Map<number, number>;
+	viewerTeamId: number | null;
 	admin: boolean;
 	saveScore: (
 		payload:
-			| { matchId: number; score1: number; score2: number }
+			| {
+					matchId: number;
+					score1: number | null;
+					score2: number | null;
+					live?: boolean;
+			  }
 			| { matchId: number; clear: true },
 	) => Promise<boolean>;
 	saveDay: (payload: {
@@ -267,8 +291,12 @@ function stateKey(matchId: number, kind: EditKind): string {
 	return `${matchId}:${kind}`;
 }
 
-function ensureDraft(match: TournamentMatch): void {
-	drafts[match.id] ??= {
+let syncedDayId = props.day.id;
+// Last server values: a draft that differs from them was edited by the user.
+const synced: typeof drafts = {};
+
+function serverDraft(match: TournamentMatch): (typeof drafts)[number] {
+	return {
 		score1: match.score1 === null ? "" : String(match.score1),
 		score2: match.score2 === null ? "" : String(match.score2),
 		lane: match.laneNumber,
@@ -277,27 +305,30 @@ function ensureDraft(match: TournamentMatch): void {
 	};
 }
 
-let syncedDayId = props.day.id;
-
 function syncDraftsFromServer(matches: TournamentMatch[]): void {
 	if (syncedDayId !== props.day.id || !byesDirty()) {
 		byeDraft.value = baseByeIds();
 		syncedDayId = props.day.id;
 	}
 	for (const match of matches) {
-		ensureDraft(match);
+		const next = serverDraft(match);
+		const previous = synced[match.id];
 		const draft = drafts[match.id];
-		if (!scoreDirty(match)) {
-			draft.score1 = match.score1 === null ? "" : String(match.score1);
-			draft.score2 = match.score2 === null ? "" : String(match.score2);
+		if (!draft || !previous) {
+			drafts[match.id] = { ...next };
+		} else {
+			const keep = <K extends keyof typeof next>(key: K) => {
+				if (draft[key] === previous[key]) {
+					draft[key] = next[key];
+				}
+			};
+			keep("score1");
+			keep("score2");
+			keep("lane");
+			keep("team1");
+			keep("team2");
 		}
-		if (!teamsDirty(match)) {
-			draft.team1 = match.team1.teamId ?? 0;
-			draft.team2 = match.team2.teamId ?? 0;
-		}
-		if (!laneDirty(match)) {
-			draft.lane = match.laneNumber;
-		}
+		synced[match.id] = next;
 	}
 }
 
@@ -311,13 +342,17 @@ watch(
 	{ deep: true },
 );
 
+const sections = computed(() =>
+	groupMatches(props.day.matches, props.teamGroups, props.viewerTeamId),
+);
+
 const roundDay = computed(() => props.day.phase !== "super_melee");
 
 function canEditTeams(match: TournamentMatch): boolean {
 	if (!props.admin || match.fictional) {
 		return false;
 	}
-	return match.score1 === null && match.score2 === null;
+	return match.status === "scheduled";
 }
 
 const canEditByes = computed(() => props.admin && roundDay.value);
@@ -481,19 +516,49 @@ function isSaving(matchId: number, kind: EditKind): boolean {
 	return savePhase(matchId, kind) === "loading";
 }
 
-function showSaveAction(match: TournamentMatch, kind: EditKind): boolean {
-	const phase = savePhase(match.id, kind);
-	if (phase === "loading" || phase === "success") {
-		return true;
-	}
-	return scoreDirty(match);
+function validScore(value: string): boolean {
+	const trimmed = value.trim();
+	return trimmed === "" || (/^\d+$/.test(trimmed) && Number(trimmed) <= 13);
 }
 
-function validateLabel(matchId: number, kind: EditKind): string {
-	if (savePhase(matchId, kind) === "success") {
-		return t("tournaments.actions.saved");
+function validDraft(matchId: number): boolean {
+	const draft = drafts[matchId];
+	return validScore(draft.score1) && validScore(draft.score2);
+}
+
+function onlyDigits(event: Event): void {
+	const data = (event as InputEvent).data;
+	if (data && /\D/.test(data)) {
+		event.preventDefault();
 	}
-	return t("tournaments.actions.validate");
+}
+
+function canFinish(match: TournamentMatch): boolean {
+	const { score1, score2 } = drafts[match.id];
+	if (score1 === "" || score2 === "" || !validDraft(match.id)) {
+		return false;
+	}
+	const draw = Number(score1) === Number(score2) && Number(score1) !== 0;
+	return !draw && (match.status !== "finished" || scoreDirty(match));
+}
+
+// Leaving a field publishes the live score. A finished match only changes on validation.
+function saveLive(match: TournamentMatch): void {
+	if (match.status === "finished" || !validDraft(match.id)) {
+		return;
+	}
+	const draft = drafts[match.id];
+	void props.saveScore({
+		matchId: match.id,
+		score1: draftScore(draft.score1),
+		score2: draftScore(draft.score2),
+		live: true,
+	});
+}
+
+function cancelScoreEdit(match: TournamentMatch): void {
+	Object.assign(drafts[match.id], serverDraft(match));
+	closeScoreEdit(match.id);
 }
 
 async function runSave(
@@ -594,26 +659,12 @@ function sideName(side: TournamentMatchSide): string {
 	return formatTournamentMatchSideName(side, t);
 }
 
-function hasScore(match: TournamentMatch): boolean {
-	return match.score1 !== null && match.score2 !== null;
-}
-
-function showScoreInputs(match: TournamentMatch): boolean {
-	if (!match.viewerCanEditScore) {
-		return false;
-	}
-	if (!hasScore(match)) {
-		return true;
-	}
-	if (scoreEditMode[match.id]) {
-		return true;
-	}
-	const phase = savePhase(match.id, "score");
-	return phase === "loading" || phase === "success" || scoreDirty(match);
+function isFinished(match: TournamentMatch): boolean {
+	return match.status === "finished";
 }
 
 function showScoreRead(match: TournamentMatch): boolean {
-	return match.viewerCanEditScore && hasScore(match) && !showScoreInputs(match);
+	return match.viewerCanEditScore && isFinished(match) && !scoreEditMode[match.id];
 }
 
 function openScoreEdit(matchId: number): void {
@@ -625,10 +676,10 @@ function closeScoreEdit(matchId: number): void {
 }
 
 function scoreText(match: TournamentMatch): string {
-	if (!hasScore(match)) {
+	if (match.score1 === null && match.score2 === null) {
 		return "–";
 	}
-	return `${match.score1} - ${match.score2}`;
+	return `${match.score1 ?? "–"} - ${match.score2 ?? "–"}`;
 }
 </script>
 
@@ -636,6 +687,26 @@ function scoreText(match: TournamentMatch): string {
 .match-list {
   display: grid;
   gap: var(--app-space-sm);
+}
+
+/* Flex, not grid: a sticky grid item cannot leave its own grid cell. */
+.match-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--app-space-sm);
+  min-width: 0;
+}
+
+.group-header {
+  position: sticky;
+  top: var(--app-page-header-offset, 0px);
+  z-index: 5;
+  margin: 0;
+  padding: 0.5rem 0.25rem;
+  border-bottom: 1px solid var(--app-border);
+  background: var(--app-bg);
+  font-size: 0.875rem;
+  font-weight: 700;
 }
 
 .round-note {
@@ -719,8 +790,72 @@ function scoreText(match: TournamentMatch): string {
   justify-content: center;
 }
 
-.score-validate-btn {
-  margin-left: 0 !important;
+.finish-btn {
+  padding: 0.2rem 0.6rem;
+  font-size: 0.75rem;
+}
+
+.score-error {
+  color: var(--app-status-live);
+  font-size: 0.7rem;
+}
+
+/* Match state: colored edge plus dot or check, so color is never the only cue. */
+.match.match--in_progress {
+  border-left: 4px solid var(--app-status-live);
+}
+
+.match.match--finished {
+  border-left: 4px solid var(--app-status-done);
+}
+
+.match--in_progress .score {
+  color: var(--app-status-live);
+}
+
+.match-list {
+  --app-status-live: #ea580c;
+  --app-status-done: #16a34a;
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.status--in_progress {
+  color: var(--app-status-live);
+  font-weight: 700;
+}
+
+.status--finished {
+  color: var(--app-status-done);
+  font-weight: 600;
+}
+
+.status .pi {
+  font-size: 0.8rem;
+}
+
+.live-dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: currentColor;
+  animation: live-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes live-pulse {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .live-dot {
+    animation: none;
+  }
 }
 
 .score-cancel {

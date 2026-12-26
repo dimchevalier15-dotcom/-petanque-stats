@@ -5,9 +5,9 @@ import type { TournamentDetail } from '../models/TournamentDetail'
 import { tournamentsService } from '../services/tournaments'
 import { tournamentErrorMessage } from '../utils/tournamentError'
 
-const DEFAULT_POLL_INTERVAL_MS = 120_000
+export const LIVE_REFRESH_MS = 15_000
 
-export function useTournamentPublicPolling(publicUuid: string, pollIntervalMs = DEFAULT_POLL_INTERVAL_MS) {
+export function useTournamentPublicPolling(publicUuid: string, pollIntervalMs = LIVE_REFRESH_MS) {
   const { t, te } = useI18n()
   const detail = ref<TournamentDetail | null>(null)
   const loading = ref(true)

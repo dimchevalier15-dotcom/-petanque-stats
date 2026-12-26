@@ -25,6 +25,8 @@
         v-if="tab === 'matches'"
         :tournament-name="detail.name"
         :days="detail.days"
+        :stages="detail.stages"
+        :viewer-team-id="detail.viewerTeamId"
         :teams="detail.teams"
         :melee-players="detail.meleePlayers"
         :playoffs-generated="false"

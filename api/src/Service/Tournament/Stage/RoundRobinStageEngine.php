@@ -140,7 +140,7 @@ final class RoundRobinStageEngine implements StageEngine
             foreach ($this->matches->findForDay($day) as $match) {
                 $home = $match->getTeam1();
                 $away = $match->getTeam2();
-                if ($home === null || $away === null || !$match->hasScore()) {
+                if ($home === null || $away === null || !$match->isFinished()) {
                     continue;
                 }
                 $groupNumber = $this->groupOf($stage, (int) $home->getId());

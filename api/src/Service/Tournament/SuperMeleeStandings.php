@@ -44,6 +44,9 @@ final class SuperMeleeStandings
         $grouped = [];
         foreach ($this->assignments->findForTournament($tournament) as $assignment) {
             $match = $assignment->getMatch();
+            if (!$match->isFinished()) {
+                continue;
+            }
             $matchId = (int) $match->getId();
             if (!isset($grouped[$matchId])) {
                 $grouped[$matchId] = [

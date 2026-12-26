@@ -1,18 +1,31 @@
-import type { TournamentDay } from "../models/TournamentDay";
+import type { TournamentDay, TournamentMatch } from "../models/TournamentDay";
 
-function newestDayId(days: TournamentDay[]): number | null {
+function matchPlayed(match: TournamentMatch): boolean {
+	return match.status === "finished";
+}
+
+function dayFullyPlayed(day: TournamentDay): boolean {
+	return day.matches.length > 0 && day.matches.every(matchPlayed);
+}
+
+export function defaultRoundDayId(days: TournamentDay[]): number | null {
 	if (days.length === 0) {
 		return null;
 	}
-	const latest = [...days].sort(
-		(left, right) => left.number - right.number || left.id - right.id,
-	);
 
-	return latest[latest.length - 1].id;
-}
+	let lastFullyPlayedIndex = -1;
+	for (let index = 0; index < days.length; index += 1) {
+		if (dayFullyPlayed(days[index])) {
+			lastFullyPlayedIndex = index;
+		}
+	}
 
-export function latestRoundDayId(days: TournamentDay[]): number | null {
-	return newestDayId(days);
+	if (lastFullyPlayedIndex === -1) {
+		return days[0].id;
+	}
+
+	const nextDay = days[lastFullyPlayedIndex + 1];
+	return nextDay?.id ?? days[lastFullyPlayedIndex].id;
 }
 
 export function currentPlayoffDayId(days: TournamentDay[]): number | null {
@@ -22,7 +35,7 @@ export function currentPlayoffDayId(days: TournamentDay[]): number | null {
 	}
 	for (const day of playoff) {
 		const pending = day.matches.some(
-			(match) => !match.fictional && match.score1 === null,
+			(match) => !match.fictional && !matchPlayed(match),
 		);
 		if (pending) {
 			return day.id;

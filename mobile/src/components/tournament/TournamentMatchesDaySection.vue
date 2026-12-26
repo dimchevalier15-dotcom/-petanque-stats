@@ -12,6 +12,8 @@
       :day="day"
       :teams="teams"
       :melee-players="meleePlayers"
+      :team-groups="teamGroups"
+      :viewer-team-id="viewerTeamId"
       :admin="admin"
       :save-score="saveScore"
       :save-day="saveDay"
@@ -50,10 +52,12 @@ import Button from "primevue/button";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import type { TournamentDay } from "../../models/TournamentDay";
+import type { TournamentDetail } from "../../models/TournamentDetail";
 import type {
 	TournamentTeam,
 	TournamentTeamPlayer,
 } from "../../models/TournamentTeam";
+import { stageTeamGroups } from "../../utils/tournamentGroups";
 import { teamNameWithSeeding } from "../../utils/tournamentSeeding";
 import DayMatches from "./TournamentDayMatches.vue";
 
@@ -61,13 +65,20 @@ const props = defineProps<{
 	day: TournamentDay;
 	teams: TournamentTeam[];
 	meleePlayers?: TournamentTeamPlayer[];
+	stages: TournamentDetail["stages"];
+	viewerTeamId: number | null;
 	admin: boolean;
 	deletingDay: boolean;
 	showPdf?: boolean;
 	showAdminDayActions?: boolean;
 	saveScore: (
 		payload:
-			| { matchId: number; score1: number; score2: number }
+			| {
+					matchId: number;
+					score1: number | null;
+					score2: number | null;
+					live?: boolean;
+			  }
 			| { matchId: number; clear: true },
 	) => Promise<boolean>;
 	saveDay: (payload: {
@@ -110,6 +121,9 @@ function playerName(playerId: number): string {
 	return name !== "" ? name : player.nickname || String(playerId);
 }
 
+const teamGroups = computed(() =>
+	stageTeamGroups(props.stages, props.day.stageId),
+);
 const exemptNames = computed(() =>
 	(props.day.exemptTeamIds ?? []).map(teamName),
 );

@@ -28,6 +28,7 @@ final class TournamentDayResponse
         public array $byeTeamIds = [],
         public array $exemptTeamIds = [],
         public ?string $bracketKey = null,
+        public ?int $stageId = null,
     ) {
     }
 }

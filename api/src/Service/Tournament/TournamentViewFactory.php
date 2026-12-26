@@ -355,6 +355,7 @@ final class TournamentViewFactory
                 $day->getByeTeamIds(),
                 $day->getExemptTeamIds(),
                 $day->getBracketKey(),
+                (int) $day->getStage()->getId(),
             );
         }
 

@@ -153,7 +153,7 @@ final class StageRoundWriter
             return false;
         }
         foreach ($matches as $match) {
-            if (!$match->hasScore()) {
+            if (!$match->isFinished()) {
                 return false;
             }
         }

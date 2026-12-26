@@ -122,7 +122,7 @@ final class SwissStageEngine implements StageEngine
                 $byes[] = $teamId;
             }
             foreach ($this->matches->findForDay($day) as $match) {
-                if (!$match->hasScore() || $match->getTeam1() === null || $match->getTeam2() === null) {
+                if (!$match->isFinished() || $match->getTeam1() === null || $match->getTeam2() === null) {
                     continue;
                 }
                 $matches[] = [

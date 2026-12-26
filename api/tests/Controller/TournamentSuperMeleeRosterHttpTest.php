@@ -66,6 +66,19 @@ final class TournamentSuperMeleeRosterHttpTest extends WebDatabaseTestCase
         self::assertSame(422, $client->getResponse()->getStatusCode());
         self::assertSame('melee_round_open', $this->payload($client)['error']);
 
+        $scoreUri = '/api/tournaments/'.$tournamentId.'/matches/'.$started['days'][0]['matches'][0]['id'].'/score';
+        $this->json($client, 'PATCH', $scoreUri, $this->token($master), ['score1' => 9, 'score2' => null, 'live' => true]);
+        self::assertSame(200, $client->getResponse()->getStatusCode(), (string) $client->getResponse()->getContent());
+        self::assertSame('in_progress', $this->payload($client)['status']);
+
+        // Both live scores are in, but the match is not finished: the round stays open.
+        $this->json($client, 'PATCH', $scoreUri, $this->token($master), ['score1' => 9, 'score2' => 4, 'live' => true]);
+        self::assertSame('in_progress', $this->payload($client)['status']);
+        $this->json($client, 'POST', '/api/tournaments/'.$tournamentId.'/melee-players', $this->token($master), [
+            'playerId' => $players[4]->getId(),
+        ]);
+        self::assertSame('melee_round_open', $this->payload($client)['error']);
+
         foreach ($started['days'][0]['matches'] as $match) {
             $this->json($client, 'PATCH', '/api/tournaments/'.$tournamentId.'/matches/'.$match['id'].'/score', $this->token($master), [
                 'score1' => 13,
@@ -73,6 +86,11 @@ final class TournamentSuperMeleeRosterHttpTest extends WebDatabaseTestCase
             ]);
             self::assertSame(200, $client->getResponse()->getStatusCode(), (string) $client->getResponse()->getContent());
         }
+
+        // A late live update does not reopen a finished match.
+        $this->json($client, 'PATCH', $scoreUri, $this->token($master), ['score1' => 2, 'score2' => 1, 'live' => true]);
+        self::assertSame('finished', $this->payload($client)['status']);
+        self::assertSame(13, $this->payload($client)['score1']);
 
         $this->json($client, 'POST', '/api/tournaments/'.$tournamentId.'/melee-players', $this->token($master), [
             'playerId' => $players[4]->getId(),
