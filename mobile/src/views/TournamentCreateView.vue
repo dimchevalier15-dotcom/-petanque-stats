@@ -2,7 +2,7 @@
   <AppPage>
     <PageHeader :title="t('tournaments.create')" :back-to="{ name: 'tournaments' }" />
 
-    <form v-if="canCreate" class="app-form app-card form-card" @submit.prevent="onSubmit">
+    <form class="app-form app-card form-card" @submit.prevent="onSubmit">
       <p class="progress">{{ t('tournaments.createFlow.progress', { current: stepIndex + 1, total: steps.length }) }}</p>
       <ol class="stepper" :style="{ '--step-count': String(steps.length) }">
         <li v-for="(item, index) in steps" :key="item">
@@ -23,7 +23,7 @@
       <div v-if="step === 'general'" class="step">
         <label class="app-field">
           <span>{{ t('tournaments.fields.name') }}</span>
-          <InputText v-model="draft.name" fluid />
+          <InputText v-model="draft.name" fluid data-cy="tournament-create-name" />
         </label>
         <label class="app-field">
           <span>{{ t('tournaments.fields.description') }}</span>
@@ -37,7 +37,7 @@
             :exclude-ids="draft.admins.map((admin) => admin.id)"
             @select="addAdmin"
           />
-          <p class="hint">{{ t('tournaments.createFlow.adminHint') }}</p>
+          <p class="hint">{{ t(adminHintKey) }}</p>
           <ul v-if="draft.admins.length" class="admins">
             <li v-for="admin in draft.admins" :key="admin.id">
               <span>{{ admin.email }}</span>
@@ -68,7 +68,7 @@
         <div v-for="(stage, index) in draft.stages" :key="index" class="settings">
           <label class="app-field">
             <span>{{ t('tournaments.createFlow.stageChoice', { number: index + 1 }) }}</span>
-            <select class="field-input" :value="stage.system" @change="onStageInput(index, $event)">
+            <select class="field-input" :value="stage.system" :data-cy="`tournament-stage-system-${index}`" @change="onStageInput(index, $event)">
               <option value="">{{ t('tournaments.createFlow.stageNone') }}</option>
               <option v-for="system in optionsForStage(draft, index)" :key="system" :value="system">
                 {{ t(`tournaments.formats.${system}.name`) }}
@@ -79,25 +79,56 @@
           <template v-if="stage.system === 'swiss'">
             <label class="app-field">
               <span>{{ t('tournaments.createFlow.swissRounds') }}</span>
-              <InputText v-model.number="stage.rounds" type="number" :min="swissRoundsMin" :max="swissRoundsMax" fluid />
+              <InputText
+                v-model.number="stage.rounds"
+                type="number"
+                :min="swissRoundsMin"
+                :max="swissRoundsMax"
+                fluid
+                :data-cy="`tournament-stage-${index}-swiss-rounds`"
+              />
             </label>
             <label v-if="index < selectedCount - 1" class="app-field">
               <span>{{ t('tournaments.createFlow.qualifiers') }}</span>
-              <InputText v-model.number="stage.qualifiers" type="number" min="2" fluid />
+              <InputText
+                v-model.number="stage.qualifiers"
+                type="number"
+                min="2"
+                fluid
+                :data-cy="`tournament-stage-${index}-qualifiers`"
+              />
             </label>
           </template>
           <template v-if="stage.system === 'round_robin'">
             <label class="app-field">
               <span>{{ t('tournaments.fields.groupCount') }}</span>
-              <InputText v-model.number="stage.groupCount" type="number" min="1" max="16" fluid />
+              <InputText
+                v-model.number="stage.groupCount"
+                type="number"
+                min="1"
+                max="16"
+                fluid
+                :data-cy="`tournament-stage-${index}-group-count`"
+              />
             </label>
             <label v-if="index < selectedCount - 1" class="app-field">
               <span>{{ t('tournaments.fields.qualifiersPerGroup') }}</span>
-              <InputText v-model.number="stage.qualifiersPerGroup" type="number" min="1" max="15" fluid />
+              <InputText
+                v-model.number="stage.qualifiersPerGroup"
+                type="number"
+                min="1"
+                max="15"
+                fluid
+                :data-cy="`tournament-stage-${index}-qualifiers-per-group`"
+              />
             </label>
             <label class="app-field">
               <span>{{ t('tournaments.fields.distribution') }}</span>
-              <select v-model="stage.distribution" class="field-input">
+              <select
+                v-model="stage.distribution"
+                class="field-input"
+                :data-cy="`tournament-stage-${index}-distribution`"
+              >
                 <option value="fixed_seeding">{{ t('tournaments.fields.fixedSeeding') }}</option>
                 <option value="random">{{ t('tournaments.fields.randomDraw') }}</option>
               </select>
@@ -118,7 +149,7 @@
             <p class="hint">{{ t('tournaments.createFlow.mastersHint') }}</p>
           </template>
           <label v-if="stage.system === 'knockout'" class="app-field check">
-            <input v-model="stage.thirdPlaceMatch" type="checkbox" />
+            <input v-model="stage.thirdPlaceMatch" type="checkbox" :data-cy="`tournament-stage-${index}-third-place`" />
             <span>{{ t('tournaments.createFlow.thirdPlaceMatch') }}</span>
           </label>
           <template v-if="stage.system === 'melee' || stage.system === 'super_melee'">
@@ -139,11 +170,25 @@
           <div class="pair">
             <label class="app-field">
               <span>{{ t('tournaments.fields.minPlayers') }}</span>
-              <InputText v-model.number="draft.minPlayers" type="number" min="1" max="10" fluid />
+              <InputText
+                v-model.number="draft.minPlayers"
+                type="number"
+                min="1"
+                max="10"
+                fluid
+                data-cy="tournament-create-min-players"
+              />
             </label>
             <label class="app-field">
               <span>{{ t('tournaments.fields.maxPlayers') }}</span>
-              <InputText v-model.number="draft.maxPlayers" type="number" min="1" max="10" fluid />
+              <InputText
+                v-model.number="draft.maxPlayers"
+                type="number"
+                min="1"
+                max="10"
+                fluid
+                data-cy="tournament-create-max-players"
+              />
             </label>
           </div>
           <p class="hint">{{ t('tournaments.createFlow.minPlayersHint') }}</p>
@@ -153,7 +198,7 @@
       <div v-else-if="step === 'lanes'" class="step">
         <label class="app-field">
           <span>{{ t('tournaments.fields.lanes') }}</span>
-          <InputText v-model.number="draft.numberOfLanes" type="number" min="1" max="40" fluid />
+          <InputText v-model.number="draft.numberOfLanes" type="number" min="1" max="40" fluid data-cy="tournament-create-lanes" />
         </label>
         <label class="app-field">
           <span>{{ t('tournaments.fields.excludedLanes') }}</span>
@@ -244,6 +289,7 @@
           v-if="step !== 'review'"
           type="button"
           :label="t('tournaments.createFlow.next')"
+          data-cy="tournament-create-next"
           @click="next"
         />
         <Button
@@ -251,6 +297,7 @@
           type="submit"
           :label="t('tournaments.createFlow.create')"
           :loading="saving"
+          data-cy="tournament-create-submit"
         />
       </div>
     </form>
@@ -281,7 +328,7 @@ import {
 	isTournamentSystemId,
 	usesIndividualRoster,
 } from "../models/TournamentFormat";
-import { userCanCreateTournaments } from "../models/UserRole";
+import { userCanBrowseAccounts } from "../models/UserRole";
 import { tournamentsService } from "../services/tournaments";
 import { useAuthStore } from "../stores/auth";
 import {
@@ -300,7 +347,9 @@ import { parseLaneNumbers, usableLaneNumbers } from "../utils/tournamentLanes";
 const { t, te } = useI18n();
 const router = useRouter();
 const auth = useAuthStore();
-const canCreate = computed(() => userCanCreateTournaments(auth.user));
+const adminHintKey = computed(() =>
+	userCanBrowseAccounts(auth.user) ? "tournaments.createFlow.adminHint" : "tournaments.createFlow.adminHintExact",
+);
 const draft = reactive(emptyTournamentCreateDraft());
 const steps = TOURNAMENT_CREATE_STEPS;
 const swissRoundsMin = SWISS_ROUNDS_MIN;
@@ -353,10 +402,6 @@ function onTeamsStepError(caught: unknown): void {
 watch(
 	() => auth.user,
 	(user) => {
-		if (user && !userCanCreateTournaments(user)) {
-			void router.replace({ name: "tournaments" });
-			return;
-		}
 		if (!user || creatorAdminSeeded.value) {
 			return;
 		}

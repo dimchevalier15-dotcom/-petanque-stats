@@ -48,7 +48,7 @@
     </ul>
     <p v-else class="empty app-card">{{ t('tournaments.createFlow.teamsEmpty') }}</p>
 
-    <div class="team-create app-card">
+    <div class="team-create app-card" data-cy="tournament-team-add-panel">
       <TournamentTeamCreateForm
         :min-players-per-team="minPlayersPerTeam"
         :max-players-per-team="maxPlayersPerTeam"

@@ -1,24 +1,30 @@
 <template>
   <div class="tournament-player-add">
+    <div data-cy="tournament-player-search">
     <PlayerSearchSelect
       :model-value="null"
       :placeholder="placeholder"
       @update:model-value="onExistingSelected"
     />
+    </div>
 
     <div class="add-divider">
       <span>{{ t('coach.addPlayer.orCreate') }}</span>
     </div>
 
-    <section class="create-block">
+    <section class="create-block" data-cy="tournament-player-create">
       <h4 class="create-title">{{ t('coach.addPlayer.createTitle') }}</h4>
       <label class="app-field">
         <span>{{ t('players.fields.firstName') }}</span>
-        <InputText v-model="firstName" fluid :disabled="busy" />
+        <div data-cy="tournament-player-create-first">
+          <InputText v-model="firstName" fluid :disabled="busy" />
+        </div>
       </label>
       <label class="app-field">
         <span>{{ t('players.fields.lastName') }}</span>
-        <InputText v-model="lastName" fluid :disabled="busy" />
+        <div data-cy="tournament-player-create-last">
+          <InputText v-model="lastName" fluid :disabled="busy" />
+        </div>
       </label>
       <Button
         type="button"

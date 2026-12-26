@@ -227,6 +227,20 @@ Le cron quotidien **n'est pas installé automatiquement**. Ligne à ajouter à l
 
 ---
 
+## Landing page publique (SEO)
+
+URL : https://petanque-analytics.com/ (la racine). Un utilisateur connecté qui ouvre la racine est redirigé vers `/home`.
+
+Page HTML statique en français, sans Vue : son contenu est lisible par les moteurs de recherche sans exécuter de JavaScript. Aucun SSR ni pré-rendu à l'exécution.
+
+- Sources : `mobile/public/landing/` (HTML, CSS, captures), `mobile/public/robots.txt`, `mobile/public/sitemap.xml`.
+- La racine est servie par `mobile/nginx.prod.conf` (et par `vite.config.ts` en développement). L'application Android n'est pas concernée.
+- Les captures viennent de l'application avec des données de démonstration. Les refaire quand l'interface change.
+- Les textes sont propres à cette page et ne passent pas par i18n : une autre langue serait une autre page avec sa propre URL.
+- Après une mise à jour du contenu, actualiser `lastmod` dans `sitemap.xml`.
+
+---
+
 ## Application Android (Capacitor)
 
 Le frontend Vue existant (`mobile/`) est empaqueté dans une application Android. Il n'y a pas de second frontend.

@@ -13,7 +13,11 @@
         :stages="detail.stages"
       />
       <div v-if="tabs.length > 1" class="type-picker" :style="{ '--tab-count': String(tabs.length) }">
-        <SelectButton v-model="tab" :options="tabs" option-label="label" option-value="value" />
+        <SelectButton v-model="tab" :options="tabs" option-label="label" option-value="value">
+          <template #option="{ option }">
+            <span :data-cy="`tournament-tab-${option.value}`">{{ option.label }}</span>
+          </template>
+        </SelectButton>
       </div>
 
       <TournamentMatchesPanel

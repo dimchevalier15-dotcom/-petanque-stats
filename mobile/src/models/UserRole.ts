@@ -10,6 +10,6 @@ export function userHasMasterAccess(user: { role?: string; isAdmin?: boolean } |
   return user?.role === USER_ROLES.MASTER || user?.isAdmin === true
 }
 
-export function userCanCreateTournaments(user: { role?: string; isAdmin?: boolean } | null | undefined): boolean {
+export function userCanBrowseAccounts(user: { role?: string; isAdmin?: boolean } | null | undefined): boolean {
   return userHasMasterAccess(user) || user?.role === USER_ROLES.TOURNAMENT_ORGANIZER
 }

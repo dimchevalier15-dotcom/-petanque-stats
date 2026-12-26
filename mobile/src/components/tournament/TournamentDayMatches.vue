@@ -12,6 +12,8 @@
         v-for="match in section.matches"
         :key="match.id"
         class="match"
+        data-cy="tournament-match"
+        :data-match-id="match.id"
         :class="[`match--${match.status}`, { 'match--mine': match.highlighted, 'match--fictional': match.fictional }]"
       >
         <p v-if="match.playoffRound === 'third_place'" class="round-note">
@@ -52,33 +54,37 @@
             </div>
             <template v-else-if="match.viewerCanEditScore">
               <div class="score-inputs">
-                <InputText
-                  :model-value="drafts[match.id].score1"
-                  type="text"
-                  inputmode="numeric"
-                  maxlength="2"
-                  autocomplete="off"
-                  class="score-input"
-                  :invalid="!validScore(drafts[match.id].score1)"
-                  :disabled="isSaving(match.id, 'score')"
-                  @update:model-value="drafts[match.id].score1 = $event ?? ''"
-                  @beforeinput="onlyDigits"
-                  @blur="saveLive(match)"
-                />
+                <div data-cy="tournament-match-score-home">
+                  <InputText
+                    :model-value="drafts[match.id].score1"
+                    type="text"
+                    inputmode="numeric"
+                    maxlength="2"
+                    autocomplete="off"
+                    class="score-input"
+                    :invalid="!validScore(drafts[match.id].score1)"
+                    :disabled="isSaving(match.id, 'score')"
+                    @update:model-value="drafts[match.id].score1 = $event ?? ''"
+                    @beforeinput="onlyDigits"
+                    @blur="saveLive(match)"
+                  />
+                </div>
                 <span class="score-sep" aria-hidden="true">–</span>
-                <InputText
-                  :model-value="drafts[match.id].score2"
-                  type="text"
-                  inputmode="numeric"
-                  maxlength="2"
-                  autocomplete="off"
-                  class="score-input"
-                  :invalid="!validScore(drafts[match.id].score2)"
-                  :disabled="isSaving(match.id, 'score')"
-                  @update:model-value="drafts[match.id].score2 = $event ?? ''"
-                  @beforeinput="onlyDigits"
-                  @blur="saveLive(match)"
-                />
+                <div data-cy="tournament-match-score-away">
+                  <InputText
+                    :model-value="drafts[match.id].score2"
+                    type="text"
+                    inputmode="numeric"
+                    maxlength="2"
+                    autocomplete="off"
+                    class="score-input"
+                    :invalid="!validScore(drafts[match.id].score2)"
+                    :disabled="isSaving(match.id, 'score')"
+                    @update:model-value="drafts[match.id].score2 = $event ?? ''"
+                    @beforeinput="onlyDigits"
+                    @blur="saveLive(match)"
+                  />
+                </div>
               </div>
               <small v-if="!validDraft(match.id)" class="score-error" role="alert">{{ t("tournaments.matches.scoreRange") }}</small>
               <div class="score-actions">
@@ -91,6 +97,7 @@
                   :label="match.status === 'finished' ? t('tournaments.actions.validate') : t('tournaments.actions.finishMatch')"
                   :loading="savePhase(match.id, 'score') === 'loading'"
                   :disabled="!canFinish(match)"
+                  data-cy="tournament-match-finish"
                   @click="submitScore(match.id)"
                 />
                 <template v-if="match.status === 'finished'">

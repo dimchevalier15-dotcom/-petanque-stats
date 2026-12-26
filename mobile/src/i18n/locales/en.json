@@ -278,6 +278,7 @@
     }
   },
   "auth": {
+    "discover": "Discover Pétanque Analytics (in French)",
     "email": "Email",
     "password": "Password",
     "login": {
@@ -2282,6 +2283,7 @@
       "stageChoice": "Stage {number}",
       "stageNone": "None",
       "formatChoice": "Tournament format",
+      "adminHintExact": "Type the full email address of the account.",
       "adminHint": "Type at least 2 letters of the email.",
       "adminEmpty": "No account matches.",
       "next": "Continue",

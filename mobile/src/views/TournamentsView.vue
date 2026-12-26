@@ -3,8 +3,8 @@
     <PageHeader :title="t('tournaments.title')" :subtitle="t('tournaments.subtitle')" :show-back="false" />
 
     <Button
-      v-if="canCreate"
       class="create-tournament-btn w-full"
+      data-cy="tournament-create-open"
       @click="router.push({ name: 'tournamentCreate' })"
     >
       <i class="pi pi-plus create-tournament-btn-icon" aria-hidden="true" />
@@ -35,21 +35,17 @@
 <script setup lang="ts">
 import Button from "primevue/button";
 import Message from "primevue/message";
-import { computed, onMounted, ref } from "vue";
+import { onMounted, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRouter } from "vue-router";
 import AppPage from "../components/layout/AppPage.vue";
 import PageHeader from "../components/layout/PageHeader.vue";
 import type { TournamentSummary } from "../models/TournamentSummary";
-import { userCanCreateTournaments } from "../models/UserRole";
 import { tournamentsService } from "../services/tournaments";
-import { useAuthStore } from "../stores/auth";
 import { tournamentErrorMessage } from "../utils/tournamentError";
 
 const { t, te } = useI18n();
 const router = useRouter();
-const auth = useAuthStore();
-const canCreate = computed(() => userCanCreateTournaments(auth.user));
 const tournaments = ref<TournamentSummary[]>([]);
 const loading = ref(true);
 const error = ref("");

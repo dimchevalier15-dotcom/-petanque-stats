@@ -278,6 +278,7 @@
     }
   },
   "auth": {
+    "discover": "Découvrir Pétanque Analytics",
     "email": "Email",
     "password": "Mot de passe",
     "login": {
@@ -2307,6 +2308,7 @@
       "stageChoice": "Phase {number}",
       "stageNone": "Aucune",
       "formatChoice": "Format du tournoi",
+      "adminHintExact": "Saisissez l'adresse e-mail complète du compte.",
       "adminHint": "Saisissez au moins 2 lettres de l'e-mail.",
       "adminEmpty": "Aucun compte ne correspond.",
       "next": "Continuer",

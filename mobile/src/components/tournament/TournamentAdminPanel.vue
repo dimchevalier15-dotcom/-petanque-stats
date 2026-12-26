@@ -19,7 +19,7 @@
 
     <section v-if="!championship" class="block app-card">
       <template v-if="detail.status === 'finished'">
-        <p class="hint">{{ t('tournaments.admin.tournamentFinished') }}</p>
+        <p class="hint" data-cy="tournament-finished-hint">{{ t('tournaments.admin.tournamentFinished') }}</p>
       </template>
       <template v-else-if="detail.canFinish">
         <p class="hint">{{ t('tournaments.admin.finishHint') }}</p>
@@ -27,6 +27,7 @@
           type="button"
           :label="t('tournaments.actions.finishTournament')"
           :loading="roundBusy"
+          data-cy="tournament-finish"
           @click="finishTournament"
         />
       </template>
@@ -49,6 +50,7 @@
           :label="t('tournaments.actions.generateRound')"
           :loading="roundBusy"
           :disabled="(individualRoster && meleeMissing > 0) || (superMelee && detail.days.length >= meleeRounds)"
+          data-cy="tournament-generate-round"
           @click="generateRound"
         />
       </template>
@@ -245,6 +247,7 @@
     <section v-show="activeSection === 'members'" class="block app-card">
       <div class="inline">
         <InputText v-model="memberQuery" :placeholder="t('tournaments.fields.adminSearch')" fluid />
+        <p v-if="!canBrowseAccounts" class="hint">{{ t('tournaments.createFlow.adminHintExact') }}</p>
         <Button type="button" outlined :label="t('tournaments.actions.search')" @click="searchMembers" />
       </div>
       <button v-for="user in memberResults" :key="user.id" type="button" class="pick" @click="addMember(user.id)">
@@ -361,6 +364,8 @@ import Button from "primevue/button";
 import InputText from "primevue/inputtext";
 import Textarea from "primevue/textarea";
 import { computed, nextTick, reactive, ref, watch } from "vue";
+import { userCanBrowseAccounts } from "../../models/UserRole";
+import { useAuthStore } from "../../stores/auth";
 import { useI18n } from "vue-i18n";
 import { useRouter } from "vue-router";
 import type { Player } from "../../models/Player";
@@ -397,6 +402,8 @@ const emit = defineEmits<{
 }>();
 
 const { t, te } = useI18n();
+const auth = useAuthStore();
+const canBrowseAccounts = computed(() => userCanBrowseAccounts(auth.user));
 const router = useRouter();
 const toast = useToast();
 const sectionTrack = ref<HTMLElement | null>(null);

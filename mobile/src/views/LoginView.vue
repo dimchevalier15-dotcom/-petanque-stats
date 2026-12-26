@@ -57,6 +57,9 @@
         />
       </div>
       <AuthLegalNotice />
+      <p v-if="showLandingLink" class="alt">
+        <a href="/">{{ t('auth.discover') }}</a>
+      </p>
     </form>
   </section>
 </template>
@@ -64,6 +67,7 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { Capacitor } from '@capacitor/core'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
 import { useGuestStore } from '../stores/guest'
@@ -81,6 +85,8 @@ import {
 import { isSafeInternalPath } from '../utils/internalRedirect'
 
 const { t } = useI18n()
+// The landing page targets web visitors, not people already inside the native app.
+const showLandingLink = !Capacitor.isNativePlatform()
 const route = useRoute()
 const router = useRouter()
 const auth = useAuthStore()

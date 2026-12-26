@@ -31,6 +31,7 @@ final class TournamentHttpTest extends WebDatabaseTestCase
         $admin = $this->user('admin-'.$suffix, UserRole::SIMPLE_PLAYER);
         $member = $this->user('member-'.$suffix, UserRole::SIMPLE_PLAYER);
         $outsider = $this->user('outsider-'.$suffix, UserRole::SIMPLE_PLAYER);
+        $creator = $this->user('creator-'.$suffix, UserRole::SIMPLE_PLAYER);
         $players = [];
         for ($index = 1; $index <= 4; ++$index) {
             $player = new Player('P'.$index, 'Test', 'P'.$index.$suffix);
@@ -42,8 +43,16 @@ final class TournamentHttpTest extends WebDatabaseTestCase
         }
         $this->em()->flush();
 
-        $this->json($client, 'POST', '/api/tournaments', $this->token($outsider), $this->settings([$admin->getId()]));
-        self::assertSame(403, $client->getResponse()->getStatusCode());
+        $this->json($client, 'POST', '/api/tournaments', $this->token($creator), $this->settings([$creator->getId()]));
+        self::assertSame(201, $client->getResponse()->getStatusCode(), (string) $client->getResponse()->getContent());
+
+        $search = '/api/tournaments/user-search?q=';
+        $client->request('GET', $search.'member-', server: ['HTTP_AUTHORIZATION' => 'Bearer '.$this->token($creator)]);
+        self::assertSame([], $this->payload($client));
+        $client->request('GET', $search.urlencode($member->getEmail()), server: ['HTTP_AUTHORIZATION' => 'Bearer '.$this->token($creator)]);
+        self::assertSame([$member->getId()], array_column($this->payload($client), 'id'));
+        $client->request('GET', $search.'member-'.$suffix, server: ['HTTP_AUTHORIZATION' => 'Bearer '.$this->token($master)]);
+        self::assertSame([$member->getId()], array_column($this->payload($client), 'id'));
 
         $this->json($client, 'POST', '/api/tournaments', $this->token($master), $this->settings([$admin->getId(), $master->getId()]));
         self::assertSame(201, $client->getResponse()->getStatusCode(), (string) $client->getResponse()->getContent());
@@ -79,6 +88,62 @@ final class TournamentHttpTest extends WebDatabaseTestCase
 
         $this->json($client, 'DELETE', '/api/tournaments/'.$tournamentId, $this->token($admin), null);
         self::assertSame(204, $client->getResponse()->getStatusCode());
+    }
+
+    public function testRoundRobinKnockoutWithSixteenSinglesTeamsGeneratesSchedule(): void
+    {
+        $client = $this->createDatabaseClient();
+        $suffix = $this->suffix();
+        $admin = $this->user('rr-admin-'.$suffix, UserRole::TOURNAMENT_ORGANIZER);
+        $players = [];
+        for ($index = 1; $index <= 16; ++$index) {
+            $player = new Player('Tournoi', \sprintf('T%02d', $index), \sprintf('T%02d', $index));
+            $this->em()->persist($player);
+            $players[] = $player;
+        }
+        $this->em()->flush();
+
+        $payload = [
+            'name' => 'RR KO 16',
+            'description' => null,
+            'administratorUserIds' => [$admin->getId()],
+            'minPlayersPerTeam' => 1,
+            'maxPlayersPerTeam' => 1,
+            'pointsForWin' => 1,
+            'pointsForDraw' => 0,
+            'drawsAllowed' => false,
+            'numberOfLanes' => 8,
+            'excludedLaneNumbers' => [],
+            'startsAt' => null,
+            'endsAt' => null,
+            'stages' => [
+                [
+                    'system' => 'round_robin',
+                    'settings' => [
+                        'groupCount' => 2,
+                        'qualifiersPerGroup' => 2,
+                        'distribution' => 'random',
+                    ],
+                ],
+                ['system' => 'knockout', 'settings' => ['thirdPlaceMatch' => false]],
+            ],
+        ];
+
+        $this->json($client, 'POST', '/api/tournaments', $this->token($admin), $payload);
+        self::assertSame(201, $client->getResponse()->getStatusCode(), (string) $client->getResponse()->getContent());
+        $tournamentId = $this->payload($client)['id'];
+
+        foreach ($players as $index => $player) {
+            $this->json($client, 'POST', '/api/tournaments/'.$tournamentId.'/teams', $this->token($admin), [
+                'name' => 'Équipe '.($index + 1),
+                'playerIds' => [$player->getId()],
+                'seeding' => 0,
+            ]);
+            self::assertSame(201, $client->getResponse()->getStatusCode(), (string) $client->getResponse()->getContent());
+        }
+
+        $this->json($client, 'POST', '/api/tournaments/'.$tournamentId.'/rounds', $this->token($admin), []);
+        self::assertSame(201, $client->getResponse()->getStatusCode(), (string) $client->getResponse()->getContent());
     }
 
     public function testMeleeRequiresAFollowingStage(): void

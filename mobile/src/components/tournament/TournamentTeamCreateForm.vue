@@ -2,11 +2,15 @@
   <div class="team-create-body">
     <p v-if="title" class="team-create-title">{{ title }}</p>
     <div class="team-identity">
-      <label class="app-field team-name-field">
+      <label class="app-field team-name-field" data-cy="tournament-team-name-field">
         <span>{{ t('tournaments.fields.teamName') }}</span>
         <InputText v-model="teamName" :placeholder="namePlaceholder" fluid />
       </label>
-      <label v-if="showSeeding" class="app-field team-seeding-field">
+      <label
+        v-if="showSeeding || title"
+        class="app-field team-seeding-field"
+        data-cy="tournament-team-seeding-field"
+      >
         <span>{{ t('tournaments.fields.seeding') }}</span>
         <InputText
           v-model.number="seeding"
@@ -50,6 +54,7 @@
         :label="submitLabel ?? t('tournaments.actions.add')"
         :disabled="!canSubmit"
         :loading="loading"
+        data-cy="tournament-team-submit"
         @click="submit"
       />
     </div>

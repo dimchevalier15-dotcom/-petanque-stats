@@ -112,7 +112,8 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this->role === UserRole::MASTER;
     }
 
-    public function canCreateTournaments(): bool
+    /** Listing accounts from a partial e-mail is limited to trusted roles; others must type it in full. */
+    public function canBrowseAccounts(): bool
     {
         return $this->isMaster() || $this->role === UserRole::TOURNAMENT_ORGANIZER;
     }

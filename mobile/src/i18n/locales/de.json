@@ -282,6 +282,7 @@
     }
   },
   "auth": {
+    "discover": "Pétanque Analytics entdecken (auf Französisch)",
     "email": "E-Mail",
     "password": "Passwort",
     "login": {
@@ -2310,6 +2311,7 @@
       "stageChoice": "Stage {number}",
       "stageNone": "None",
       "formatChoice": "Turnierformat",
+      "adminHintExact": "Geben Sie die vollständige E-Mail-Adresse des Kontos ein.",
       "adminHint": "Geben Sie mindestens 2 Buchstaben der E-Mail ein.",
       "adminEmpty": "Kein Konto entspricht der Suche.",
       "next": "Weiter",

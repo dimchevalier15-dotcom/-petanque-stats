@@ -28,5 +28,33 @@ export function playerLabel(lastName: string): string {
   return `${lastName} (Cypress ${lastName})`
 }
 
+/** Tournoi T01 … T40 roster players for tournament E2E (fixtures). */
+export function tournamentRosterCode(index: number): string {
+  return `T${String(index).padStart(2, '0')}`
+}
+
+export function tournamentPlayerLabel(code: string): string {
+  return `${code} (Tournoi ${code})`
+}
+
+export const TOURNAMENT_RR_KO_16 = {
+  name: 'Cypress RR+KO 16 simple',
+  teamCount: 16,
+  lanes: 8,
+} as const
+
+export const TOURNAMENT_SWISS_KO_20 = {
+  name: 'Cypress Swiss+KO 20 doublette',
+  teamCount: 20,
+  swissRounds: 5,
+  qualifiers: 8,
+  lanes: 10,
+  /** Player created in the wizard (not in fixtures before the run). */
+  guestPlayer: { firstName: 'Invité', lastName: 'SwissE2E' },
+} as const
+
+/** @deprecated use TOURNAMENT_RR_KO_16 */
+export const TOURNAMENT_E2E = TOURNAMENT_RR_KO_16
+
 /** The match format used by the end-to-end scenario. */
 export const MATCH_TYPE = 'Doublette' as const

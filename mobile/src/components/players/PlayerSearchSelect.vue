@@ -12,7 +12,11 @@
         @complete="onComplete"
         @item-select="onItemSelect"
         @clear="onClear"
-      />
+      >
+        <template #option="{ option }">
+          <span data-cy="player-search-option">{{ option.label }}</span>
+        </template>
+      </AutoComplete>
     </label>
     <AutoComplete
       v-else
@@ -25,7 +29,11 @@
       @complete="onComplete"
       @item-select="onItemSelect"
       @clear="onClear"
-    />
+    >
+      <template #option="{ option }">
+        <span data-cy="player-search-option">{{ option.label }}</span>
+      </template>
+    </AutoComplete>
     <p v-if="showEmptyHint && emptyHint" class="empty-hint">{{ emptyHint }}</p>
   </div>
 </template>

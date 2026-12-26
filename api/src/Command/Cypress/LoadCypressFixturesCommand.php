@@ -6,6 +6,7 @@ namespace App\Command\Cypress;
 
 use App\Entity\Player;
 use App\Entity\User;
+use App\Enum\UserRole;
 use App\Repository\PlayerRepository;
 use App\Repository\UserRepository;
 use DateTimeImmutable;
@@ -75,10 +76,11 @@ final class LoadCypressFixturesCommand extends Command
         if (!$user->isEmailVerified()) {
             $user->markEmailVerified(new DateTimeImmutable());
         }
+        $user->setRole(UserRole::TOURNAMENT_ORGANIZER);
         $this->em->flush();
 
         $createdPlayers = 0;
-        foreach (self::PLAYERS as $definition) {
+        foreach ([...self::PLAYERS, ...$this->tournamentRosterPlayers()] as $definition) {
             if ($this->findPlayer($definition['firstName'], $definition['lastName']) !== null) {
                 continue;
             }
@@ -132,5 +134,21 @@ final class LoadCypressFixturesCommand extends Command
             'firstName' => $firstName,
             'lastName' => $lastName,
         ]);
+    }
+
+    /**
+     * @return list<array{firstName: string, lastName: string}>
+     */
+    private function tournamentRosterPlayers(): array
+    {
+        $players = [];
+        for ($index = 1; $index <= 40; ++$index) {
+            $players[] = [
+                'firstName' => 'Tournoi',
+                'lastName' => \sprintf('T%02d', $index),
+            ];
+        }
+
+        return $players;
     }
 }

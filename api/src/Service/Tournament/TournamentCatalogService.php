@@ -68,9 +68,6 @@ final class TournamentCatalogService
 
     public function create(User $user, CreateTournamentRequest $input): TournamentDetailResponse
     {
-        if (!$user->canCreateTournaments()) {
-            throw new TournamentAccessException();
-        }
         $this->assertSettings($input->minPlayersPerTeam, $input->maxPlayersPerTeam, $input->startsAt, $input->endsAt);
         $this->formats->assertDrawsDisabled($input->drawsAllowed);
         $this->formats->assertNoDrawPoints($input->pointsForDraw);
@@ -157,19 +154,29 @@ final class TournamentCatalogService
      */
     public function searchUsers(User $user, string $query): array
     {
-        if (!$user->canCreateTournaments() && !$this->members->userIsAdminSomewhere($user)) {
-            throw new TournamentAccessException();
-        }
         $prefix = trim($query);
         if (mb_strlen($prefix) < 2) {
             return [];
         }
         $results = [];
-        foreach ($this->users->searchByEmailPrefix($prefix) as $found) {
+        foreach ($this->matchingAccounts($user, $prefix) as $found) {
             $results[] = new TournamentUserSearchResponse((int) $found->getId(), $found->getEmail());
         }
 
         return $results;
+    }
+
+    /**
+     * @return list<User>
+     */
+    private function matchingAccounts(User $user, string $query): array
+    {
+        if ($user->canBrowseAccounts()) {
+            return $this->users->searchByEmailPrefix($query);
+        }
+        $account = $this->users->findOneByEmail($query);
+
+        return $account instanceof User ? [$account] : [];
     }
 
     /**

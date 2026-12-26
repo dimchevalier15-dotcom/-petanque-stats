@@ -282,6 +282,7 @@
     }
   },
   "auth": {
+    "discover": "Poznejte Pétanque Analytics (ve francouzštině)",
     "email": "E-mail",
     "password": "Heslo",
     "login": {
@@ -2310,6 +2311,7 @@
       "stageChoice": "Stage {number}",
       "stageNone": "None",
       "formatChoice": "Formát turnaje",
+      "adminHintExact": "Zadejte celou e-mailovou adresu účtu.",
       "adminHint": "Zadejte alespoň 2 písmena e-mailu.",
       "adminEmpty": "Žádný účet neodpovídá.",
       "next": "Pokračovat",

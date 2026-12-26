@@ -1,14 +1,33 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { defineConfig } from 'vite'
+import type { Connect, Plugin } from 'vite'
 import vue from '@vitejs/plugin-vue'
 
 const packageJson = JSON.parse(
   readFileSync(resolve(__dirname, 'package.json'), 'utf-8'),
 ) as { version: string }
 
+// Mirrors nginx.prod.conf: the root serves the static landing page in dev and preview too.
+const serveLandingPage: Connect.NextHandleFunction = (request, _response, next) => {
+  if (request.url?.split('?')[0] === '/') {
+    request.url = '/landing/index.html'
+  }
+  next()
+}
+
+const landingPage: Plugin = {
+  name: 'landing-page',
+  configureServer(server) {
+    server.middlewares.use(serveLandingPage)
+  },
+  configurePreviewServer(server) {
+    server.middlewares.use(serveLandingPage)
+  },
+}
+
 export default defineConfig({
-  plugins: [vue()],
+  plugins: [vue(), landingPage],
   optimizeDeps: {
     include: ['jspdf', 'jspdf-autotable'],
   },

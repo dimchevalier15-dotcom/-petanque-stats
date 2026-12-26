@@ -16,7 +16,7 @@ final class UserTest extends TestCase
 
         self::assertSame(UserRole::SIMPLE_PLAYER, $user->getRole());
         self::assertFalse($user->isMaster());
-        self::assertFalse($user->canCreateTournaments());
+        self::assertFalse($user->canBrowseAccounts());
         self::assertSame(['ROLE_USER'], $user->getRoles());
     }
 
@@ -26,17 +26,17 @@ final class UserTest extends TestCase
         $user->setRole(UserRole::MASTER);
 
         self::assertTrue($user->isMaster());
-        self::assertTrue($user->canCreateTournaments());
+        self::assertTrue($user->canBrowseAccounts());
         self::assertContains('ROLE_ADMIN', $user->getRoles());
     }
 
-    public function testTournamentOrganizerCanCreateTournamentsWithoutAdminAccess(): void
+    public function testTournamentOrganizerCanBrowseAccountsWithoutAdminAccess(): void
     {
         $user = new User('organizer@test.local');
         $user->setRole(UserRole::TOURNAMENT_ORGANIZER);
 
         self::assertFalse($user->isMaster());
-        self::assertTrue($user->canCreateTournaments());
+        self::assertTrue($user->canBrowseAccounts());
         self::assertSame(['ROLE_USER'], $user->getRoles());
     }
 }
