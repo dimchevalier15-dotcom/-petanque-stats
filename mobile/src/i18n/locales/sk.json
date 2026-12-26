@@ -2417,7 +2417,8 @@
       "lane": "Ihrisko",
       "team1": "Tím 1",
       "team2": "Tím 2",
-      "score": "Skóre"
+      "score": "Skóre",
+      "bracket": "Pavúk"
     },
     "matches": {
       "scoreRange": "Skóre od 0 do 13",

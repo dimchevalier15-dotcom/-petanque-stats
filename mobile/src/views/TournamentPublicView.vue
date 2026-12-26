@@ -37,6 +37,7 @@
       />
       <TournamentRankingPanel
         v-else
+        :tournament-name="detail.name"
         :ranking="detail.ranking"
         :format="detail.format"
         :stages="detail.stages"

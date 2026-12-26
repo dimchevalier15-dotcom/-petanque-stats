@@ -2476,7 +2476,8 @@
       "lane": "Terrain",
       "team1": "Équipe 1",
       "team2": "Équipe 2",
-      "score": "Score"
+      "score": "Score",
+      "bracket": "Tableau"
     },
     "matches": {
       "scoreRange": "Score entre 0 et 13",

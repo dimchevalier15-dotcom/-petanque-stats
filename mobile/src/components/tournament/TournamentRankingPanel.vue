@@ -107,10 +107,21 @@
         </tbody>
       </table>
     </div>
+
+    <div v-if="canExportPdf" class="pdf-actions">
+      <Button
+        type="button"
+        outlined
+        icon="pi pi-file-pdf"
+        :label="t('tournaments.actions.exportDayPdf')"
+        @click="exportPdf"
+      />
+    </div>
   </section>
 </template>
 
 <script setup lang="ts">
+import Button from "primevue/button";
 import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import type { TournamentDay } from "../../models/TournamentDay";
@@ -124,18 +135,31 @@ import type {
 	TournamentTeam,
 	TournamentTeamPlayer,
 } from "../../models/TournamentTeam";
+import {
+	buildTournamentBracketPdfSections,
+	downloadTournamentBracketPdf,
+} from "../../utils/exportTournamentBracketPdf";
+import {
+	downloadTournamentRankingPdf,
+	tournamentRankingPdfRow,
+} from "../../utils/exportTournamentRankingPdf";
+import {
+	type BracketSection,
+	buildBrackets,
+	isBracketSystem,
+} from "../../utils/tournamentBracket";
 import { tournamentTeamPlayers } from "../../utils/tournamentMatchSideName";
 import {
 	formatTournamentSeeding,
 	tournamentTeamSeeding,
 } from "../../utils/tournamentSeeding";
-import { isBracketSystem } from "../../utils/tournamentBracket";
 import TournamentBracket from "./TournamentBracket.vue";
 import TournamentTeamCompositionHint from "./TournamentTeamCompositionHint.vue";
 
 type RankingStage = TournamentDetail["stages"][number];
 
 const props = defineProps<{
+	tournamentName: string;
 	ranking: TournamentRanking;
 	format?: string;
 	stages?: RankingStage[];
@@ -258,6 +282,110 @@ function rowPlayers(row: TournamentStanding): TournamentTeamPlayer[] {
 		(item) => item.id === row.teamId,
 	);
 	return player ? [player] : [];
+}
+
+const canExportPdf = computed(() => {
+	if (bracketStage.value) {
+		return (
+			buildBrackets(bracketStage.value.system, bracketDays.value).length > 0
+		);
+	}
+	if (ranking.value.groups.length > 0) {
+		return ranking.value.groups.some((group) => group.rows.length > 0);
+	}
+	return ranking.value.rows.length > 0;
+});
+
+const pdfSubtitle = computed(() => {
+	const kind = bracketStage.value
+		? t("tournaments.pdf.bracket")
+		: t("tournaments.tabs.ranking");
+	if (activeStage.value) {
+		return `${stageLabel(activeStage.value)} · ${kind}`;
+	}
+	return kind;
+});
+
+function rankingPdfGroups() {
+	const toRow = (row: TournamentStanding) =>
+		tournamentRankingPdfRow(row, formatTournamentSeeding(rowSeeding(row)));
+	if (ranking.value.groups.length > 0) {
+		return ranking.value.groups.map((group) => ({
+			title: t("tournaments.ranking.group", { number: group.number }),
+			rows: group.rows.map(toRow),
+		}));
+	}
+	return [{ title: null, rows: ranking.value.rows.map(toRow) }];
+}
+
+function bracketSectionTitle(section: BracketSection): string {
+	const title = section.title;
+	return title.kind === "places"
+		? t("tournaments.ranking.places", { from: title.from, to: title.to })
+		: t(`tournaments.ranking.${title.kind}Bracket`);
+}
+
+function bracketColumnTitle(section: BracketSection, index: number): string {
+	const names: Record<number, string> = {
+		1: "final",
+		2: "semi",
+		4: "quarter",
+		8: "round_of_16",
+		16: "round_of_32",
+	};
+	const name = names[section.columns[index]?.length ?? 0];
+	if (section.title.kind === "main" && name) {
+		return t(`tournaments.matches.rounds.${name}`);
+	}
+	return t("tournaments.matches.round", { number: index + 1 });
+}
+
+async function exportPdf(): Promise<void> {
+	if (bracketStage.value) {
+		await downloadTournamentBracketPdf(
+			`${props.tournamentName}-${pdfSubtitle.value}`,
+			props.tournamentName,
+			pdfSubtitle.value,
+			buildTournamentBracketPdfSections(
+				bracketStage.value.system,
+				bracketDays.value,
+				props.teams ?? [],
+				{
+					exempt: t("tournaments.ranking.exempt"),
+					pending: "—",
+					thirdPlace: t("tournaments.matches.rounds.third_place"),
+					sectionTitle: bracketSectionTitle,
+					columnTitle: bracketColumnTitle,
+				},
+				(key, params) => t(key, params),
+			),
+			t("tournaments.matches.rounds.third_place"),
+		);
+		return;
+	}
+	await downloadTournamentRankingPdf(
+		`${props.tournamentName}-${pdfSubtitle.value}`,
+		props.tournamentName,
+		pdfSubtitle.value,
+		{
+			seeding: t("tournaments.ranking.seeding"),
+			position: t("tournaments.ranking.position"),
+			name: melee.value
+				? t("tournaments.ranking.player")
+				: t("tournaments.ranking.team"),
+			played: t("tournaments.ranking.played"),
+			wins: t("tournaments.ranking.wins"),
+			losses: t("tournaments.ranking.losses"),
+			points: t("tournaments.ranking.points"),
+			pointsFor: t("tournaments.ranking.for"),
+			pointsAgainst: t("tournaments.ranking.against"),
+			difference: melee.value
+				? t("tournaments.ranking.average")
+				: t("tournaments.ranking.diff"),
+		},
+		rankingPdfGroups(),
+		melee.value,
+	);
 }
 </script>
 
@@ -517,5 +645,11 @@ thead .col-seed {
 .diff--neg {
   font-weight: 700;
   color: #9a3412;
+}
+
+.pdf-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
 }
 </style>

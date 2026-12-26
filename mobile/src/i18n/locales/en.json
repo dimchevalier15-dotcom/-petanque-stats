@@ -2451,7 +2451,8 @@
       "lane": "Lane",
       "team1": "Team 1",
       "team2": "Team 2",
-      "score": "Score"
+      "score": "Score",
+      "bracket": "Bracket"
     },
     "matches": {
       "scoreRange": "Score from 0 to 13",

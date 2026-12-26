@@ -2479,7 +2479,8 @@
       "lane": "Fahrbahn",
       "team1": "Mannschaft 1",
       "team2": "Mannschaft 2",
-      "score": "Punktzahl"
+      "score": "Punktzahl",
+      "bracket": "Turnierbaum"
     },
     "matches": {
       "scoreRange": "Ergebnis von 0 bis 13",

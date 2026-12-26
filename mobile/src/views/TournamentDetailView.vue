@@ -45,6 +45,7 @@
       />
       <TournamentRankingPanel
         v-else-if="tab === 'ranking'"
+        :tournament-name="detail.name"
         :ranking="detail.ranking"
         :format="detail.format"
         :stages="detail.stages"

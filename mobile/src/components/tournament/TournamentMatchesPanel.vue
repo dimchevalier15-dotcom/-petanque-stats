@@ -474,9 +474,11 @@ async function exportDayPdf(day: TournamentDay): Promise<void> {
 			team1: t("tournaments.pdf.team1"),
 			team2: t("tournaments.pdf.team2"),
 			score: t("tournaments.pdf.score"),
+			wave: (wave) => t("tournaments.matches.wave", { wave }),
 		},
 		day.matches.map((match) => ({
 			lane: match.laneNumber,
+			wave: match.wave ?? 1,
 			team1: teamNameWithSeeding(
 				formatTournamentMatchSideName(match.team1, t),
 				tournamentTeamSeeding(props.teams, match.team1.teamId),
@@ -485,6 +487,8 @@ async function exportDayPdf(day: TournamentDay): Promise<void> {
 				formatTournamentMatchSideName(match.team2, t),
 				tournamentTeamSeeding(props.teams, match.team2.teamId),
 			),
+			score1: match.score1,
+			score2: match.score2,
 		})),
 	);
 }
