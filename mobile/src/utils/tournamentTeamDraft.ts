@@ -11,7 +11,9 @@ export function canCommitTeamDraft(
 	);
 }
 
-export function defaultTeamPlayerLabel(player: Player): string {
+export function defaultTeamPlayerLabel(
+	player: Pick<Player, "firstName" | "lastName">,
+): string {
 	const lastName = player.lastName.trim();
 	const firstName = player.firstName.trim();
 	if (lastName !== "" && firstName !== "") {

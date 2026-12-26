@@ -3,6 +3,7 @@ import type {
 	TournamentTeam,
 	TournamentTeamPlayer,
 } from "../models/TournamentTeam";
+import { defaultTeamPlayerLabel } from "./tournamentTeamDraft";
 
 export function formatTournamentMatchSideName(
 	side: TournamentMatchSide,
@@ -50,15 +51,11 @@ export function tournamentMatchSideFirstPlayerName(
 export function tournamentPlayerMatchLabel(
 	player: TournamentTeamPlayer,
 ): string {
-	const nickname = player.nickname.trim();
-	if (nickname !== "") {
-		return nickname;
-	}
-	const fullName = formatTournamentPlayerFullName(player);
-	if (fullName !== "") {
-		return fullName;
-	}
-	return String(player.id);
+	return (
+		defaultTeamPlayerLabel(player) ||
+		player.nickname.trim() ||
+		String(player.id)
+	);
 }
 
 export function tournamentTeamPlayers(

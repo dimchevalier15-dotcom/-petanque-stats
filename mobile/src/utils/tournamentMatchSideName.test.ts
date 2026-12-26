@@ -108,7 +108,7 @@ describe("tournamentMatchSideName", () => {
 			),
 		).toEqual([jean, paul]);
 		expect(
-			tournamentMeleeSidePlayers("Jojo / Paul Martin", [jean, paul]),
+			tournamentMeleeSidePlayers("Dupont J. / Martin P.", [jean, paul]),
 		).toEqual([jean, paul]);
 	});
 });

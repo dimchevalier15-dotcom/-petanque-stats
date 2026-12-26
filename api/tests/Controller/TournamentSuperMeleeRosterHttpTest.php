@@ -22,7 +22,7 @@ final class TournamentSuperMeleeRosterHttpTest extends WebDatabaseTestCase
         $master = $this->user('master-'.$suffix, UserRole::MASTER);
         $players = [];
         for ($index = 1; $index <= 6; ++$index) {
-            $player = new Player('P'.$index, 'Melee', 'M'.$index.$suffix);
+            $player = new Player('Paul', 'M'.$index.$suffix, 'Polo'.$index);
             $this->em()->persist($player);
             $players[] = $player;
         }
@@ -128,7 +128,7 @@ final class TournamentSuperMeleeRosterHttpTest extends WebDatabaseTestCase
         }
         $joined = implode(' ', $secondRoundNames);
         self::assertStringNotContainsString('M1'.$suffix, $joined);
-        self::assertStringContainsString('M5'.$suffix, $joined);
+        self::assertStringContainsString('M5'.$suffix.' P.', $joined);
         $secondRankingIds = array_map(static fn (array $row): int => $row['teamId'], $second['ranking']['rows']);
         self::assertContains($players[0]->getId(), $secondRankingIds);
     }
