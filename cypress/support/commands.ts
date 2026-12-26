@@ -122,16 +122,24 @@ Cypress.Commands.add(
 )
 
 Cypress.Commands.add('selectTournamentTab', (tab: 'matches' | 'ranking' | 'admin') => {
+  cy.get(`[data-cy="tournament-tab-${tab}"]`).should('be.visible')
   cy.get(`[data-cy="tournament-tab-${tab}"]`)
     .parents('.p-togglebutton')
     .then(($option) => {
-      if (!$option.hasClass('p-togglebutton-checked')) {
-        cy.wrap($option).click()
+      if ($option.hasClass('p-togglebutton-checked')) {
+        return
       }
+      cy.wrap($option).click()
     })
   cy.get(`[data-cy="tournament-tab-${tab}"]`)
     .parents('.p-togglebutton')
     .should('have.class', 'p-togglebutton-checked')
+})
+
+/** Opens the matches tab after round generation (waits for match rows). */
+Cypress.Commands.add('openTournamentMatchesTab', () => {
+  cy.selectTournamentTab('matches')
+  cy.get('[data-cy="tournament-match"]', { timeout: 20_000 }).should('have.length.at.least', 1)
 })
 
 const tournamentApiBase = (): string =>
@@ -149,13 +157,13 @@ type OpenMatchRow = {
   team2Id: number
 }
 
-function spreadMatchScore(match: OpenMatchRow, index: number): { score1: number; score2: number } {
-  // Bias wins toward lower team ids with different margins so Swiss qualifiers do not tie.
-  const margin = 4 + ((match.team1Id + match.team2Id + index) % 7)
-  if (match.team1Id < match.team2Id) {
-    return { score1: 13, score2: Math.min(12, margin) }
+function spreadMatchScore(match: OpenMatchRow): { score1: number; score2: number } {
+  const low = Math.min(match.team1Id, match.team2Id)
+  const away = 2 + (low % 6)
+  if (match.team1Id === low) {
+    return { score1: 13, score2: away }
   }
-  return { score1: Math.min(12, margin), score2: 13 }
+  return { score1: away, score2: 13 }
 }
 
 Cypress.Commands.add(
@@ -186,11 +194,9 @@ Cypress.Commands.add(
             }
           }
         }
-        cy.wrap(openMatches).each((row: OpenMatchRow, index) => {
+        cy.wrap(openMatches).each((row: OpenMatchRow) => {
           const payload =
-            mode === 'spread'
-              ? spreadMatchScore(row, index)
-              : { score1: homeScore, score2: awayScore }
+            mode === 'spread' ? spreadMatchScore(row) : { score1: homeScore, score2: awayScore }
           cy.request({
             method: 'PATCH',
             url: `${tournamentApiBase()}/tournaments/${tournamentId}/matches/${row.id}/score`,
@@ -203,10 +209,7 @@ Cypress.Commands.add(
   },
 )
 
-/**
- * Gives the current 8th-ranked Swiss team one extra win so the qualifying cutoff is not tied.
- */
-Cypress.Commands.add('breakSwissQualifyingTie', (tournamentId: number) => {
+Cypress.Commands.add('resolveSwissQualifyingTieIfNeeded', (tournamentId: number) => {
   cy.window().then((win) => {
     const token = win.localStorage.getItem('auth_token')
     expect(token, 'auth_token in localStorage').to.be.a('string')
@@ -215,65 +218,189 @@ Cypress.Commands.add('breakSwissQualifyingTie', (tournamentId: number) => {
       url: `${tournamentApiBase()}/tournaments/${tournamentId}`,
       headers: auth,
     }).then(({ body }) => {
-      const swiss = (body.stages ?? []).find((stage: { system: string }) => stage.system === 'swiss')
-      const qualifiers = Number(swiss?.settings?.qualifiers ?? 8)
-      const rows = [...(swiss?.ranking?.rows ?? [])] as Array<{ teamId: number; wins: number }>
-      rows.sort((left, right) => right.wins - left.wins || left.teamId - right.teamId)
-      if (rows.length <= qualifiers || rows[qualifiers - 1].wins !== rows[qualifiers].wins) {
+      const swiss = (body.stages ?? []).find(
+        (stage: { system: string }) => stage.system === 'swiss',
+      ) as SwissStageSlice | undefined
+      if (!swiss?.ranking?.tieUnresolved || !swissAwaitingKnockout(body, swiss)) {
         return
       }
-      const demoteTeamId = rows[qualifiers].teamId
-      const adjust = (matchId: number, score1: number, score2: number) => {
-        cy.request({
-          method: 'PATCH',
-          url: `${tournamentApiBase()}/tournaments/${tournamentId}/matches/${matchId}/score`,
-          headers: auth,
-          body: { score1, score2 },
-        }).its('status').should('eq', 200)
-      }
-      for (const day of body.days ?? []) {
-        for (const match of day.matches ?? []) {
-          if (match.status !== 'finished') {
-            continue
-          }
-          const home = match.team1?.teamId
-          const away = match.team2?.teamId
-          const s1 = Number(match.score1)
-          const s2 = Number(match.score2)
-          if (home === demoteTeamId && s1 > s2) {
-            adjust(match.id, 5, 13)
-            return
-          }
-          if (away === demoteTeamId && s2 > s1) {
-            adjust(match.id, 13, 5)
-            return
-          }
-        }
-      }
-      const boostTeamId = rows[qualifiers - 1].teamId
-      for (const day of body.days ?? []) {
-        for (const match of day.matches ?? []) {
-          if (match.status !== 'finished') {
-            continue
-          }
-          const home = match.team1?.teamId
-          const away = match.team2?.teamId
-          const s1 = Number(match.score1)
-          const s2 = Number(match.score2)
-          if (home === boostTeamId && s1 < s2) {
-            adjust(match.id, 13, 5)
-            return
-          }
-          if (away === boostTeamId && s2 < s1) {
-            adjust(match.id, 5, 13)
-            return
-          }
-        }
-      }
-      throw new Error('Could not find a Swiss match to adjust for the qualifying tie')
+      cy.breakSwissQualifyingTie(tournamentId)
     })
   })
 })
+
+type SwissStageSlice = {
+  id: number
+  settings?: { qualifiers?: number }
+  ranking?: { tieUnresolved?: boolean; rows?: Array<{ position: number; teamId: number; wins: number }> }
+}
+
+function swissDays(body: { days?: Array<{ stageId?: number | null; matches?: unknown[] }> }, swiss: SwissStageSlice) {
+  const filtered = (body.days ?? []).filter((day) => day.stageId === swiss.id)
+  return filtered.length > 0 ? filtered : (body.days ?? [])
+}
+
+function rankRowsByWins(rows: Array<{ position: number; teamId: number; wins: number }>) {
+  return [...rows].sort(
+    (left, right) => right.wins - left.wins || left.teamId - right.teamId || left.position - right.position,
+  )
+}
+
+/** True when every configured Swiss round exists and is fully scored (qualifying tie matters only then). */
+function swissAwaitingKnockout(
+  body: { days?: Array<{ stageId?: number | null; matches?: unknown[] }> },
+  swiss: SwissStageSlice,
+): boolean {
+  const rounds = Number(swiss.settings?.rounds ?? 0)
+  if (rounds < 1) {
+    return false
+  }
+  const days = swissDays(body, swiss)
+  if (days.length < rounds) {
+    return false
+  }
+  for (const day of days) {
+    for (const match of day.matches ?? []) {
+      const row = match as { status: string }
+      if (row.status !== 'finished') {
+        return false
+      }
+    }
+  }
+  return true
+}
+
+/**
+ * Adjusts finished Swiss scores until the qualifying cutoff is no longer tied on wins.
+ */
+Cypress.Commands.add(
+  'breakSwissQualifyingTie',
+  (tournamentId: number, usedMatchIds: Set<number> = new Set<number>()) => {
+  const maxPasses = 24
+
+  const pass = (attempt: number): void => {
+    if (attempt >= maxPasses) {
+      throw new Error('Swiss qualifying tie could not be broken within the safe pass limit')
+    }
+
+    cy.window().then((win) => {
+      const token = win.localStorage.getItem('auth_token')
+      expect(token, 'auth_token in localStorage').to.be.a('string')
+      const auth = { Authorization: `Bearer ${token}` }
+      cy.request({
+        url: `${tournamentApiBase()}/tournaments/${tournamentId}`,
+        headers: auth,
+      }).then(({ body }) => {
+        const swiss = (body.stages ?? []).find(
+          (stage: { system: string }) => stage.system === 'swiss',
+        ) as SwissStageSlice | undefined
+        if (!swiss?.ranking?.tieUnresolved || !swissAwaitingKnockout(body, swiss)) {
+          return
+        }
+
+        const qualifiers = Number(swiss.settings?.qualifiers ?? 8)
+        const rows = swiss.ranking?.rows ?? []
+        if (rows.length <= qualifiers) {
+          throw new Error(
+            `Swiss tie reported but ranking has only ${rows.length} rows (qualifiers=${qualifiers})`,
+          )
+        }
+
+        const byWins = rankRowsByWins(rows)
+        if (byWins[qualifiers - 1].wins !== byWins[qualifiers].wins) {
+          return
+        }
+
+        const demoteCandidates = byWins.slice(qualifiers).filter((row) => row.wins === byWins[qualifiers - 1].wins)
+        const demoteTeamId = demoteCandidates[0]?.teamId ?? byWins[qualifiers].teamId
+        const boostTeamId = byWins[qualifiers - 1].teamId
+
+        const adjust = (matchId: number, score1: number, score2: number) => {
+          cy.request({
+            method: 'PATCH',
+            url: `${tournamentApiBase()}/tournaments/${tournamentId}/matches/${matchId}/score`,
+            headers: auth,
+            body: { score1, score2 },
+          })
+            .its('status')
+            .should('eq', 200)
+            .then(() => {
+              pass(attempt + 1)
+            })
+        }
+
+        const finishedMatches: Array<{
+          id: number
+          home?: number
+          away?: number
+          s1: number
+          s2: number
+        }> = []
+        for (const day of swissDays(body, swiss)) {
+          for (const match of day.matches ?? []) {
+            const row = match as {
+              id: number
+              status: string
+              score1?: number
+              score2?: number
+              team1?: { teamId?: number }
+              team2?: { teamId?: number }
+            }
+            if (row.status !== 'finished') {
+              continue
+            }
+            finishedMatches.push({
+              id: row.id,
+              home: row.team1?.teamId,
+              away: row.team2?.teamId,
+              s1: Number(row.score1),
+              s2: Number(row.score2),
+            })
+          }
+        }
+
+        const tryAdjust = (matchId: number, score1: number, score2: number) => {
+          usedMatchIds.add(matchId)
+          adjust(matchId, score1, score2)
+        }
+
+        for (const match of finishedMatches) {
+          if (usedMatchIds.has(match.id)) {
+            continue
+          }
+          if (match.home === demoteTeamId && match.s1 > match.s2) {
+            tryAdjust(match.id, 5, 13)
+            return
+          }
+          if (match.away === demoteTeamId && match.s2 > match.s1) {
+            tryAdjust(match.id, 13, 5)
+            return
+          }
+        }
+        for (const match of finishedMatches) {
+          if (usedMatchIds.has(match.id)) {
+            continue
+          }
+          if (match.home === boostTeamId && match.s1 < match.s2) {
+            tryAdjust(match.id, 13, 5)
+            return
+          }
+          if (match.away === boostTeamId && match.s2 < match.s1) {
+            tryAdjust(match.id, 5, 13)
+            return
+          }
+        }
+
+        throw new Error(
+          `Could not find a Swiss match to adjust (demote #${demoteTeamId}, boost #${boostTeamId})`,
+        )
+      })
+    })
+  }
+
+  pass(0)
+  },
+)
 
 Cypress.Commands.add('selectMatchPlayer', (slot: string, lastName: string) => {
   cy.get(`[data-cy="new-match-player-${slot}"] input`)
@@ -311,6 +438,7 @@ declare global {
         guestLastName: string,
       ): Chainable<void>
       selectTournamentTab(tab: 'matches' | 'ranking' | 'admin'): Chainable<void>
+      openTournamentMatchesTab(): Chainable<void>
       scoreAllOpenTournamentMatches(
         tournamentId: number,
         homeScore?: number,
@@ -318,6 +446,7 @@ declare global {
         mode?: 'uniform' | 'spread',
       ): Chainable<void>
       breakSwissQualifyingTie(tournamentId: number): Chainable<void>
+      resolveSwissQualifyingTieIfNeeded(tournamentId: number): Chainable<void>
     }
   }
 }

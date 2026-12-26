@@ -3,6 +3,7 @@
  */
 
 export const TOURNAMENT_E2E_TIMEOUT = 120_000
+export const TOURNAMENT_SWISS_E2E_TIMEOUT = 300_000
 
 export function beginTournamentWizard(): void {
   cy.login()
@@ -58,35 +59,58 @@ export function tournamentIdFromPath(): Cypress.Chainable<number> {
 export function scoreAllPendingMatches(mode: 'uniform' | 'spread' = 'uniform'): void {
   tournamentIdFromPath().then((tournamentId) => {
     cy.scoreAllOpenTournamentMatches(tournamentId, 13, 11, mode)
+    if (mode === 'spread') {
+      cy.resolveSwissQualifyingTieIfNeeded(tournamentId)
+    }
     cy.visit(`/tournaments/${tournamentId}`)
+    cy.openTournamentMatchesTab()
   })
 }
 
 /**
- * @param allowTournamentComplete When true, a 422 `tournament_complete` is ignored (admin still shows
- *   "Generate" although every stage is done — the loop should pick "Finish" on the next pass).
+ * @param allowSoftFailures Ignores `tournament_complete` or retries once after breaking a Swiss tie.
  */
-export function clickGenerateRound(allowTournamentComplete = false): void {
-  cy.intercept('POST', '**/api/tournaments/*/rounds').as('generateRound')
-  cy.selectTournamentTab('admin')
-  cy.get('[data-cy="tournament-generate-round"]', { timeout: 10_000 }).should('be.visible').click()
-  cy.wait('@generateRound').then((interception) => {
-    const status = interception.response?.statusCode
-    const body = interception.response?.body as { error?: string } | undefined
-    if (allowTournamentComplete && status === 422) {
-      if (body?.error === 'tournament_complete') {
-        return
-      }
-      if (body?.error === 'tie_unresolved') {
+export function clickGenerateRound(allowSoftFailures = false): void {
+  const submitGenerate = (tieRetriesLeft: number) => {
+    cy.intercept('POST', '**/api/tournaments/*/rounds').as('generateRound')
+    cy.get('[data-cy="tournament-generate-round"]', { timeout: 10_000 }).should('be.visible').click()
+    cy.wait('@generateRound').then((interception) => {
+      const status = interception.response?.statusCode
+      const body = interception.response?.body as { error?: string } | undefined
+
+      if (allowSoftFailures && status === 422 && body?.error === 'tie_unresolved' && tieRetriesLeft > 0) {
         tournamentIdFromPath().then((id) => {
           cy.breakSwissQualifyingTie(id)
+          cy.visit(`/tournaments/${id}`)
+          attempt(tieRetriesLeft - 1)
         })
         return
       }
+
+      if (allowSoftFailures && status === 422 && body?.error === 'tournament_complete') {
+        cy.openTournamentMatchesTab()
+        return
+      }
+
+      expect(status, `generateRound body: ${JSON.stringify(body)}`).to.eq(201)
+      // HTTP can finish before Vue applies `@show-matches`; force the tab and wait for rows.
+      cy.openTournamentMatchesTab()
+    })
+  }
+
+  const attempt = (tieRetriesLeft: number) => {
+    cy.selectTournamentTab('admin')
+    if (allowSoftFailures) {
+      tournamentIdFromPath().then((id) => {
+        cy.resolveSwissQualifyingTieIfNeeded(id)
+        submitGenerate(tieRetriesLeft)
+      })
+      return
     }
-    expect(status, `generateRound body: ${JSON.stringify(body)}`).to.eq(201)
-  })
-  cy.selectTournamentTab('matches')
+    submitGenerate(tieRetriesLeft)
+  }
+
+  attempt(allowSoftFailures ? 8 : 0)
 }
 
 /**

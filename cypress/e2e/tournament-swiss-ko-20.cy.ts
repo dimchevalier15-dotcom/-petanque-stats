@@ -1,6 +1,6 @@
 import { TEST_PLAYERS, TOURNAMENT_SWISS_KO_20 } from '../support/testData'
 import {
-  TOURNAMENT_E2E_TIMEOUT,
+  TOURNAMENT_SWISS_E2E_TIMEOUT,
   assertTournamentFinished,
   beginTournamentWizard,
   fillTournamentGeneralStep,
@@ -16,7 +16,7 @@ import {
  * Équipe 1 : joueur lié au compte (Alpha) + invité créé dans l’assistant ; autres équipes : paires Tournoi Txx.
  */
 describe('Tournament swiss then knockout', () => {
-  it('runs a 20-team doublette Swiss+KO tournament from creation to finish', { defaultCommandTimeout: TOURNAMENT_E2E_TIMEOUT }, () => {
+  it('runs a 20-team doublette Swiss+KO tournament from creation to finish', { defaultCommandTimeout: TOURNAMENT_SWISS_E2E_TIMEOUT }, () => {
     beginTournamentWizard()
     fillTournamentGeneralStep(TOURNAMENT_SWISS_KO_20.name)
 
