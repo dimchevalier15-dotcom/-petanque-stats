@@ -229,15 +229,16 @@ Le cron quotidien **n'est pas installé automatiquement**. Ligne à ajouter à l
 
 ## Landing page publique (SEO)
 
-URL : https://petanque-analytics.com/ (la racine). Un utilisateur connecté qui ouvre la racine est redirigé vers `/home`.
+URL : https://petanque-analytics.com/ (français, la racine), https://petanque-analytics.com/en/ et https://petanque-analytics.com/sk/. Un utilisateur connecté qui ouvre une de ces pages est redirigé vers `/home`.
 
-Page HTML statique en français, sans Vue : son contenu est lisible par les moteurs de recherche sans exécuter de JavaScript. Aucun SSR ni pré-rendu à l'exécution.
+Pages HTML statiques, sans Vue : leur contenu est lisible par les moteurs de recherche sans exécuter de JavaScript. Aucun SSR ni pré-rendu à l'exécution. Les trois pages se déclarent mutuellement avec `hreflang` ; `x-default` pointe vers l'anglais.
 
-- Sources : `mobile/public/landing/` (HTML, CSS, captures), `mobile/public/robots.txt`, `mobile/public/sitemap.xml`.
-- La racine est servie par `mobile/nginx.prod.conf` (et par `vite.config.ts` en développement). L'application Android n'est pas concernée.
+- Sources : `mobile/public/landing/` (HTML, CSS, captures), `mobile/public/landing/en/`, `mobile/public/landing/sk/`, `mobile/public/robots.txt`, `mobile/public/sitemap.xml`.
+- Les pages sont servies par `mobile/nginx.prod.conf` (et par `vite.config.ts` en développement). L'application Android n'est pas concernée.
 - Les captures viennent de l'application avec des données de démonstration. Les refaire quand l'interface change.
-- Les textes sont propres à cette page et ne passent pas par i18n : une autre langue serait une autre page avec sa propre URL.
+- Les textes sont propres à ces pages et ne passent pas par i18n. Un lien vers l'application enregistre la langue de la page si le visiteur n'en a pas encore choisi.
 - Après une mise à jour du contenu, actualiser `lastmod` dans `sitemap.xml`.
+- Les QR codes de la page (`qr-partage*.svg`, `qr-concours*.svg`) pointent vers la page de la même langue. Les régénérer si l'URL change.
 
 ---
 

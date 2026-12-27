@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <script>
+    // Signed-in users opening the landing page go straight to the app.
+    try { if (localStorage.getItem('auth_token')) location.replace('/home') } catch (error) {}
+  </script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pétanque app and score counter | Pétanque Analytics</title>
+  <meta name="description" content="Keep score of your pétanque games, save your match history, track your pointing and shooting statistics and run your tournaments.">
+  <link rel="canonical" href="https://petanque-analytics.com/en/">
+  <link rel="alternate" hreflang="fr" href="https://petanque-analytics.com/">
+  <link rel="alternate" hreflang="en" href="https://petanque-analytics.com/en/">
+  <link rel="alternate" hreflang="sk" href="https://petanque-analytics.com/sk/">
+  <link rel="alternate" hreflang="x-default" href="https://petanque-analytics.com/en/">
+  <meta name="theme-color" content="#0b1220">
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="stylesheet" href="/landing/landing.css">
+
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_GB">
+  <meta property="og:locale:alternate" content="fr_FR">
+  <meta property="og:locale:alternate" content="sk_SK">
+  <meta property="og:site_name" content="Pétanque Analytics">
+  <meta property="og:title" content="Pétanque Analytics: pétanque, your matches, your statistics">
+  <meta property="og:description" content="Score counter, match history, player statistics, training and pétanque tournaments.">
+  <meta property="og:url" content="https://petanque-analytics.com/en/">
+  <meta property="og:image" content="https://petanque-analytics.com/landing/img/og-petanque-analytics.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The Pétanque Analytics app on two smartphones: statistics and score counter">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Pétanque Analytics: pétanque, your matches, your statistics">
+  <meta name="twitter:description" content="Score counter, match history, player statistics, training and pétanque tournaments.">
+  <meta name="twitter:image" content="https://petanque-analytics.com/landing/img/og-petanque-analytics.jpg">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "https://petanque-analytics.com/#organization",
+        "name": "Lantia, s.r.o.",
+        "url": "https://petanque-analytics.com/",
+        "logo": "https://petanque-analytics.com/favicon.png",
+        "brand": { "@type": "Brand", "name": "Pétanque Analytics" }
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://petanque-analytics.com/#website",
+        "name": "Pétanque Analytics",
+        "url": "https://petanque-analytics.com/",
+        "publisher": { "@id": "https://petanque-analytics.com/#organization" }
+      },
+      {
+        "@type": "WebApplication",
+        "@id": "https://petanque-analytics.com/#application",
+        "name": "Pétanque Analytics",
+        "url": "https://petanque-analytics.com/en/",
+        "description": "Pétanque app to keep score, save match history, view player statistics, track training and run tournaments.",
+        "applicationCategory": "SportsApplication",
+        "operatingSystem": "Web browser",
+        "inLanguage": ["fr", "en", "sk", "cs", "de"],
+        "image": "https://petanque-analytics.com/landing/img/og-petanque-analytics.jpg",
+        "screenshot": [
+          "https://petanque-analytics.com/landing/img/compteur-points-780.webp",
+          "https://petanque-analytics.com/landing/img/statistiques-joueur-780.webp",
+          "https://petanque-analytics.com/landing/img/concours-780.webp"
+        ],
+        "publisher": { "@id": "https://petanque-analytics.com/#organization" }
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap site-header__inner">
+      <a class="brand" href="/en/">
+        <img src="/landing/img/logo.webp" width="36" height="36" alt="">
+        <span>Pétanque Analytics</span>
+      </a>
+      <nav aria-label="Page sections">
+        <a href="#features">Features</a>
+        <a href="#statistics">Statistics</a>
+        <a href="#training">Training</a>
+        <a href="#tournaments">Tournaments</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <div class="site-header__actions">
+        <nav class="lang" aria-label="Language">
+          <a href="/" lang="fr" hreflang="fr">FR</a>
+          <a href="/en/" lang="en" hreflang="en" aria-current="page">EN</a>
+          <a href="/sk/" lang="sk" hreflang="sk">SK</a>
+        </nav>
+        <a class="link-login" href="/login" data-app-link>Sign in</a>
+        <a class="btn btn--primary btn--small" href="/register" data-app-link>Create an account</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="content">
+    <section class="hero dark">
+      <div class="wrap hero__grid">
+        <div class="hero__text">
+          <h1>
+            <span class="eyebrow">Pétanque app</span>
+            Pétanque, your matches, your drills, your statistics, your tournaments. <em>All in one place.</em>
+          </h1>
+          <p class="lead">Keep score boule by boule, save every game and discover your strengths and weaknesses. Then work on them with dedicated drills. Get used to rating yourself in training to build your mental game.</p>
+          <div class="actions">
+            <a class="btn btn--primary" href="/register" data-app-link>Create my account</a>
+            <a class="btn btn--ghost" href="#features">See the features</a>
+          </div>
+          <p class="hero__guest">Game starting? <a href="/match/new" data-app-link>Score a match right now, without an account</a></p>
+          <p class="hero__note">Runs in the browser, on your phone or your computer.</p>
+        </div>
+
+        <div class="hero__visual">
+          <div class="phone phone--back">
+            <img src="/landing/img/statistiques-joueur-440.webp" srcset="/landing/img/statistiques-joueur-440.webp 440w, /landing/img/statistiques-joueur-780.webp 780w" sizes="(max-width: 900px) 46vw, 260px" width="440" height="952" alt="Pétanque player statistics: matches played, wins, win rate and trend">
+          </div>
+          <div class="phone phone--front">
+            <img src="/landing/img/compteur-points-440.webp" srcset="/landing/img/compteur-points-440.webp 440w, /landing/img/compteur-points-780.webp 780w" sizes="(max-width: 900px) 54vw, 290px" width="440" height="952" fetchpriority="high" alt="Pétanque score counter during an end, score 7 to 5, with the rating of each boule">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section intro">
+      <div class="wrap">
+        <h2>From the first jack to the post-match analysis</h2>
+        <p class="section__lead">No more counting in your head or scribbling the score on a scrap of paper.</p>
+        <ol class="steps">
+          <li>
+            <h3>Set up the teams</h3>
+            <p>Singles, doubles or triples. Say who points, who shoots, and which players you want statistics for.</p>
+          </li>
+          <li>
+            <h3>Record every end</h3>
+            <p>Tap a boule, choose pointing or shooting and its rating. Confirm the end: the score updates.</p>
+          </li>
+          <li>
+            <h3>Understand the game</h3>
+            <p>The summary shows how each team and each player performed. A detailed analysis helps you understand your match on the key boules. The match feeds your history, your stats and your data.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <div id="features">
+      <section class="section">
+        <div class="wrap feature">
+          <div class="feature__text">
+            <p class="kicker">Score counter</p>
+            <h2>Keep the pétanque score without losing track</h2>
+            <p>The score, the end number, the timer and each player’s remaining boules fit on a single screen, designed to be used one-handed at the side of the piste.</p>
+            <ul class="checks">
+              <li><strong>Two rating modes</strong>: standard, from −2 to +2 per boule, or simplified, made or missed, for faster entry.</li>
+              <li><strong>Ready for surprises</strong>: cancelled end, action to correct, player change, game joined midway with the current score.</li>
+              <li><strong>No account if you prefer</strong>: play first, create your account at the end to keep the match.</li>
+            </ul>
+            <a class="text-link" href="/match/new" data-app-link>Start a match now</a>
+          </div>
+          <div class="feature__visual">
+            <div class="phone">
+              <img src="/landing/img/notation-boule-440.webp" srcset="/landing/img/notation-boule-440.webp 440w, /landing/img/notation-boule-780.webp 780w" sizes="(max-width: 900px) 70vw, 300px" width="440" height="952" loading="lazy" alt="Rating a boule: choosing between pointing and shooting, then a rating from -2 to +2">
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section section--tint">
+        <div class="wrap feature feature--reverse">
+          <div class="feature__text">
+            <p class="kicker">Match and results tracking</p>
+            <h2>All your pétanque results, kept</h2>
+            <p>Every saved match stays in your history with its date, format, score and outcome. Filter to find a season, a competition or a specific format.</p>
+            <p>You can add the context of the game: type of match, competition, type of ground, comment.</p>
+          </div>
+          <div class="feature__visual">
+            <div class="phone">
+              <img src="/landing/img/historique-matchs-440.webp" srcset="/landing/img/historique-matchs-440.webp 440w, /landing/img/historique-matchs-780.webp 780w" sizes="(max-width: 900px) 70vw, 300px" width="440" height="952" loading="lazy" alt="Pétanque match history with scores, wins and losses">
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="share">
+        <div class="wrap">
+          <p class="kicker">Sharing</p>
+          <h2>Share a match, live or after the game</h2>
+          <div class="spotlight spotlight--qr dark">
+            <div>
+              <p class="live-badge">Live tracking</p>
+              <h3>Your friends and family follow the game, end by end</h3>
+              <p>With an account, send a link during the match: the score and the progress of the end update on their phone, with no sign-up.</p>
+              <p>Once the game is over, a <strong>QR code</strong> opens the summary: scan it and view the statistics.</p>
+            </div>
+            <figure class="qr">
+              <img src="/landing/img/qr-partage-en.svg" width="176" height="176" loading="lazy" alt="QR code to this Pétanque Analytics page">
+              <figcaption>Scan to continue on your phone</figcaption>
+            </figure>
+          </div>
+          <div class="cards">
+            <article>
+              <h3>Overlay for your videos</h3>
+              <p>Streaming the game? A dedicated address shows the score as an overlay in OBS.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <section class="section dark" id="statistics">
+      <div class="wrap">
+        <div class="feature">
+          <div class="feature__text">
+            <p class="kicker">Pétanque statistics</p>
+            <h2>Player statistics to see your progress</h2>
+            <p>A final score does not tell the whole story. By rating the boules, you know whether the loss came from pointing, shooting or a few badly started ends.</p>
+            <dl class="stats-list">
+              <div><dt>Record</dt><dd>Matches, wins, losses and win rate.</dd></div>
+              <div><dt>Success</dt><dd>Average per boule, rating breakdown, pointing and shooting separately.</dd></div>
+              <div><dt>Trend</dt><dd>Your average over the last ten analysed matches.</dd></div>
+              <div><dt>Conditions</dt><dd>Results by distance, by format and by type of match.</dd></div>
+              <div><dt>Tactics</dt><dd>Scoring and adding boules, ends won while holding the point.</dd></div>
+            </dl>
+          </div>
+          <div class="feature__visual feature__visual--pair">
+            <div class="phone">
+              <img src="/landing/img/resume-match-440.webp" srcset="/landing/img/resume-match-440.webp 440w, /landing/img/resume-match-780.webp 780w" sizes="(max-width: 900px) 46vw, 260px" width="440" height="952" loading="lazy" alt="Pétanque match summary with the rating breakdown by team">
+            </div>
+            <div class="phone">
+              <img src="/landing/img/statistiques-joueur-440.webp" srcset="/landing/img/statistiques-joueur-440.webp 440w, /landing/img/statistiques-joueur-780.webp 780w" sizes="(max-width: 900px) 46vw, 260px" width="440" height="952" loading="lazy" alt="Overview of a player’s statistics with the chart of the latest matches">
+            </div>
+          </div>
+        </div>
+
+        <div class="scale">
+          <h3>A simple rating scale, the same for everyone</h3>
+          <ul>
+            <li class="scale--m2"><b>−2</b> Harmful boule</li>
+            <li class="scale--m1"><b>−1</b> Useless boule</li>
+            <li class="scale--0"><b>0</b> Average boule</li>
+            <li class="scale--p1"><b>+1</b> Good boule</li>
+            <li class="scale--p2"><b>+2</b> Exceptional boule</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="training">
+      <div class="wrap feature feature--reverse">
+        <div class="feature__text">
+          <p class="kicker">Training</p>
+          <h2>Shooting and pointing drills that keep score</h2>
+          <p>Between tournaments, work on a precise skill and compare your sessions over time.</p>
+          <ul class="drills">
+            <li><strong>Pointing or shooting</strong> Free sessions at the distance of your choice.</li>
+            <li><strong>Precision shooting</strong> Five workshops, from 6 to 9 metres, score out of 100.</li>
+            <li><strong>Precision pointing</strong> Five PLAS workshops, score out of 300.</li>
+            <li><strong>Lob shooting</strong> Progression from 6 to 9 metres in sets of 3 shots.</li>
+            <li><strong>Pointing in the circles</strong> 15 boules, 3 circles, as many points as possible.</li>
+            <li><strong>Shooting in the circles</strong> 15 shots at targets of increasing difficulty.</li>
+          </ul>
+        </div>
+        <div class="feature__visual feature__visual--pair">
+          <div class="phone">
+            <img src="/landing/img/tir-de-precision-440.webp" srcset="/landing/img/tir-de-precision-440.webp 440w, /landing/img/tir-de-precision-780.webp 780w" sizes="(max-width: 900px) 46vw, 260px" width="440" height="952" loading="lazy" alt="Performance card of a precision shooting session rated 63 out of 100">
+          </div>
+          <div class="phone">
+            <img src="/landing/img/statistiques-tir-440.webp" srcset="/landing/img/statistiques-tir-440.webp 440w, /landing/img/statistiques-tir-780.webp 780w" sizes="(max-width: 900px) 46vw, 260px" width="440" height="952" loading="lazy" alt="Shooting statistics: record, average, strength and progress chart">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--flush-top" aria-labelledby="selection-title">
+      <div class="wrap">
+        <div class="spotlight dark">
+          <div>
+            <p class="kicker">Squad coach</p>
+            <h2 id="selection-title">Global squad mode: your whole group in one place</h2>
+            <p>Bring the players of your squad together in a dedicated space and follow each of them: pointing and shooting success, matches and drills.</p>
+          </div>
+          <div>
+            <ul class="checks">
+              <li><strong>Your own group</strong>: add an existing player or create their profile.</li>
+              <li><strong>Compare at a glance</strong>: sort the list by pointing or shooting success.</li>
+              <li><strong>Dig into each player</strong>: statistics, match history and training.</li>
+            </ul>
+            <p>Coach access on request: <a href="/legal" data-app-link>contact the publisher</a>.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--tint" id="tournaments">
+      <div class="wrap feature">
+        <div class="feature__text">
+          <p class="kicker">Pétanque tournament app</p>
+          <h2>Pétanque tournament management, from the draw to the standings</h2>
+          <p>Create your tournament in a few steps: choose the format, register the teams, assign the pistes and enter the scores. Participants follow everything from their phone.</p>
+          <ul class="tags" aria-label="Available tournament formats">
+            <li>Mêlée</li><li>Super mêlée</li><li>Swiss system</li><li>Round robin</li><li>Double-elimination pools</li><li>Knockout</li><li>Double elimination</li><li>ABCD</li>
+          </ul>
+          <ul class="checks">
+            <li><strong>Matches and standings</strong> updated as results come in.</li>
+            <li><strong>PDF export</strong> of a day’s matches for display.</li>
+          </ul>
+          <div class="qr-callout dark">
+            <div>
+              <p class="live-badge">Live</p>
+              <h3>One QR code, and everyone follows the tournament</h3>
+              <p>Display it at the venue: players and spectators check matches and standings on their phone, without an account.</p>
+            </div>
+            <figure class="qr">
+              <img src="/landing/img/qr-concours-en.svg" width="128" height="128" loading="lazy" alt="QR code to the tournaments section of this page">
+              <figcaption>Try it, scan</figcaption>
+            </figure>
+          </div>
+          <a class="btn btn--primary" href="/register" data-app-link>Create my tournament</a>
+        </div>
+        <div class="feature__visual">
+          <div class="phone">
+            <img src="/landing/img/concours-440.webp" srcset="/landing/img/concours-440.webp 440w, /landing/img/concours-780.webp 780w" sizes="(max-width: 900px) 70vw, 300px" width="440" height="952" loading="lazy" alt="Public page of a doubles pétanque tournament with the scores on each piste">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap">
+        <p class="kicker">Who is it for?</p>
+        <h2>From the Sunday club to the official tournament</h2>
+        <div class="cards cards--four">
+          <article>
+            <h3>Casual players</h3>
+            <p>A clear score counter, usable without an account and with simplified rating.</p>
+          </article>
+          <article>
+            <h3>Regular players</h3>
+            <p>A history that finally answers the question: am I improving?</p>
+          </article>
+          <article>
+            <h3>Competitors and coaches</h3>
+            <p>Boule-by-boule analysis, drills tracked over time and coach spaces for clubs and squads, activated on request.</p>
+          </article>
+          <article>
+            <h3>Clubs and organisers</h3>
+            <p>Run your own tournaments, with public tracking for players and spectators.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section dark demo" aria-labelledby="demo-title">
+      <div class="wrap">
+        <h2 id="demo-title">The app, screen by screen</h2>
+        <p class="section__lead">Real screenshots of Pétanque Analytics, with demo players and results. The interface is shown in French; the app is also available in English.</p>
+      </div>
+      <div class="gallery" tabindex="0" role="region" aria-label="Screenshots, scroll horizontally">
+        <figure><div class="phone"><img src="/landing/img/compteur-points-440.webp" width="440" height="952" loading="lazy" alt="End entry screen"></div><figcaption>The current end</figcaption></figure>
+        <figure><div class="phone"><img src="/landing/img/resume-match-440.webp" width="440" height="952" loading="lazy" alt="Match summary screen"></div><figcaption>The match summary</figcaption></figure>
+        <figure><div class="phone"><img src="/landing/img/exercices-440.webp" width="440" height="952" loading="lazy" alt="List of training drills"></div><figcaption>The drills</figcaption></figure>
+        <figure><div class="phone"><img src="/landing/img/tir-de-precision-440.webp" width="440" height="952" loading="lazy" alt="Summary of a precision shooting session"></div><figcaption>The shooting session</figcaption></figure>
+        <figure><div class="phone"><img src="/landing/img/concours-440.webp" width="440" height="952" loading="lazy" alt="Live tournament tracking"></div><figcaption>The live tournament</figcaption></figure>
+      </div>
+    </section>
+
+    <section class="section" id="faq">
+      <div class="wrap wrap--narrow">
+        <p class="kicker">FAQ</p>
+        <h2>Your questions about the app</h2>
+
+        <details open>
+          <summary><h3>Which app should I use to keep score in pétanque?</h3></summary>
+          <p>Pétanque Analytics offers an end-by-end score counter, for singles, doubles or triples. You can <a href="/match/new" data-app-link>score a match without an account</a> from your browser.</p>
+        </details>
+        <details>
+          <summary><h3>How can I track my pétanque results?</h3></summary>
+          <p><a href="/register" data-app-link>Create an account</a> and save your games. Every finished match appears in your history with its score, date and format.</p>
+        </details>
+        <details>
+          <summary><h3>Can I view my pétanque statistics?</h3></summary>
+          <p>Yes. With an account and boules rated in your name, you can see your win rate, your pointing and shooting success, results by distance and by format, and how they change over time.</p>
+        </details>
+        <details>
+          <summary><h3>Can I share a pétanque match?</h3></summary>
+          <p>Yes. You can share a live tracking link during the game, or the summary by link and QR code once the match is over. People who receive the link do not need an account.</p>
+        </details>
+        <details>
+          <summary><h3>Can I run a pétanque tournament with Pétanque Analytics?</h3></summary>
+          <p>Yes. <a href="/register" data-app-link>Create an account</a> and start your tournament: mêlée, super mêlée, Swiss system, pools, knockout and other formats.</p>
+        </details>
+        <details>
+          <summary><h3>Is the app free?</h3></summary>
+          <p>As of today, the app requires no payment: it has no in-app purchases, no subscription and no advertising.</p>
+        </details>
+        <details>
+          <summary><h3>Do I need to install anything?</h3></summary>
+          <p>No. Pétanque Analytics runs in the browser on your phone or computer. The interface is available in French, English, Slovak, Czech and German.</p>
+        </details>
+        <details>
+          <summary><h3>What happens to my data?</h3></summary>
+          <p>The <a href="/privacy" data-app-link>privacy policy</a> details the data stored. You can <a href="/delete-account" data-app-link>request deletion of your account</a> at any time.</p>
+        </details>
+      </div>
+    </section>
+
+    <section class="cta dark">
+      <div class="wrap wrap--narrow">
+        <h2>Your next game deserves to be kept</h2>
+        <p>Open Pétanque Analytics at the side of the piste and record the first end.</p>
+        <div class="actions">
+          <a class="btn btn--primary" href="/register" data-app-link>Create my account</a>
+          <a class="btn btn--ghost" href="/match/new" data-app-link>Score a match without an account</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap site-footer__inner">
+      <p>© Pétanque Analytics, published by Lantia, s.r.o.</p>
+      <nav aria-label="Legal information">
+        <a href="/privacy" data-app-link>Privacy</a>
+        <a href="/terms" data-app-link>Terms of use</a>
+        <a href="/legal" data-app-link>Legal notice</a>
+        <a href="/delete-account" data-app-link>Delete account</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script>
+    // Keep English for visitors coming from this page,
+    // without overriding a language they already chose.
+    document.addEventListener('click', function (event) {
+      if (!event.target.closest('[data-app-link]')) return
+      try {
+        if (!localStorage.getItem('locale')) localStorage.setItem('locale', 'en')
+      } catch (error) {}
+    })
+  </script>
+</body>
+</html>

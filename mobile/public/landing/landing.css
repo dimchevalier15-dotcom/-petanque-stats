@@ -42,10 +42,14 @@ p { margin: 0 0 1rem; }
 .site-header__inner { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 4rem; }
 .brand { white-space: nowrap; display: flex; align-items: center; gap: 0.625rem; color: inherit; text-decoration: none; font-weight: 700; letter-spacing: -0.01em; }
 .brand img { border-radius: 9px; }
-.site-header nav { display: flex; gap: 1.5rem; }
+.site-header nav:not(.lang) { display: flex; gap: 1.5rem; }
 .site-header nav a, .link-login { color: #c3cee2; text-decoration: none; font-size: 0.9375rem; }
 .site-header nav a:hover, .link-login:hover { color: #fff; }
 .site-header__actions { display: flex; align-items: center; gap: 1.25rem; }
+.lang { display: flex; gap: 0.15rem; }
+.lang a { color: #c3cee2; text-decoration: none; font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.04em; padding: 0.35rem 0.4rem; border-radius: 0.4rem; }
+.lang a:hover, .lang a[aria-current="page"] { color: #fff; }
+.lang a[aria-current="page"] { background: var(--night-raised); }
 
 /* Buttons */
 .btn {
@@ -192,7 +196,7 @@ details p { color: var(--ink-muted); padding-bottom: 0.5rem; }
 @keyframes rise { from { transform: translateY(14px); opacity: 0.4; } }
 
 @media (max-width: 68rem) {
-  .site-header nav { display: none; }
+  .site-header nav:not(.lang) { display: none; }
   .cards--four { grid-template-columns: 1fr 1fr; }
 }
 
@@ -210,6 +214,10 @@ details p { color: var(--ink-muted); padding-bottom: 0.5rem; }
 
 @media (max-width: 34rem) {
   .link-login { display: none; }
+  .site-header__inner { gap: 0.5rem; }
+  .site-header__actions { gap: 0.5rem; }
+  /* The language switcher needs the room: the logo alone still links home. */
+  .brand span { display: none; }
   .brand { gap: 0.5rem; font-size: 0.9375rem; }
   .brand img { width: 30px; height: 30px; }
   .btn--small { padding-inline: 0.8rem; }

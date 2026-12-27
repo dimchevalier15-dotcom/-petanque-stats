@@ -8,10 +8,19 @@ const packageJson = JSON.parse(
   readFileSync(resolve(__dirname, 'package.json'), 'utf-8'),
 ) as { version: string }
 
-// Mirrors nginx.prod.conf: the root serves the static landing page in dev and preview too.
+// Mirrors nginx.prod.conf: the landing pages are static files in dev and preview too.
+const landingPages: Record<string, string> = {
+  '/': '/landing/index.html',
+  '/en': '/landing/en/index.html',
+  '/en/': '/landing/en/index.html',
+  '/sk': '/landing/sk/index.html',
+  '/sk/': '/landing/sk/index.html',
+}
+
 const serveLandingPage: Connect.NextHandleFunction = (request, _response, next) => {
-  if (request.url?.split('?')[0] === '/') {
-    request.url = '/landing/index.html'
+  const page = landingPages[request.url?.split('?')[0] ?? '']
+  if (page) {
+    request.url = page
   }
   next()
 }
