@@ -1,4 +1,5 @@
 import type { Player } from "./Player";
+import type { TournamentRegistration } from "./TournamentRegistration";
 import type { TournamentTeamPlayer } from "./TournamentTeam";
 
 export type TournamentResultLevel =
@@ -39,6 +40,7 @@ export interface PlayerTournamentEntry {
 	teammates: TournamentTeamPlayer[];
 	result: TournamentResult | null;
 	matches: PlayerTournamentMatch[];
+	registration: TournamentRegistration;
 }
 
 export interface PlayerTournamentRecord {

@@ -12,11 +12,12 @@ import {
 	SWISS_ROUNDS_MAX,
 	SWISS_ROUNDS_MIN,
 	TOURNAMENT_RULES_MAX,
+	type TournamentSystemId,
 	isTournamentSystemId,
 	stageFollowers,
 	usesIndividualRoster,
-	type TournamentSystemId,
 } from "../models/TournamentFormat";
+import { DEFAULT_TOURNAMENT_REGISTRATION } from "../models/TournamentRegistration";
 import { parseLaneNumbers } from "./tournamentLanes";
 
 export function emptyStageDraft(): TournamentStageDraft {
@@ -47,6 +48,7 @@ export function emptyTournamentCreateDraft(): TournamentCreateDraft {
 			startsAt: "",
 			endsAt: "",
 			rules: "",
+			registration: DEFAULT_TOURNAMENT_REGISTRATION,
 			teams: [],
 		},
 		0,
@@ -182,6 +184,7 @@ export function tournamentCreatePayload(
 			settings: stageSettings(draft.stages[index], system, index < systems.length - 1),
 		})),
 		rules: trimToNull(draft.rules),
+		registration: draft.registration,
 	};
 }
 

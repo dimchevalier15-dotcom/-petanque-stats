@@ -2430,6 +2430,12 @@
       "ranking": "Rangliste",
       "admin": "Admin"
     },
+    "registration": {
+      "label": "Erfassung in den Bilanzen",
+      "unrecorded": { "name": "Nicht erfasst", "hint": "Nicht in den Bilanzen" },
+      "unofficial": { "name": "Inoffiziell", "hint": "Zählt in den Bilanzen" },
+      "official": { "name": "Offiziell", "hint": "Zählt in den Bilanzen" }
+    },
     "fields": {
       "name": "Name",
       "description": "Beschreibung",
@@ -2722,7 +2728,8 @@
       "season": "Saison",
       "allSeasons": "Alle Saisons",
       "teamSize": "Teamart",
-      "allSizes": "Alle Teams"
+      "allSizes": "Alle Teams",
+      "showUnrecorded": "Nicht erfasste Turniere anzeigen"
     },
     "sizes": {
       "1": "Tête-à-tête",

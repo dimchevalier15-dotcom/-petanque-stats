@@ -8,7 +8,12 @@
       <span class="identity">
         <strong>{{ entry.name }}</strong>
         <small>{{ subtitle }}</small>
-        <small v-if="!entry.countsInStats" class="excluded">{{ t('playerRecord.notCounted') }}</small>
+        <span class="tags">
+          <small class="registration" :class="`registration--${entry.registration}`">
+            {{ t(`tournaments.registration.${entry.registration}.name`) }}
+          </small>
+          <small v-if="!entry.countsInStats" class="excluded">{{ t('playerRecord.notCounted') }}</small>
+        </span>
       </span>
       <span class="balance">{{ t('playerRecord.balance', balance) }}</span>
       <i class="pi" :class="open ? 'pi-chevron-up' : 'pi-chevron-down'" aria-hidden="true" />
@@ -26,8 +31,8 @@
 import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import type { PlayerTournamentEntry } from "../../models/PlayerTournamentRecord";
-import { matchBalance } from "../../utils/tournamentRecord";
 import { formatTournamentPlayerName } from "../../utils/tournamentMatchSideName";
+import { matchBalance } from "../../utils/tournamentRecord";
 import RecordMatchRow from "./RecordMatchRow.vue";
 
 const props = defineProps<{ entry: PlayerTournamentEntry }>();
@@ -144,6 +149,28 @@ small {
 
 .excluded {
   font-style: italic;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 0.15rem;
+}
+
+.registration {
+  padding: 0.05rem 0.4rem;
+  border-radius: 999px;
+  background: var(--app-surface-muted);
+  color: var(--app-text-muted);
+  font-size: 0.625rem;
+  line-height: 1.4;
+}
+
+.registration--official {
+  background: var(--app-primary-soft);
+  color: var(--app-primary-dark);
 }
 
 .balance {

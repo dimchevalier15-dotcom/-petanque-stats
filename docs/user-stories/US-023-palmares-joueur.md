@@ -34,6 +34,14 @@ Il n'est donné qu'une fois le tournoi clôturé.
 - Sans petite finale, les deux perdants des demies sont 3es. Avec petite finale, le perdant est 4e, hors podium.
 - Équipes sorties au même rang de poules différentes : elles partagent la même place.
 
+## Enregistrement
+
+Chaque tournoi a un niveau : non enregistré, non officiel ou officiel. Officiel et non officiel comptent de la même façon. Non enregistré n'entre dans aucun chiffre et n'apparaît pas dans l'historique, sauf si le filtre « Afficher les tournois non enregistrés » est activé. Ce filtre est désactivé par défaut.
+
+Les nouveaux tournois sont non officiels. Les tournois déjà créés sont non enregistrés. L'administrateur peut changer le niveau à tout moment, y compris après la clôture.
+
+Une petite pastille rappelle le niveau sur chaque tournoi de l'historique.
+
 ## Supermêlée
 
 Elle apparaît dans l'historique avec la mention « Hors stats » et n'entre dans aucun chiffre.

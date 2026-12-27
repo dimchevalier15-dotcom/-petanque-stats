@@ -41,6 +41,7 @@ final class TournamentDetailResponse
         public array $stages,
         public bool $seedingLocked = false,
         public array $meleePlayers = [],
+        public string $registration = 'unofficial',
     ) {
     }
 }

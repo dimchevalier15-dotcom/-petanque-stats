@@ -5,6 +5,7 @@ import type {
 	TournamentSystemId,
 } from "./TournamentFormat";
 import type { TournamentPendingTeam } from "./TournamentPendingTeam";
+import type { TournamentRegistration } from "./TournamentRegistration";
 
 export const TOURNAMENT_CREATE_STEPS = [
 	"general",
@@ -55,5 +56,6 @@ export interface TournamentCreateDraft {
 	startsAt: string;
 	endsAt: string;
 	rules: string;
+	registration: TournamentRegistration;
 	teams: TournamentPendingTeam[];
 }

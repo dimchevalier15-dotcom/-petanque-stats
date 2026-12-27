@@ -127,6 +127,7 @@ final class TournamentViewFactory
             $this->stageResponses($tournament),
             $this->days->countForTournament($tournament) > 0,
             $this->meleePlayerResponses($tournament),
+            $tournament->getRegistration()->value,
         );
     }
 

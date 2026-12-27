@@ -2368,6 +2368,12 @@
       "ranking": "Poradie",
       "admin": "Admin"
     },
+    "registration": {
+      "label": "Zápis do výsledkov",
+      "unrecorded": { "name": "Nezapísaný", "hint": "Mimo výsledkov" },
+      "unofficial": { "name": "Neoficiálny", "hint": "Počíta sa do výsledkov" },
+      "official": { "name": "Oficiálny", "hint": "Počíta sa do výsledkov" }
+    },
     "fields": {
       "name": "Názov",
       "description": "Popis",
@@ -2660,7 +2666,8 @@
       "season": "Sezóna",
       "allSeasons": "Všetky sezóny",
       "teamSize": "Typ tímu",
-      "allSizes": "Všetky tímy"
+      "allSizes": "Všetky tímy",
+      "showUnrecorded": "Zobraziť nezapísané turnaje"
     },
     "sizes": {
       "1": "Jednotlivci",

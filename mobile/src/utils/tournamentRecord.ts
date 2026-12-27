@@ -7,6 +7,7 @@ import type { TournamentTeamPlayer } from "../models/TournamentTeam";
 export interface RecordFilters {
 	season: number | null;
 	teamSize: number | null;
+	showUnrecorded: boolean;
 }
 
 export interface MatchBalance {
@@ -54,7 +55,8 @@ export function filterEntries(
 	return entries.filter(
 		(entry) =>
 			(filters.season === null || seasonOf(entry) === filters.season) &&
-			(filters.teamSize === null || entry.teamSize === filters.teamSize),
+			(filters.teamSize === null || entry.teamSize === filters.teamSize) &&
+			(filters.showUnrecorded || entry.registration !== "unrecorded"),
 	);
 }
 

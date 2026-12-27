@@ -18,6 +18,10 @@
           <option :value="null">{{ t('playerRecord.filters.allSizes') }}</option>
           <option v-for="size in teamSizes" :key="size" :value="size">{{ sizeLabel(size) }}</option>
         </select>
+        <label v-if="hasUnrecorded" class="filter-check">
+          <input v-model="showUnrecorded" type="checkbox" data-cy="record-show-unrecorded" />
+          <span>{{ t('playerRecord.filters.showUnrecorded') }}</span>
+        </label>
       </div>
 
       <section class="tiles" data-cy="record-summary">
@@ -84,6 +88,7 @@ import RecordTournamentCard from "../components/record/RecordTournamentCard.vue"
 import { useOwnPlayerId } from "../composables/useOwnPlayerId";
 import type { PlayerTournamentRecord } from "../models/PlayerTournamentRecord";
 import { playersService } from "../services/players";
+import { formatTournamentPlayerName } from "../utils/tournamentMatchSideName";
 import {
 	type FrequentPartner,
 	filterEntries,
@@ -92,7 +97,6 @@ import {
 	seasonOf,
 	summarize,
 } from "../utils/tournamentRecord";
-import { formatTournamentPlayerName } from "../utils/tournamentMatchSideName";
 
 const { t } = useI18n();
 const route = useRoute();
@@ -103,6 +107,7 @@ const loading = ref(true);
 const failed = ref(false);
 const season = ref<number | null>(null);
 const teamSize = ref<number | null>(null);
+const showUnrecorded = ref(false);
 const openSide = ref<"against" | "together" | null>(null);
 
 const playerId = computed(() => Number(route.params.id));
@@ -127,11 +132,20 @@ const subtitle = computed(() => {
 
 const all = computed(() => record.value?.tournaments ?? []);
 const entries = computed(() =>
-	filterEntries(all.value, { season: season.value, teamSize: teamSize.value }),
+	filterEntries(all.value, {
+		season: season.value,
+		teamSize: teamSize.value,
+		showUnrecorded: showUnrecorded.value,
+	}),
 );
-const seasons = computed(() => [...new Set(all.value.map(seasonOf))].sort((a, b) => b - a));
+const hasUnrecorded = computed(() => all.value.some((entry) => entry.registration === "unrecorded"));
+// Season and team size choices follow the tournaments the unrecorded filter lets through.
+const shown = computed(() =>
+	filterEntries(all.value, { season: null, teamSize: null, showUnrecorded: showUnrecorded.value }),
+);
+const seasons = computed(() => [...new Set(shown.value.map(seasonOf))].sort((a, b) => b - a));
 const teamSizes = computed(() =>
-	[...new Set(all.value.flatMap((entry) => (entry.teamSize === null ? [] : [entry.teamSize])))].sort(
+	[...new Set(shown.value.flatMap((entry) => (entry.teamSize === null ? [] : [entry.teamSize])))].sort(
 		(a, b) => a - b,
 	),
 );
@@ -180,6 +194,7 @@ async function load(id: number): Promise<void> {
 	record.value = null;
 	season.value = null;
 	teamSize.value = null;
+	showUnrecorded.value = false;
 	openSide.value = null;
 	try {
 		const loaded = await playersService.getTournamentRecord(id);
@@ -209,6 +224,15 @@ watch(
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: var(--app-space-sm);
+}
+
+.filter-check {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8125rem;
+  color: var(--app-text-muted);
 }
 
 .filter {

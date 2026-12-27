@@ -62,6 +62,7 @@
             <input v-model="draft.endsAt" type="date" class="field-input" />
           </label>
         </div>
+        <TournamentRegistrationPicker v-model="draft.registration" />
       </div>
 
       <div v-else-if="step === 'format'" class="step">
@@ -247,6 +248,8 @@
         <p v-if="draft.description.trim()" class="text">{{ draft.description.trim() }}</p>
         <p class="label">{{ t('tournaments.fields.admins') }}</p>
         <p>{{ draft.admins.map((admin) => admin.email).join(', ') }}</p>
+        <p class="label">{{ t('tournaments.registration.label') }}</p>
+        <p>{{ t(`tournaments.registration.${draft.registration}.name`) }}</p>
         <p v-if="individualRoster">
           {{ draft.stages[0].teamSize === 3 ? t('tournaments.createFlow.triplette') : t('tournaments.createFlow.doublette') }}
         </p>
@@ -325,9 +328,10 @@ import { useRouter } from "vue-router";
 import AppPage from "../components/layout/AppPage.vue";
 import PageHeader from "../components/layout/PageHeader.vue";
 import TournamentCreateTeamsStep from "../components/tournament/TournamentCreateTeamsStep.vue";
+import TournamentRegistrationPicker from "../components/tournament/TournamentRegistrationPicker.vue";
 import TournamentUserAutocomplete from "../components/tournament/TournamentUserAutocomplete.vue";
-import type { TournamentPendingTeam } from "../models/TournamentPendingTeam";
 import type { TournamentUserSearchResponse } from "../dto/tournament/TournamentUserSearchResponse";
+import type { TournamentPendingTeam } from "../models/TournamentPendingTeam";
 import { TOURNAMENT_CREATE_STEPS } from "../models/TournamentCreateDraft";
 import {
 	MELEE_ROUNDS_MAX,

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Entity;
 
+use App\Enum\TournamentRegistration;
 use App\Enum\TournamentStatus;
 use App\Repository\TournamentRepository;
 use DateTimeImmutable;
@@ -65,6 +66,9 @@ class Tournament
 
     #[ORM\Column(name: 'ends_at', type: 'date_immutable', nullable: true)]
     private ?DateTimeImmutable $endsAt;
+
+    #[ORM\Column(type: 'string', length: 20, enumType: TournamentRegistration::class, options: ['default' => 'unofficial'])]
+    private TournamentRegistration $registration = TournamentRegistration::UNOFFICIAL;
 
     #[ORM\ManyToOne(targetEntity: User::class)]
     #[ORM\JoinColumn(name: 'created_by_user_id', nullable: false, onDelete: 'RESTRICT')]
@@ -211,6 +215,16 @@ class Tournament
     public function getCreatedBy(): User
     {
         return $this->createdBy;
+    }
+
+    public function getRegistration(): TournamentRegistration
+    {
+        return $this->registration;
+    }
+
+    public function setRegistration(TournamentRegistration $registration): void
+    {
+        $this->registration = $registration;
     }
 
     public function configureRosterSize(int $playersPerTeam): void

@@ -1,3 +1,5 @@
+import type { TournamentRegistration } from "../../models/TournamentRegistration";
+
 export interface CreateTournamentStageRequest {
 	system: string;
 	settings: Record<string, number | string | boolean>;
@@ -18,4 +20,5 @@ export interface CreateTournamentRequest {
 	endsAt: string | null;
 	stages: CreateTournamentStageRequest[];
 	rules: string | null;
+	registration: TournamentRegistration;
 }

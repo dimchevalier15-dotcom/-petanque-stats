@@ -22,6 +22,7 @@ final class PlayerTournamentEntryResponse
         public array $teammates,
         public ?TournamentResultResponse $result,
         public array $matches,
+        public string $registration,
     ) {
     }
 }

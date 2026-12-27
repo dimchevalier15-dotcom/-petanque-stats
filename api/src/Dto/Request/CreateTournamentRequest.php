@@ -65,4 +65,7 @@ final class CreateTournamentRequest
 
     #[Assert\Length(max: 8000)]
     public ?string $rules = null;
+
+    #[Assert\Choice(choices: ['unrecorded', 'unofficial', 'official'])]
+    public string $registration = 'unofficial';
 }

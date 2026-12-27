@@ -2427,6 +2427,12 @@
       "ranking": "Classement",
       "admin": "Admin"
     },
+    "registration": {
+      "label": "Enregistrement dans les palmarès",
+      "unrecorded": { "name": "Non enregistré", "hint": "Absent des palmarès" },
+      "unofficial": { "name": "Non officiel", "hint": "Compte dans les palmarès" },
+      "official": { "name": "Officiel", "hint": "Compte dans les palmarès" }
+    },
     "fields": {
       "name": "Nom",
       "description": "Description",
@@ -2719,7 +2725,8 @@
       "season": "Saison",
       "allSeasons": "Toutes les saisons",
       "teamSize": "Type d'équipe",
-      "allSizes": "Toutes les équipes"
+      "allSizes": "Toutes les équipes",
+      "showUnrecorded": "Afficher les tournois non enregistrés"
     },
     "sizes": {
       "1": "Tête-à-tête",

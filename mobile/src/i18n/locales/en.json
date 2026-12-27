@@ -2402,6 +2402,12 @@
       "ranking": "Standings",
       "admin": "Admin"
     },
+    "registration": {
+      "label": "Record registration",
+      "unrecorded": { "name": "Unrecorded", "hint": "Left out of records" },
+      "unofficial": { "name": "Unofficial", "hint": "Counts in records" },
+      "official": { "name": "Official", "hint": "Counts in records" }
+    },
     "fields": {
       "name": "Name",
       "description": "Description",
@@ -2694,7 +2700,8 @@
       "season": "Season",
       "allSeasons": "All seasons",
       "teamSize": "Team type",
-      "allSizes": "All teams"
+      "allSizes": "All teams",
+      "showUnrecorded": "Show unrecorded tournaments"
     },
     "sizes": {
       "1": "Singles",

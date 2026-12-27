@@ -1,5 +1,6 @@
 import type { TournamentDay } from "./TournamentDay";
 import type { TournamentMember } from "./TournamentMember";
+import type { TournamentRegistration } from "./TournamentRegistration";
 import type { TournamentRanking } from "./TournamentStanding";
 import type { TournamentSummary } from "./TournamentSummary";
 import type { TournamentTeam, TournamentTeamPlayer } from "./TournamentTeam";
@@ -31,4 +32,5 @@ export interface TournamentDetail extends TournamentSummary {
 	members: TournamentMember[] | null;
 	days: TournamentDay[];
 	ranking: TournamentRanking;
+	registration: TournamentRegistration;
 }

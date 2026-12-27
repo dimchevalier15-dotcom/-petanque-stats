@@ -4,6 +4,7 @@ import type { TournamentDetailResponse } from "../dto/tournament/TournamentDetai
 import type { TournamentSummaryResponse } from "../dto/tournament/TournamentSummaryResponse";
 import type { TournamentUserSearchResponse } from "../dto/tournament/TournamentUserSearchResponse";
 import type { TournamentDetail } from "../models/TournamentDetail";
+import { DEFAULT_TOURNAMENT_REGISTRATION } from "../models/TournamentRegistration";
 import { mapTournamentRanking } from "../models/TournamentStanding";
 import type { TournamentSummary } from "../models/TournamentSummary";
 import axios from "axios";
@@ -45,6 +46,7 @@ function toDetail(dto: TournamentDetailResponse): TournamentDetail {
 		meleePlayers: (dto.meleePlayers ?? []).map((player) => ({ ...player })),
 		seedingLocked: dto.seedingLocked === true,
 		rules: dto.rules ?? null,
+		registration: dto.registration ?? DEFAULT_TOURNAMENT_REGISTRATION,
 		viewerIsAdmin: dto.viewerIsAdmin,
 		viewerTeamId: dto.viewerTeamId,
 		canFinish: dto.canFinish === true,

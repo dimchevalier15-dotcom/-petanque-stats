@@ -2430,6 +2430,12 @@
       "ranking": "Pořadí",
       "admin": "Admin"
     },
+    "registration": {
+      "label": "Zápis do výsledků",
+      "unrecorded": { "name": "Nezapsaný", "hint": "Mimo výsledky" },
+      "unofficial": { "name": "Neoficiální", "hint": "Počítá se do výsledků" },
+      "official": { "name": "Oficiální", "hint": "Počítá se do výsledků" }
+    },
     "fields": {
       "name": "Jméno",
       "description": "Popis",
@@ -2722,7 +2728,8 @@
       "season": "Sezóna",
       "allSeasons": "Všechny sezóny",
       "teamSize": "Typ týmu",
-      "allSizes": "Všechny týmy"
+      "allSizes": "Všechny týmy",
+      "showUnrecorded": "Zobrazit nezapsané turnaje"
     },
     "sizes": {
       "1": "Jednotlivci",

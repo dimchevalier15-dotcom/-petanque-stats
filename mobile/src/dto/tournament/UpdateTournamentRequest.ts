@@ -1,3 +1,5 @@
+import type { TournamentRegistration } from "../../models/TournamentRegistration";
+
 export interface UpdateTournamentRequest {
 	name: string;
 	description: string | null;
@@ -11,6 +13,7 @@ export interface UpdateTournamentRequest {
 	startsAt: string | null;
 	endsAt: string | null;
 	rules: string | null;
+	registration: TournamentRegistration;
 	slovakGroupCount?: number | null;
 	slovakTeamsPerGroup?: number | null;
 	slovakQualifiersPerGroup?: number | null;

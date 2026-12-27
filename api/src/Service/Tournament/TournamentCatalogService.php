@@ -13,6 +13,7 @@ use App\Entity\Tournament;
 use App\Entity\TournamentMember;
 use App\Entity\TournamentStage;
 use App\Entity\User;
+use App\Enum\TournamentRegistration;
 use App\Enum\TournamentSystem;
 use App\Repository\TournamentMemberRepository;
 use App\Repository\TournamentRepository;
@@ -96,6 +97,7 @@ final class TournamentCatalogService
             $user,
             $this->nullableText($input->rules),
         );
+        $tournament->setRegistration(TournamentRegistration::from($input->registration));
         $this->entityManager->persist($tournament);
         foreach ($parsed as $index => $stage) {
             $this->entityManager->persist(new TournamentStage(
@@ -133,6 +135,9 @@ final class TournamentCatalogService
             $this->date($input->endsAt),
             $this->nullableText($input->rules),
         );
+        if ($input->registration !== null) {
+            $tournament->setRegistration(TournamentRegistration::from($input->registration));
+        }
         $this->entityManager->flush();
 
         return $this->views->detail($user, $tournament);

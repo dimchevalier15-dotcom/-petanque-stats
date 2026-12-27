@@ -52,4 +52,8 @@ final class UpdateTournamentRequest
 
     #[Assert\Length(max: 8000)]
     public ?string $rules = null;
+
+    /** Null keeps the current level. */
+    #[Assert\Choice(choices: ['unrecorded', 'unofficial', 'official'])]
+    public ?string $registration = null;
 }

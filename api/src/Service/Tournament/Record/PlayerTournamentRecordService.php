@@ -13,6 +13,7 @@ use App\Entity\Player;
 use App\Entity\Tournament;
 use App\Entity\TournamentMatch;
 use App\Entity\TournamentStage;
+use App\Enum\TournamentRegistration;
 use App\Enum\TournamentStatus;
 use App\Enum\TournamentSystem;
 use App\Repository\PlayerRepository;
@@ -103,13 +104,14 @@ final class PlayerTournamentRecordService
 
         return $this->entry(
             $tournament,
-            true,
+            $tournament->getRegistration() !== TournamentRegistration::UNRECORDED,
             $randomTeams,
             count($teams[$teamId]),
             count($teams),
             $teammates,
             $this->teamResult($tournament, $stages, $teamId),
             $matches,
+            $tournament->getRegistration()->value,
         );
     }
 
@@ -150,7 +152,7 @@ final class PlayerTournamentRecordService
             $result = $this->outcomes->result([new StageStanding(array_keys($ranks), $ranks, false)], $playerId);
         }
 
-        return $this->entry($tournament, false, true, null, $teamCount, [], $result, $matches);
+        return $this->entry($tournament, false, true, null, $teamCount, [], $result, $matches, $tournament->getRegistration()->value);
     }
 
     /**
@@ -178,6 +180,7 @@ final class PlayerTournamentRecordService
         array $teammates,
         ?TournamentResultResponse $result,
         array $matches,
+        string $registration,
     ): PlayerTournamentEntryResponse {
         return new PlayerTournamentEntryResponse(
             (int) $tournament->getId(),
@@ -191,6 +194,7 @@ final class PlayerTournamentRecordService
             $teammates,
             $result,
             $matches,
+            $registration,
         );
     }
 

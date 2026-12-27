@@ -50,6 +50,7 @@ function entry(
 		randomTeams: false,
 		teamSize: 2,
 		teamCount: 8,
+		registration: "unofficial",
 		teammates: [],
 		result: level === null ? null : { level, place: null, poolPlace: null },
 		matches: [],
@@ -96,9 +97,16 @@ describe("tournamentRecord", () => {
 	it("filters by season and team size", () => {
 		const entries = [entry(null), entry(null, { date: "2025-05-01", teamSize: 3 })];
 
-		expect(filterEntries(entries, { season: 2025, teamSize: null })).toEqual([entries[1]]);
-		expect(filterEntries(entries, { season: null, teamSize: 2 })).toEqual([entries[0]]);
-		expect(filterEntries(entries, { season: null, teamSize: null })).toEqual(entries);
+		expect(filterEntries(entries, { season: 2025, teamSize: null, showUnrecorded: false })).toEqual([entries[1]]);
+		expect(filterEntries(entries, { season: null, teamSize: 2, showUnrecorded: false })).toEqual([entries[0]]);
+		expect(filterEntries(entries, { season: null, teamSize: null, showUnrecorded: false })).toEqual(entries);
+	});
+
+	it("hides unrecorded tournaments unless asked", () => {
+		const entries = [entry(null), entry(null, { registration: "unrecorded" })];
+
+		expect(filterEntries(entries, { season: null, teamSize: null, showUnrecorded: false })).toEqual([entries[0]]);
+		expect(filterEntries(entries, { season: null, teamSize: null, showUnrecorded: true })).toEqual(entries);
 	});
 
 	it("splits the matches played against and with the viewer", () => {

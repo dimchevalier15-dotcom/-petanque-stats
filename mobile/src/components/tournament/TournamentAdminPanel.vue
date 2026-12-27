@@ -311,6 +311,7 @@
         <span>{{ t('tournaments.fields.description') }}</span>
         <InputText v-model="settings.description" fluid />
       </label>
+      <TournamentRegistrationPicker v-model="settings.registration" />
       <div v-if="!individualRoster" class="pair">
         <label class="app-field">
           <span>{{ t('tournaments.fields.minPlayers') }}</span>
@@ -371,6 +372,10 @@ import { useRouter } from "vue-router";
 import type { Player } from "../../models/Player";
 import type { TournamentDetail } from "../../models/TournamentDetail";
 import { usesIndividualRoster } from "../../models/TournamentFormat";
+import {
+	DEFAULT_TOURNAMENT_REGISTRATION,
+	type TournamentRegistration,
+} from "../../models/TournamentRegistration";
 import { tournamentsService } from "../../services/tournaments";
 import { useToast } from "primevue/usetoast";
 import { meleePlayersMissing, meleeRoundScored, meleeSittingOut } from "../../utils/meleeRoster";
@@ -383,6 +388,7 @@ import { formatTournamentSeeding } from "../../utils/tournamentSeeding";
 import MatchSharePromo from "../match/MatchSharePromo.vue";
 import { buildTournamentPublicUrl } from "../../utils/buildTournamentPublicUrl";
 import TournamentPlayerAdd from "./TournamentPlayerAdd.vue";
+import TournamentRegistrationPicker from "./TournamentRegistrationPicker.vue";
 import TournamentTeamCreateForm from "./TournamentTeamCreateForm.vue";
 
 type AdminSection =
@@ -439,6 +445,7 @@ const settings = reactive({
 	startsAt: "",
 	endsAt: "",
 	rules: "",
+	registration: DEFAULT_TOURNAMENT_REGISTRATION as TournamentRegistration,
 	slovakGroupCount: 1,
 	slovakTeamsPerGroup: 8,
 	slovakQualifiersPerGroup: 4,
@@ -563,6 +570,7 @@ watch(
 		settings.startsAt = detail.startsAt ?? "";
 		settings.endsAt = detail.endsAt ?? "";
 		settings.rules = detail.rules ?? "";
+		settings.registration = detail.registration;
 	},
 	{ immediate: true },
 );
@@ -944,6 +952,7 @@ async function saveSettings(): Promise<void> {
 				startsAt: settings.startsAt || null,
 				endsAt: settings.endsAt || null,
 				rules: settings.rules.trim() || null,
+				registration: settings.registration,
 			}),
 		);
 	} catch (error) {

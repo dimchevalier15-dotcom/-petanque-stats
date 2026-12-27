@@ -111,6 +111,38 @@ final class PlayerTournamentRecordHttpTest extends WebDatabaseTestCase
         self::assertNull($entry['matches'][0]['opponents'][0]['userId']);
     }
 
+    public function testUnrecordedTournamentStaysOutOfTheStats(): void
+    {
+        $this->signIn();
+        $players = $this->players(2);
+        $id = $this->play([['system' => 'knockout', 'settings' => ['thirdPlaceMatch' => false]]], $players);
+        self::assertSame('unofficial', $this->entry($players[0], $id)['registration']);
+        self::assertTrue($this->entry($players[0], $id)['countsInStats']);
+
+        $detail = $this->call('GET', '/api/tournaments/'.$id);
+        $this->call('PUT', '/api/tournaments/'.$id, [
+            'name' => $detail['name'],
+            'description' => $detail['description'],
+            'minPlayersPerTeam' => $detail['minPlayersPerTeam'],
+            'maxPlayersPerTeam' => $detail['maxPlayersPerTeam'],
+            'pointsForWin' => $detail['pointsForWin'],
+            'pointsForDraw' => $detail['pointsForDraw'],
+            'drawsAllowed' => $detail['drawsAllowed'],
+            'numberOfLanes' => $detail['numberOfLanes'],
+            'excludedLaneNumbers' => $detail['excludedLaneNumbers'],
+            'startsAt' => $detail['startsAt'],
+            'endsAt' => $detail['endsAt'],
+            'rules' => $detail['rules'],
+            'registration' => 'unrecorded',
+        ]);
+        self::assertSame(200, $this->client->getResponse()->getStatusCode(), (string) $this->client->getResponse()->getContent());
+
+        $entry = $this->entry($players[0], $id);
+        self::assertSame('unrecorded', $entry['registration']);
+        self::assertFalse($entry['countsInStats']);
+        self::assertSame('winner', $entry['result']['level']);
+    }
+
     public function testSuperMeleeStaysInTheHistoryButOutOfTheStats(): void
     {
         $this->signIn();
