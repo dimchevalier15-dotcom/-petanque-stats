@@ -90,6 +90,16 @@
           <i class="pi pi-flag" aria-hidden="true" />
           <span>{{ t('home.actions.training') }}</span>
         </button>
+        <button
+          v-if="ownPlayerId !== null"
+          type="button"
+          class="quick-item app-card"
+          data-cy="home-my-record"
+          @click="goMyRecord"
+        >
+          <i class="pi pi-trophy" aria-hidden="true" />
+          <span>{{ t('home.actions.myRecord') }}</span>
+        </button>
         <button type="button" class="quick-item app-card" @click="goGuidelines">
           <i class="pi pi-book" aria-hidden="true" />
           <span>{{ t('doc.title') }}</span>
@@ -147,6 +157,7 @@ import AppLogo from '../components/layout/AppLogo.vue'
 import AppUpdateRecommendedBanner from '../components/AppUpdateRecommendedBanner.vue'
 import { draftScore, useMatchDraftResume } from '../composables/useMatchDraftResume'
 import { useIsAdmin } from '../composables/useIsAdmin'
+import { useOwnPlayerId } from '../composables/useOwnPlayerId'
 import { useAuthStore } from '../stores/auth'
 import { matchesService } from '../services/matches'
 
@@ -155,6 +166,7 @@ const { currentLanguage, languageItems } = useLocaleSwitcher()
 const router = useRouter()
 const auth = useAuthStore()
 const isAdmin = useIsAdmin()
+const ownPlayerId = useOwnPlayerId()
 const { draft, resume, abandon } = useMatchDraftResume()
 const verifyNotice = ref('')
 const verifyNoticeSeverity = ref<'success' | 'error'>('success')
@@ -178,6 +190,9 @@ function goShooting(): void {
 }
 function goTraining(): void {
   router.push({ name: 'trainingHome' })
+}
+function goMyRecord(): void {
+  router.push({ name: 'playerRecord', params: { id: ownPlayerId.value } })
 }
 function goSettings(): void {
   router.push({ name: 'settings' })

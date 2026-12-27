@@ -1,0 +1,47 @@
+import type { Player } from "./Player";
+import type { TournamentTeamPlayer } from "./TournamentTeam";
+
+export type TournamentResultLevel =
+	| "winner"
+	| "runner_up"
+	| "third"
+	| "quarter"
+	| "round_of_16"
+	| "ranked"
+	| "pool";
+
+export interface TournamentResult {
+	level: TournamentResultLevel;
+	place: number | null;
+	poolPlace: number | null;
+}
+
+export interface PlayerTournamentMatch {
+	id: number;
+	system: string;
+	round: number;
+	playoffRound: string | null;
+	scoreFor: number;
+	scoreAgainst: number;
+	partners: TournamentTeamPlayer[];
+	opponents: TournamentTeamPlayer[];
+}
+
+export interface PlayerTournamentEntry {
+	tournamentId: number;
+	name: string;
+	date: string;
+	status: string;
+	countsInStats: boolean;
+	randomTeams: boolean;
+	teamSize: number | null;
+	teamCount: number | null;
+	teammates: TournamentTeamPlayer[];
+	result: TournamentResult | null;
+	matches: PlayerTournamentMatch[];
+}
+
+export interface PlayerTournamentRecord {
+	player: Player;
+	tournaments: PlayerTournamentEntry[];
+}

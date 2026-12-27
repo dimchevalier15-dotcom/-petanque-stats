@@ -46,6 +46,7 @@ describe("stage dropdowns", () => {
 		expect(payload.stages.map((stage) => stage.system)).toEqual(["swiss", "knockout"]);
 		expect(payload.stages[0].settings.rounds).toBe(5);
 		expect(payload.stages[0].settings.qualifiers).toBe(4);
+		expect(payload.stages[0].settings.tieBreak).toBe("buchholz");
 		expect(payload.stages[1].settings.thirdPlaceMatch).toBe(true);
 	});
 

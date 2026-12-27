@@ -13,7 +13,7 @@ use App\Service\Tournament\KnockoutDraw;
 use App\Service\Tournament\PlayoffSeeding;
 use App\Service\Tournament\TournamentRuleException;
 
-final class DoubleEliminationStageEngine implements StageEngine
+final class DoubleEliminationStageEngine implements PlacingStageEngine
 {
     public function __construct(
         private StageRoster $roster,
@@ -283,10 +283,7 @@ final class DoubleEliminationStageEngine implements StageEngine
         return array_values(array_unique($alive));
     }
 
-    /**
-     * @return array<int, int>
-     */
-    private function places(TournamentStage $stage): array
+    public function places(TournamentStage $stage): array
     {
         $days = $this->keyedDays($stage);
         $places = [];

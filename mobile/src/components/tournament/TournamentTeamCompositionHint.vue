@@ -7,6 +7,16 @@
     <span class="team-label">{{ label }}</span>
     <span v-if="playerSubtitle" class="team-player">{{ playerSubtitle }}</span>
   </span>
+  <RouterLink
+    v-else-if="singlePlayer"
+    class="team team-hint team-link"
+    :class="{ 'team--right': align === 'right', 'team--compact': compact }"
+    :to="{ name: 'playerRecord', params: { id: singlePlayer.id } }"
+    @click.stop
+  >
+    <span class="team-label">{{ label }}</span>
+    <span v-if="playerSubtitle" class="team-player">{{ playerSubtitle }}</span>
+  </RouterLink>
   <button
     v-else
     ref="trigger"
@@ -38,6 +48,8 @@
         'composition--right': align === 'right',
       }"
       role="dialog"
+      @mouseenter="clearCloseTimer"
+      @mouseleave="onPointerLeave"
       :aria-label="t('tournaments.matches.composition')"
       :style="{
         ...panelStyle,
@@ -47,12 +59,20 @@
       <p class="composition-kicker">{{ t("tournaments.matches.composition") }}</p>
       <p class="composition-team">{{ label }}</p>
       <ul class="composition-list">
-        <li v-for="player in players" :key="player.id" class="composition-player">
-          <span class="composition-avatar" aria-hidden="true">{{ initials(player) }}</span>
-          <span class="composition-identity">
-            <span class="composition-name">{{ playerName(player) }}</span>
-            <span v-if="showNickname(player)" class="composition-nick">{{ player.nickname }}</span>
-          </span>
+        <li v-for="player in players" :key="player.id">
+          <component
+            :is="linkable ? RouterLink : 'div'"
+            v-bind="linkable ? { to: { name: 'playerRecord', params: { id: player.id } } } : {}"
+            class="composition-player"
+            :class="{ 'composition-player--link': linkable }"
+          >
+            <span class="composition-avatar" aria-hidden="true">{{ initials(player) }}</span>
+            <span class="composition-identity">
+              <span class="composition-name">{{ formatTournamentPlayerName(player) }}</span>
+              <span v-if="showNickname(player)" class="composition-nick">{{ player.nickname }}</span>
+            </span>
+            <i v-if="linkable" class="pi pi-chevron-right composition-arrow" aria-hidden="true" />
+          </component>
         </li>
       </ul>
     </div>
@@ -69,8 +89,9 @@ import {
 	watch,
 } from "vue";
 import { useI18n } from "vue-i18n";
+import { RouterLink, useRoute } from "vue-router";
 import type { TournamentTeamPlayer } from "../../models/TournamentTeam";
-import { formatTournamentPlayerFullName } from "../../utils/tournamentMatchSideName";
+import { formatTournamentPlayerName } from "../../utils/tournamentMatchSideName";
 
 const HINT_EVENT = "tournament-team-composition-open";
 const VIEWPORT_GAP = 10;
@@ -92,6 +113,13 @@ const props = withDefaults(
 );
 
 const { t } = useI18n();
+const route = useRoute();
+// Spectators of the public page have no access to player records.
+const linkable = computed(() => route.name !== "publicTournament");
+// In singles there is no composition to show: the name leads straight to the record.
+const singlePlayer = computed(() =>
+	linkable.value && props.players.length === 1 ? props.players[0] : null,
+);
 const trigger = ref<HTMLButtonElement | null>(null);
 const panel = ref<HTMLElement | null>(null);
 const open = ref(false);
@@ -108,17 +136,9 @@ const canHover = computed(() => {
 	return window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 });
 
-function playerName(player: TournamentTeamPlayer): string {
-	const fullName = formatTournamentPlayerFullName(player);
-	if (fullName !== "") {
-		return fullName;
-	}
-	return player.nickname.trim() || String(player.id);
-}
-
 function showNickname(player: TournamentTeamPlayer): boolean {
 	const nickname = player.nickname.trim();
-	return nickname !== "" && nickname !== playerName(player);
+	return nickname !== "" && nickname !== formatTournamentPlayerName(player);
 }
 
 function initials(player: TournamentTeamPlayer): string {
@@ -320,6 +340,10 @@ onBeforeUnmount(() => {
   -webkit-tap-highlight-color: transparent;
 }
 
+.team-link {
+  text-decoration: none;
+}
+
 .team--right,
 .team-hint.team--right {
   align-items: flex-end;
@@ -425,6 +449,17 @@ onBeforeUnmount(() => {
   align-items: center;
   gap: 0.5rem;
   min-width: 0;
+}
+
+.composition-player--link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.composition-arrow {
+  margin-left: auto;
+  font-size: 0.7rem;
+  color: var(--app-text-muted);
 }
 
 .composition-avatar {

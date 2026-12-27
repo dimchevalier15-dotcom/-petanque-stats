@@ -1,0 +1,51 @@
+# US-023 - Palmarès tournoi d'un joueur
+
+## Objectif
+
+Consulter les résultats d'un joueur en tournoi : les siens, ou ceux d'un joueur que l'on affronte.
+
+## Accès
+
+- Tuile « Mon palmarès » sur l'accueil.
+- Nom d'un joueur dans la bulle « Composition » d'un tournoi (pas sur la vue publique).
+- En tête-à-tête (équipe d'un seul joueur), clic direct sur le nom dans les matchs, le classement et le tableau, sans bulle (pas sur la vue publique).
+- Fiche joueur de l'espace coach.
+
+La page est visible par tout utilisateur connecté. Elle ne montre aucune statistique de tir, de point, d'exercice ou de match suivi.
+
+## Résultat d'un tournoi
+
+Le résultat porte sur le tournoi entier : seul compte l'endroit où l'équipe en sort. Finir 1er du suisse puis perdre en quart donne « Quart de finale ».
+
+Il n'est donné qu'une fois le tournoi clôturé.
+
+| Situation | Affichage | Compteur |
+|---|---|---|
+| 1re place | Vainqueur | Victoires et Podiums |
+| 2e ou 3e place | 2e ou 3e | Podiums |
+| 5e à 8e place d'un tableau à élimination | Quart de finale | Quarts |
+| 9e à 16e place d'un tableau à élimination | 8e de finale | 8es |
+| Sortie avant la phase finale | Place, derrière les qualifiés | aucun |
+| Autre place | Place | aucun |
+| Plusieurs poules finales sans phase à élimination | Place dans la poule | aucun |
+
+- Seul le meilleur niveau atteint est compté.
+- ABCD : le niveau vient du tableau A. Les autres tableaux ne donnent qu'une place finale.
+- Sans petite finale, les deux perdants des demies sont 3es. Avec petite finale, le perdant est 4e, hors podium.
+- Équipes sorties au même rang de poules différentes : elles partagent la même place.
+
+## Supermêlée
+
+Elle apparaît dans l'historique avec la mention « Hors stats » et n'entre dans aucun chiffre.
+
+## Chiffres
+
+- Les matchs terminés d'un tournoi en cours comptent déjà dans le bilan.
+- Les exemptions et les matchs fictifs sont exclus.
+- Les filtres (saison, type d'équipe) s'appliquent à tous les chiffres.
+- Face à face : matchs joués contre le joueur connecté, et avec lui.
+- Partenaires habituels : les trois plus fréquents, hors mêlée et supermêlée (équipes tirées au sort).
+
+## Technique
+
+`GET /api/players/{id}/tournament-record`, en lecture seule. Tout est calculé à la demande, rien n'est stocké.

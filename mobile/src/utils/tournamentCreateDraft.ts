@@ -24,6 +24,7 @@ export function emptyStageDraft(): TournamentStageDraft {
 		system: "",
 		rounds: 5,
 		qualifiers: 4,
+		tieBreak: "buchholz",
 		groupCount: 1,
 		qualifiersPerGroup: 2,
 		distribution: "fixed_seeding",
@@ -190,9 +191,10 @@ function stageSettings(
 	hasNext: boolean,
 ): Record<string, number | string | boolean> {
 	if (system === "swiss") {
+		const settings = { rounds: stage.rounds ?? 5, tieBreak: stage.tieBreak };
 		return hasNext
-			? { rounds: stage.rounds ?? 5, qualifiers: stage.qualifiers ?? 4 }
-			: { rounds: stage.rounds ?? 5 };
+			? { ...settings, qualifiers: stage.qualifiers ?? 4 }
+			: settings;
 	}
 	if (system === "round_robin") {
 		return hasNext

@@ -106,6 +106,8 @@ final class StageRoundWriter
             $match->assignSides($teams[$homeId], $teams[$awayId], null, null);
             $this->entityManager->persist($match);
         }
+        // Callers read the new day back through queries, which need its identifier.
+        $this->entityManager->flush();
 
         return $day;
     }

@@ -68,6 +68,14 @@ final class TournamentScheduleController extends AbstractController
         );
     }
 
+    #[Route('/api/tournaments/{tournamentId}/days/{dayId}/reopen', name: 'api_tournaments_reopen_day', methods: ['POST'], requirements: ['tournamentId' => '\d+', 'dayId' => '\d+'])]
+    public function reopenDay(int $tournamentId, int $dayId): Response
+    {
+        return $this->http->respond(
+            fn () => $this->schedule->reopenDay($this->http->user($this->getUser()), $tournamentId, $dayId),
+        );
+    }
+
     #[Route('/api/tournaments/{tournamentId}/days/{dayId}/matches', name: 'api_tournaments_update_day_matches', methods: ['PUT'], requirements: ['tournamentId' => '\d+', 'dayId' => '\d+'])]
     public function updateDayMatches(int $tournamentId, int $dayId, Request $request): Response
     {

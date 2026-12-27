@@ -43,13 +43,39 @@
         :label="t('tournaments.actions.closeDay')"
         @click="emit('closeDay', day.id)"
       />
+      <Button
+        v-if="showAdminDayActions && admin && !finished && day.status === 'closed'"
+        class="close"
+        outlined
+        :label="t('tournaments.actions.reopenDay')"
+        @click="emit('reopenDay', day.id)"
+      />
+      <Button
+        v-if="showAdminDayActions && admin"
+        type="button"
+        text
+        rounded
+        icon="pi pi-info-circle"
+        :aria-label="t('tournaments.matches.closeInfoTitle')"
+        @click="closeInfo = true"
+      />
     </div>
+    <Dialog
+      v-model:visible="closeInfo"
+      modal
+      :header="t('tournaments.matches.closeInfoTitle')"
+      :style="{ width: 'min(28rem, 92vw)' }"
+    >
+      <p class="info-text">{{ t('tournaments.matches.closeInfoClose') }}</p>
+      <p class="info-text">{{ t('tournaments.matches.closeInfoReopen') }}</p>
+    </Dialog>
   </div>
 </template>
 
 <script setup lang="ts">
 import Button from "primevue/button";
-import { computed } from "vue";
+import Dialog from "primevue/dialog";
+import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import type { TournamentDay } from "../../models/TournamentDay";
 import type { TournamentDetail } from "../../models/TournamentDetail";
@@ -68,6 +94,7 @@ const props = defineProps<{
 	stages: TournamentDetail["stages"];
 	viewerTeamId: number | null;
 	admin: boolean;
+	finished?: boolean;
 	deletingDay: boolean;
 	showPdf?: boolean;
 	showAdminDayActions?: boolean;
@@ -97,10 +124,12 @@ const props = defineProps<{
 const emit = defineEmits<{
 	exportPdf: [day: TournamentDay];
 	closeDay: [dayId: number];
+	reopenDay: [dayId: number];
 	deleteDay: [dayId: number];
 }>();
 
 const { t } = useI18n();
+const closeInfo = ref(false);
 
 function teamName(teamId: number): string {
 	const team = props.teams.find((item) => item.id === teamId);
@@ -179,5 +208,10 @@ const branchLabel = computed(() => {
 .delete-day,
 .close {
   justify-self: start;
+}
+
+.info-text {
+  margin: 0 0 var(--app-space-sm);
+  line-height: 1.45;
 }
 </style>

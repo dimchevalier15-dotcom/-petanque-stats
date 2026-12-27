@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Service\Tournament\Stage;
 
 use App\Enum\StageDistribution;
+use App\Enum\SwissTieBreak;
 use App\Enum\TournamentSystem;
 use App\Service\Tournament\TournamentRuleException;
 
@@ -37,7 +38,11 @@ final class StageSettings
         if ($rounds < 1 || $rounds > 20) {
             throw new TournamentRuleException('invalid_swiss_rounds', 'The number of Swiss rounds must be between 1 and 20.', 422);
         }
-        $settings = ['rounds' => $rounds];
+        $tieBreak = SwissTieBreak::tryFrom($this->string($raw, 'tieBreak', SwissTieBreak::BUCHHOLZ->value));
+        if (!$tieBreak instanceof SwissTieBreak) {
+            throw new TournamentRuleException('invalid_tie_break', 'The Swiss tie-break is unknown.', 422);
+        }
+        $settings = ['rounds' => $rounds, 'tieBreak' => $tieBreak->value];
         if ($hasNext) {
             $qualifiers = $this->int($raw, 'qualifiers');
             if ($qualifiers < 2) {

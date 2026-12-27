@@ -88,6 +88,15 @@
                 :data-cy="`tournament-stage-${index}-swiss-rounds`"
               />
             </label>
+            <label class="app-field">
+              <span>{{ t('tournaments.createFlow.swissTieBreak') }}</span>
+              <select v-model="stage.tieBreak" class="field-input" :data-cy="`tournament-stage-${index}-tie-break`">
+                <option v-for="tieBreak in swissTieBreaks" :key="tieBreak" :value="tieBreak">
+                  {{ t(`tournaments.createFlow.tieBreaks.${tieBreak}`) }}
+                </option>
+              </select>
+            </label>
+            <p class="hint">{{ t(`tournaments.createFlow.tieBreakHints.${stage.tieBreak}`) }}</p>
             <label v-if="index < selectedCount - 1" class="app-field">
               <span>{{ t('tournaments.createFlow.qualifiers') }}</span>
               <InputText
@@ -248,6 +257,7 @@
             <p v-for="(stage, index) in selectedStages" :key="index">
               {{ t('tournaments.createFlow.stageChoice', { number: index + 1 }) }} :
               {{ t(`tournaments.formats.${stage.system}.name`) }}
+              <template v-if="stage.system === 'swiss'"> · {{ t(`tournaments.createFlow.tieBreaks.${stage.tieBreak}`) }}</template>
             </p>
           </div>
           <Button type="button" :label="t('tournaments.createFlow.edit')" text @click="go(1)" />
@@ -324,6 +334,7 @@ import {
 	MELEE_ROUNDS_MIN,
 	SWISS_ROUNDS_MAX,
 	SWISS_ROUNDS_MIN,
+	SWISS_TIE_BREAKS,
 	TOURNAMENT_RULES_MAX,
 	isTournamentSystemId,
 	usesIndividualRoster,
@@ -354,6 +365,7 @@ const draft = reactive(emptyTournamentCreateDraft());
 const steps = TOURNAMENT_CREATE_STEPS;
 const swissRoundsMin = SWISS_ROUNDS_MIN;
 const swissRoundsMax = SWISS_ROUNDS_MAX;
+const swissTieBreaks = SWISS_TIE_BREAKS;
 const meleeRoundsMin = MELEE_ROUNDS_MIN;
 const meleeRoundsMax = MELEE_ROUNDS_MAX;
 const rulesMax = TOURNAMENT_RULES_MAX;

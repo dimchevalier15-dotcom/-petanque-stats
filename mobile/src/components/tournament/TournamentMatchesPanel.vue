@@ -30,6 +30,7 @@
           :stages="stages"
           :viewer-team-id="viewerTeamId"
           :admin="admin"
+          :finished="finished"
           :deleting-day="deletingDay"
           :save-score="saveScore"
           :save-day="saveDay"
@@ -65,6 +66,7 @@
           :stages="stages"
           :viewer-team-id="viewerTeamId"
           :admin="admin"
+          :finished="finished"
           :deleting-day="deletingDay"
           :save-score="saveScore"
           :save-day="saveDay"
@@ -73,6 +75,7 @@
           :show-admin-day-actions="true"
           @export-pdf="exportDayPdf"
           @close-day="emit('close', $event)"
+          @reopen-day="emit('reopen', $event)"
           @delete-day="removeDay"
         />
       </template>
@@ -130,6 +133,7 @@
           :stages="stages"
           :viewer-team-id="viewerTeamId"
           :admin="admin"
+          :finished="finished"
           :deleting-day="deletingDay"
           :save-score="saveScore"
           :save-day="saveDay"
@@ -164,6 +168,7 @@
           :stages="stages"
           :viewer-team-id="viewerTeamId"
           :admin="admin"
+          :finished="finished"
           :deleting-day="deletingDay"
           :save-score="saveScore"
           :save-day="saveDay"
@@ -172,6 +177,7 @@
           :show-admin-day-actions="true"
           @export-pdf="exportDayPdf"
           @close-day="emit('close', $event)"
+          @reopen-day="emit('reopen', $event)"
           @delete-day="removeDay"
         />
       </template>
@@ -209,6 +215,7 @@ const props = defineProps<{
 	meleePlayers?: TournamentTeamPlayer[];
 	playoffsGenerated?: boolean;
 	admin: boolean;
+	finished?: boolean;
 	saveScore: (
 		payload:
 			| {
@@ -235,6 +242,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{
 	close: [dayId: number];
+	reopen: [dayId: number];
 }>();
 
 const deletingDay = ref(false);
@@ -444,6 +452,9 @@ function dayTabTitle(day: TournamentDay): string {
 			return t(`tournaments.matches.rounds.${day.playoffRound}`);
 		}
 		return t("tournaments.matches.round", { number: day.number });
+	}
+	if (day.playoffRound === "tiebreak") {
+		return t("tournaments.matches.rounds.tiebreak");
 	}
 	if (
 		day.phase === "swiss" ||

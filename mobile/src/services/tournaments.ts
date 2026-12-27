@@ -266,6 +266,13 @@ export const tournamentsService = {
 		await api.post(`/tournaments/${tournamentId}/days/${dayId}/close`);
 		return this.get(tournamentId);
 	},
+	async reopenDay(
+		tournamentId: number,
+		dayId: number,
+	): Promise<TournamentDetail> {
+		await api.post(`/tournaments/${tournamentId}/days/${dayId}/reopen`);
+		return this.get(tournamentId);
+	},
 	async deleteMatch(tournamentId: number, matchId: number): Promise<TournamentDetail> {
 		const { data } = await api.delete<TournamentDetailResponse>(
 			`/tournaments/${tournamentId}/matches/${matchId}`,

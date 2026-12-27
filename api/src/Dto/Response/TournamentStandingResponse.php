@@ -20,6 +20,8 @@ final class TournamentStandingResponse
         public int $pointsDifference,
         public bool $tieUnresolved,
         public bool $qualifiedForPlayoffs,
+        public ?int $buchholz = null,
+        public ?int $fineBuchholz = null,
     ) {
     }
 }

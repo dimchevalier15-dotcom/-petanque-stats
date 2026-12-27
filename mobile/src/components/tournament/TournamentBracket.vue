@@ -38,7 +38,13 @@
                 class="row"
                 :class="{ 'row--winner': row.winner, 'row--mine': row.mine, 'row--muted': row.muted }"
               >
-                <span class="name">{{ row.name }}</span>
+                <RouterLink
+                  v-if="row.playerId !== null"
+                  class="name name--link"
+                  :to="{ name: 'playerRecord', params: { id: row.playerId } }"
+                >{{ row.name }}</RouterLink
+                >
+                <span v-else class="name">{{ row.name }}</span>
                 <span class="score">{{ row.score }}</span>
               </div>
               <span v-if="node.match?.status === 'in_progress'" class="live-dot" :title="t('tournaments.matches.in_progress')" />
@@ -55,7 +61,13 @@
             class="row"
             :class="{ 'row--winner': row.winner, 'row--mine': row.mine }"
           >
-            <span class="name">{{ row.name }}</span>
+            <RouterLink
+              v-if="row.playerId !== null"
+              class="name name--link"
+              :to="{ name: 'playerRecord', params: { id: row.playerId } }"
+            >{{ row.name }}</RouterLink
+            >
+            <span v-else class="name">{{ row.name }}</span>
             <span class="score">{{ row.score }}</span>
           </div>
         </div>
@@ -67,7 +79,11 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
-import type { TournamentDay, TournamentMatch } from "../../models/TournamentDay";
+import { RouterLink, useRoute } from "vue-router";
+import type {
+	TournamentDay,
+	TournamentMatch,
+} from "../../models/TournamentDay";
 import type { TournamentTeam } from "../../models/TournamentTeam";
 import {
 	type BracketNode,
@@ -75,6 +91,7 @@ import {
 	buildBrackets,
 	winnerTeamId,
 } from "../../utils/tournamentBracket";
+import { tournamentTeamPlayers } from "../../utils/tournamentMatchSideName";
 
 const NODE_WIDTH = 156;
 const NODE_HEIGHT = 56;
@@ -89,6 +106,7 @@ const props = defineProps<{
 }>();
 
 const { t } = useI18n();
+const route = useRoute();
 const sections = computed(() => buildBrackets(props.system, props.days));
 // A match sits halfway between the two matches leading to it.
 const layout = computed(
@@ -101,8 +119,10 @@ const layout = computed(
 					tops.push(
 						column.map((node, index) =>
 							previous && node.feeders.length > 0
-								? node.feeders.reduce((sum, feeder) => sum + previous[feeder], 0) /
-									node.feeders.length
+								? node.feeders.reduce(
+										(sum, feeder) => sum + previous[feeder],
+										0,
+									) / node.feeders.length
 								: index * (NODE_HEIGHT + NODE_GAP),
 						),
 					);
@@ -143,18 +163,42 @@ function teamName(teamId: number | null): string {
 	return props.teams.find((team) => team.id === teamId)?.name ?? "";
 }
 
+// In singles the bracket name leads to the player's record, as in the match list.
+function singlePlayerId(teamId: number | null): number | null {
+	if (route.name === "publicTournament") {
+		return null;
+	}
+	const players = tournamentTeamPlayers(props.teams, teamId);
+	return players.length === 1 ? players[0].id : null;
+}
+
 function rows(node: BracketNode) {
 	if (node.bye) {
 		const teamId = node.teamIds[0];
 		return [
-			{ name: teamName(teamId), score: "", winner: false, mine: isMine(teamId), muted: false },
-			{ name: t("tournaments.ranking.exempt"), score: "", winner: false, mine: false, muted: true },
+			{
+				name: teamName(teamId),
+				playerId: singlePlayerId(teamId),
+				score: "",
+				winner: false,
+				mine: isMine(teamId),
+				muted: false,
+			},
+			{
+				name: t("tournaments.ranking.exempt"),
+				playerId: null,
+				score: "",
+				winner: false,
+				mine: false,
+				muted: true,
+			},
 		];
 	}
 	const winner = node.match ? winnerTeamId(node) : null;
 	const scores = [node.match?.score1, node.match?.score2];
 	return node.teamIds.map((teamId, index) => ({
 		name: teamName(teamId),
+		playerId: singlePlayerId(teamId),
 		score: scores[index] ?? "",
 		winner: winner !== null && teamId === winner,
 		mine: isMine(teamId),
@@ -295,6 +339,12 @@ function columnTitle(section: BracketSection, index: number): string {
 
 .row + .row {
   border-top: 1px solid var(--app-border);
+}
+
+.name--link {
+  color: inherit;
+  cursor: pointer;
+  text-decoration: none;
 }
 
 .name {

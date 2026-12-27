@@ -21,22 +21,26 @@ final class TournamentRoundService
         private TournamentRepository $tournaments,
         private StageOrchestrator $orchestrator,
         private TournamentRoundCompletion $completion,
+        private TournamentScheduleService $schedule,
     ) {
     }
 
     public function finish(User $user, int $tournamentId): TournamentDetailResponse
     {
-        $tournament = $this->context->requireAdmin($user, $tournamentId);
-        if ($tournament->getStatus() === TournamentStatus::FINISHED) {
-            return $this->views->detail($user, $tournament);
-        }
-        if (!$this->completion->isExhausted($tournament)) {
-            throw new TournamentRuleException('tournament_not_complete', 'The next round can still be generated.', 422);
-        }
-        $tournament->setStatus(TournamentStatus::FINISHED);
-        $this->entityManager->flush();
+        return $this->entityManager->wrapInTransaction(function () use ($user, $tournamentId): TournamentDetailResponse {
+            $tournament = $this->context->requireAdmin($user, $tournamentId);
+            if ($tournament->getStatus() === TournamentStatus::FINISHED) {
+                return $this->views->detail($user, $tournament);
+            }
+            if (!$this->completion->isExhausted($tournament)) {
+                throw new TournamentRuleException('tournament_not_complete', 'The next round can still be generated.', 422);
+            }
+            $this->schedule->closeEveryRound($tournament);
+            $tournament->setStatus(TournamentStatus::FINISHED);
+            $this->entityManager->flush();
 
-        return $this->views->detail($user, $tournament);
+            return $this->views->detail($user, $tournament);
+        });
     }
 
     public function generateNext(User $user, int $tournamentId): TournamentDetailResponse

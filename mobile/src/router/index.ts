@@ -202,6 +202,12 @@ const routes: RouteRecordRaw[] = [
 		meta: { layout: "focus" },
 	},
 	{
+		path: "/players/:id(\\d+)/tournaments",
+		name: "playerRecord",
+		component: () => import("../views/PlayerRecordView.vue"),
+		meta: { layout: "main" },
+	},
+	{
 		path: "/matches/history",
 		name: "matchHistory",
 		component: MatchHistoryView,

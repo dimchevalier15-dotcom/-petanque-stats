@@ -12,4 +12,6 @@ enum TournamentPlayoffRound: string
     case SEMI = 'semi';
     case FINAL = 'final';
     case THIRD_PLACE = 'third_place';
+    /** Extra match between teams exactly tied for the last qualifying places. */
+    case TIEBREAK = 'tiebreak';
 }

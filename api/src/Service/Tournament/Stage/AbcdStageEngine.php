@@ -12,7 +12,7 @@ use App\Service\Tournament\FullRankingRound;
 use App\Service\Tournament\KnockoutDraw;
 use App\Service\Tournament\TournamentRuleException;
 
-final class AbcdStageEngine implements StageEngine
+final class AbcdStageEngine implements PlacingStageEngine
 {
     public function __construct(
         private StageRoster $roster,
@@ -59,13 +59,20 @@ final class AbcdStageEngine implements StageEngine
         return $this->branchComplete($days, 'R', $days['R']->getDrawOrder(), 1);
     }
 
-    public function ranking(TournamentStage $stage): TournamentRankingResponse
+    public function places(TournamentStage $stage): array
     {
         $places = [];
         $days = $this->keyedDays($stage);
         if (isset($days['R'])) {
             $this->collectPlaces($days, 'R', $days['R']->getDrawOrder(), 1, $places);
         }
+
+        return $places;
+    }
+
+    public function ranking(TournamentStage $stage): TournamentRankingResponse
+    {
+        $places = $this->places($stage);
         $rows = [];
         foreach ($this->roster->seededIds($stage) as $teamId) {
             $rows[] = ['teamId' => $teamId, 'qualified' => ($places[$teamId] ?? 99) === 1];

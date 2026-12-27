@@ -31,6 +31,10 @@ export const STAGE_DISTRIBUTIONS = ["fixed_seeding", "random"] as const;
 
 export type StageDistribution = (typeof STAGE_DISTRIBUTIONS)[number];
 
+export const SWISS_TIE_BREAKS = ["buchholz", "point_average"] as const;
+
+export type SwissTieBreak = (typeof SWISS_TIE_BREAKS)[number];
+
 export const MAX_STAGES = 3;
 
 const FOLLOWERS: Record<TournamentSystemId, readonly TournamentSystemId[]> = {

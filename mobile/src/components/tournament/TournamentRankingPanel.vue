@@ -48,6 +48,8 @@
       <p class="hint">{{ groupHint }}</p>
     </template>
 
+    <p v-if="swissHint" class="hint">{{ swissHint }}</p>
+
     <p v-if="!bracketStage && visibleRows.length === 0" class="empty">{{ melee ? t('tournaments.ranking.emptyPlayers') : t('tournaments.ranking.empty') }}</p>
 
     <div v-else-if="!bracketStage" class="table-wrap app-card">
@@ -56,7 +58,7 @@
           <col v-if="!melee" class="c-seed" />
           <col class="c-rank" />
           <col class="c-team" />
-          <col :span="melee ? 6 : 7" class="c-num" />
+          <col :span="(melee ? 6 : 7) + (buchholzColumns ? 2 : 0)" class="c-num" />
         </colgroup>
         <thead>
           <tr>
@@ -70,6 +72,8 @@
             <th>{{ t('tournaments.ranking.for') }}</th>
             <th>{{ t('tournaments.ranking.against') }}</th>
             <th>{{ melee ? t('tournaments.ranking.average') : t('tournaments.ranking.diff') }}</th>
+            <th v-if="buchholzColumns">{{ t('tournaments.ranking.buchholz') }}</th>
+            <th v-if="buchholzColumns">{{ t('tournaments.ranking.fineBuchholz') }}</th>
           </tr>
         </thead>
         <tbody>
@@ -103,6 +107,8 @@
             <td>{{ row.pointsFor }}</td>
             <td>{{ row.pointsAgainst }}</td>
             <td :class="diffClass(row.pointsDifference)">{{ formatDiff(row.pointsDifference) }}</td>
+            <td v-if="buchholzColumns">{{ row.buchholz }}</td>
+            <td v-if="buchholzColumns">{{ row.fineBuchholz }}</td>
           </tr>
         </tbody>
       </table>
@@ -197,6 +203,17 @@ const groupHint = computed(() =>
 		? t("tournaments.ranking.slovakHint")
 		: t("tournaments.ranking.mastersHint"),
 );
+const buchholzColumns = computed(() =>
+	ranking.value.rows.some((row) => row.buchholz != null),
+);
+const swissHint = computed(() => {
+	if (format.value !== "swiss") {
+		return "";
+	}
+	return t(
+		`tournaments.createFlow.tieBreakHints.${buchholzColumns.value ? "buchholz" : "point_average"}`,
+	);
+});
 const activeGroup = ref(ranking.value.groups[0]?.number ?? 1);
 
 watch(stageTabs, (stages) => {
@@ -382,6 +399,12 @@ async function exportPdf(): Promise<void> {
 			difference: melee.value
 				? t("tournaments.ranking.average")
 				: t("tournaments.ranking.diff"),
+			...(buchholzColumns.value
+				? {
+						buchholz: t("tournaments.ranking.buchholz"),
+						fineBuchholz: t("tournaments.ranking.fineBuchholz"),
+					}
+				: {}),
 		},
 		rankingPdfGroups(),
 		melee.value,

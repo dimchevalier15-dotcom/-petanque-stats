@@ -10,6 +10,7 @@ use App\Service\Tournament\FullRankingRound;
 use App\Service\Tournament\KnockoutDraw;
 use App\Service\Tournament\KnockoutPlaces;
 use App\Service\Tournament\SwissStanding;
+use App\Enum\SwissTieBreak;
 use App\Service\Tournament\PairingImpossibleException;
 use App\Service\Tournament\PlayoffSeeding;
 use App\Service\Tournament\SwissPairing;
@@ -164,7 +165,7 @@ final class TournamentFormatAlgorithmsTest extends TestCase
         self::assertSame(['kind' => 'cadrage', 'playing' => 2, 'exempt' => 1], $round->describe(3));
     }
 
-    public function testKnockoutPlacesShareAnEliminationRoundAndSwissUsesWinsOnly(): void
+    public function testKnockoutPlacesShareAnEliminationRoundAndSwissRanksByWinsFirst(): void
     {
         $places = (new KnockoutPlaces())->places([1, 2, 3, 4], [
             [['winner' => 1, 'loser' => 4], ['winner' => 2, 'loser' => 3]],
@@ -180,8 +181,57 @@ final class TournamentFormatAlgorithmsTest extends TestCase
         self::assertSame(3, $rows[1]['teamId']);
         self::assertSame(1, $rows[1]['wins']);
         self::assertSame(0, $rows[2]['wins']);
-        self::assertTrue($standing->cutoffTied($rows, 1));
+        // Team 1 met an opponent with a better Buchholz than the bye of team 3.
+        self::assertFalse($standing->cutoffTied($rows, 1));
         self::assertFalse($standing->cutoffTied($rows, 2));
+    }
+
+    public function testSwissBuchholzSumsOpponentWinsThenOpponentBuchholz(): void
+    {
+        $rows = (new SwissStanding())->rank(
+            [1, 2, 3, 4, 5, 6],
+            [[5, 2, 13, 0], [3, 4, 13, 12], [1, 6, 13, 0], [5, 3, 13, 11], [1, 2, 13, 5], [4, 6, 13, 7]],
+            [],
+        );
+
+        self::assertSame([5, 1, 3, 4, 2, 6], array_column($rows, 'teamId'));
+        self::assertSame([1, 0, 3, 1, 4, 3], array_column($rows, 'buchholz'));
+        self::assertSame([7, 7, 2, 6, 1, 1], array_column($rows, 'fineBuchholz'));
+    }
+
+    public function testSwissPointAverageUsesDifferenceThenPointsScored(): void
+    {
+        $standing = new SwissStanding();
+        $matches = [[1, 2, 7, 3], [3, 4, 13, 9], [5, 6, 13, 0]];
+        $rows = $standing->rank([1, 2, 3, 4, 5, 6], $matches, [], SwissTieBreak::POINT_AVERAGE);
+
+        self::assertSame([5, 3, 1], array_column(array_slice($rows, 0, 3), 'teamId'));
+        self::assertFalse($standing->cutoffTied($rows, 2, SwissTieBreak::POINT_AVERAGE));
+    }
+
+    public function testSwissByeScoresThirteenSevenWithoutBuchholz(): void
+    {
+        $rows = (new SwissStanding())->rank([1], [], [1], SwissTieBreak::POINT_AVERAGE);
+
+        self::assertSame([1, 13, 7, 0], [$rows[0]['wins'], $rows[0]['pointsFor'], $rows[0]['pointsAgainst'], $rows[0]['buchholz']]);
+    }
+
+    public function testSwissTieBreakRoundsEliminateUntilThePlacesAreFilled(): void
+    {
+        $standing = new SwissStanding();
+        // Three teams with no match at all are exactly tied for two places.
+        $rows = $standing->rank([1, 2, 3], [], []);
+        $first = $standing->settle($rows, 2, SwissTieBreak::BUCHHOLZ, []);
+        self::assertSame([1, 2, 3], $first['contenders']);
+        self::assertSame(['pairs' => [[2, 3]], 'waiting' => [1]], $standing->tieBreakRound($first['contenders'], $first['places']));
+
+        $settled = $standing->settle($rows, 2, SwissTieBreak::BUCHHOLZ, [[2]]);
+        self::assertSame([], $settled['contenders']);
+        self::assertSame([1, 3, 2], array_column($settled['rows'], 'teamId'));
+
+        $one = $standing->settle($rows, 1, SwissTieBreak::BUCHHOLZ, [[3]]);
+        self::assertSame([1, 2], $one['contenders']);
+        self::assertSame([2, 1, 3], array_column($standing->settle($rows, 1, SwissTieBreak::BUCHHOLZ, [[3], [1]])['rows'], 'teamId'));
     }
 
     public function testFullRankingSimulationRanksEveryTeamWithoutARematch(): void

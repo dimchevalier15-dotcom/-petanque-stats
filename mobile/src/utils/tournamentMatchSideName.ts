@@ -103,3 +103,14 @@ export function tournamentMatchSidePlayers(
 	}
 	return tournamentMeleeSidePlayers(side.name, meleePlayers);
 }
+
+/** Full name, or the nickname when the player has none. */
+export function formatTournamentPlayerName(
+	player: TournamentTeamPlayer,
+): string {
+	return (
+		formatTournamentPlayerFullName(player) ||
+		player.nickname.trim() ||
+		String(player.id)
+	);
+}

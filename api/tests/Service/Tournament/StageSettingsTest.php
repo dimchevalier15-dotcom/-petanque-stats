@@ -6,10 +6,21 @@ namespace App\Tests\Service\Tournament;
 
 use App\Enum\TournamentSystem;
 use App\Service\Tournament\Stage\StageSettings;
+use App\Service\Tournament\TournamentRuleException;
 use PHPUnit\Framework\TestCase;
 
 final class StageSettingsTest extends TestCase
 {
+    public function testSwissTieBreakDefaultsToBuchholzAndRejectsUnknownValues(): void
+    {
+        $settings = new StageSettings();
+
+        self::assertSame('buchholz', $settings->normalize(TournamentSystem::SWISS, ['rounds' => 3], false)['tieBreak']);
+        self::assertSame('point_average', $settings->normalize(TournamentSystem::SWISS, ['rounds' => 3, 'tieBreak' => 'point_average'], false)['tieBreak']);
+        $this->expectException(TournamentRuleException::class);
+        $settings->normalize(TournamentSystem::SWISS, ['rounds' => 3, 'tieBreak' => 'coin_toss'], false);
+    }
+
     public function testKnockoutKeepsTheThirdPlaceMatchFlag(): void
     {
         $settings = new StageSettings();

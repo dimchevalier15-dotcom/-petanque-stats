@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace App\Repository;
 
+use App\Entity\Player;
 use App\Entity\Tournament;
 use App\Entity\TournamentMeleeEntry;
 use App\Entity\TournamentMember;
 use App\Entity\TournamentTeamPlayer;
 use App\Entity\User;
+use App\Enum\TournamentStatus;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
@@ -20,6 +22,28 @@ final class TournamentRepository extends ServiceEntityRepository
     public function __construct(ManagerRegistry $registry)
     {
         parent::__construct($registry, Tournament::class);
+    }
+
+    /**
+     * Tournaments already started where the player is in a team or in the mêlée roster.
+     *
+     * @return list<Tournament>
+     */
+    public function findStartedForPlayer(Player $player): array
+    {
+        /** @var list<Tournament> $tournaments */
+        $tournaments = $this->createQueryBuilder('t')
+            ->leftJoin(TournamentTeamPlayer::class, 'roster', 'WITH', 'roster.tournament = t AND roster.player = :player')
+            ->leftJoin(TournamentMeleeEntry::class, 'melee', 'WITH', 'melee.tournament = t AND melee.player = :player')
+            ->andWhere('roster.id IS NOT NULL OR melee.id IS NOT NULL')
+            ->andWhere('t.status != :upcoming')
+            ->setParameter('player', $player)
+            ->setParameter('upcoming', TournamentStatus::UPCOMING)
+            ->distinct()
+            ->getQuery()
+            ->getResult();
+
+        return $tournaments;
     }
 
     public function findOneByPublicUuid(string $publicUuid): ?Tournament

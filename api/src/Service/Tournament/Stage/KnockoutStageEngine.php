@@ -15,7 +15,7 @@ use App\Service\Tournament\KnockoutPlaces;
 use App\Service\Tournament\PlayoffSeeding;
 use App\Service\Tournament\TournamentRuleException;
 
-final class KnockoutStageEngine implements StageEngine
+final class KnockoutStageEngine implements PlacingStageEngine
 {
     public function __construct(
         private StageRoster $roster,
@@ -111,7 +111,7 @@ final class KnockoutStageEngine implements StageEngine
         return count($this->draw->advancers($winners, $last->getByeTeamIds())) < 2;
     }
 
-    public function ranking(TournamentStage $stage): TournamentRankingResponse
+    public function places(TournamentStage $stage): array
     {
         $ids = $this->roster->seededIds($stage);
         $rounds = [];
@@ -148,6 +148,14 @@ final class KnockoutStageEngine implements StageEngine
             $places[$thirdPlace['winner']] = 3;
             $places[$thirdPlace['loser']] = 4;
         }
+
+        return $places;
+    }
+
+    public function ranking(TournamentStage $stage): TournamentRankingResponse
+    {
+        $ids = $this->roster->seededIds($stage);
+        $places = $this->places($stage);
         $rows = [];
         foreach ($ids as $teamId) {
             $rows[] = [

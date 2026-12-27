@@ -40,6 +40,24 @@ final class TournamentTeamPlayerRepository extends ServiceEntityRepository
     /**
      * @return list<TournamentTeamPlayer>
      */
+    public function findForTournament(Tournament $tournament): array
+    {
+        /** @var list<TournamentTeamPlayer> $rows */
+        $rows = $this->createQueryBuilder('membership')
+            ->innerJoin('membership.player', 'player')
+            ->addSelect('player')
+            ->andWhere('membership.tournament = :tournament')
+            ->setParameter('tournament', $tournament)
+            ->orderBy('membership.id', 'ASC')
+            ->getQuery()
+            ->getResult();
+
+        return $rows;
+    }
+
+    /**
+     * @return list<TournamentTeamPlayer>
+     */
     public function findForTeam(TournamentTeam $team): array
     {
         /** @var list<TournamentTeamPlayer> $rows */

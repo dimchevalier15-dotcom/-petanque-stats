@@ -20,8 +20,8 @@ final class StageRankingFactory
     }
 
     /**
-     * @param list<array{teamId: int, wins?: int, losses?: int, played?: int, pointsFor?: int, pointsAgainst?: int, qualified?: bool}> $rows
-     * @param list<array{number: int, rows: list<array{teamId: int, wins?: int, losses?: int, played?: int, pointsFor?: int, pointsAgainst?: int, qualified?: bool}>}> $groups
+     * @param list<array{teamId: int, wins?: int, losses?: int, played?: int, pointsFor?: int, pointsAgainst?: int, buchholz?: ?int, fineBuchholz?: ?int, qualified?: bool}> $rows
+     * @param list<array{number: int, rows: list<array{teamId: int, wins?: int, losses?: int, played?: int, pointsFor?: int, pointsAgainst?: int, buchholz?: ?int, fineBuchholz?: ?int, qualified?: bool}>}> $groups
      */
     public function build(TournamentStage $stage, array $rows, bool $tieUnresolved = false, array $groups = []): TournamentRankingResponse
     {
@@ -36,7 +36,7 @@ final class StageRankingFactory
 
     /**
      * @param array<int, string> $names
-     * @param list<array{teamId: int, wins?: int, losses?: int, played?: int, pointsFor?: int, pointsAgainst?: int, qualified?: bool}> $rows
+     * @param list<array{teamId: int, wins?: int, losses?: int, played?: int, pointsFor?: int, pointsAgainst?: int, buchholz?: ?int, fineBuchholz?: ?int, qualified?: bool}> $rows
      * @return list<TournamentStandingResponse>
      */
     private function standings(array $rows, array $names): array
@@ -62,6 +62,8 @@ final class StageRankingFactory
                 $pointsFor - $pointsAgainst,
                 false,
                 $row['qualified'] ?? false,
+                $row['buchholz'] ?? null,
+                $row['fineBuchholz'] ?? null,
             );
         }
 
@@ -70,7 +72,7 @@ final class StageRankingFactory
 
     /**
      * @param array<int, string> $names
-     * @param list<array{number: int, rows: list<array{teamId: int, wins?: int, losses?: int, played?: int, pointsFor?: int, pointsAgainst?: int, qualified?: bool}>}> $groups
+     * @param list<array{number: int, rows: list<array{teamId: int, wins?: int, losses?: int, played?: int, pointsFor?: int, pointsAgainst?: int, buchholz?: ?int, fineBuchholz?: ?int, qualified?: bool}>}> $groups
      * @return list<TournamentRankingGroupResponse>
      */
     private function groupResponses(array $groups, array $names): array

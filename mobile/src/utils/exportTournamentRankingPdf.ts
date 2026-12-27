@@ -24,6 +24,8 @@ export interface TournamentRankingPdfRow {
 	pointsFor: string;
 	pointsAgainst: string;
 	difference: string;
+	buchholz?: string;
+	fineBuchholz?: string;
 	qualified: boolean;
 }
 
@@ -43,6 +45,8 @@ export interface TournamentRankingPdfColumns {
 	pointsFor: string;
 	pointsAgainst: string;
 	difference: string;
+	buchholz?: string;
+	fineBuchholz?: string;
 }
 
 export function formatTournamentRankingPdfDiff(value: number): string {
@@ -64,6 +68,12 @@ export function tournamentRankingPdfRow(
 		pointsFor: String(row.pointsFor),
 		pointsAgainst: String(row.pointsAgainst),
 		difference: formatTournamentRankingPdfDiff(row.pointsDifference),
+		...(row.buchholz != null
+			? {
+					buchholz: String(row.buchholz),
+					fineBuchholz: String(row.fineBuchholz),
+				}
+			: {}),
 		qualified: row.qualifiedForPlayoffs,
 	};
 }
@@ -106,6 +116,10 @@ export async function buildTournamentRankingPdf(
 				columns.pointsAgainst,
 				columns.difference,
 			];
+	const buchholz = columns.buchholz !== undefined;
+	if (buchholz) {
+		head.push(columns.buchholz ?? "", columns.fineBuchholz ?? "");
+	}
 	const body: (
 		| string[]
 		| { content: string; colSpan: number; styles: Record<string, unknown> }[]
@@ -152,6 +166,7 @@ export async function buildTournamentRankingPdf(
 							row.pointsFor,
 							row.pointsAgainst,
 							row.difference,
+							...(buchholz ? [row.buchholz ?? "", row.fineBuchholz ?? ""] : []),
 						],
 			);
 			bodyRows.push(row);

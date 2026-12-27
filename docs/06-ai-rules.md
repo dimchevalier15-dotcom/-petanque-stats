@@ -221,6 +221,16 @@ Le code est écrit pour être relu plusieurs années plus tard.
 
 ---
 
+# Tests Cypress
+
+L'IA ne lance jamais Cypress de sa propre initiative (`make cypress-test`, `make cypress-open`, `scripts/cypress-e2e.sh`, `cypress run`).
+
+Le développeur lance lui-même la suite en fin de fonctionnalité.
+
+L'IA peut écrire ou modifier des scénarios Cypress. Elle doit alors signaler qu'ils n'ont pas été exécutés.
+
+---
+
 # Refactoring
 
 Améliorer le code existant plutôt que le remplacer entièrement.

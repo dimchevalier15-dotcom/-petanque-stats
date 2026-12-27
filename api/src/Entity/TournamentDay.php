@@ -169,6 +169,12 @@ class TournamentDay
         $this->closedAt = $closedAt;
     }
 
+    public function reopen(TournamentDayStatus $status): void
+    {
+        $this->status = $status;
+        $this->closedAt = null;
+    }
+
     /**
      * @param list<int> $byeTeamIds
      * @param list<int> $exemptTeamIds

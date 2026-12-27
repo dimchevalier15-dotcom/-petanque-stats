@@ -239,6 +239,7 @@
     "quickActions": "Plus",
     "language": "Langue",
     "actions": {
+      "myRecord": "Mon palmarès",
       "newMatch": "Nouveau match",
       "addPlayer": "Ajouter un joueur",
       "history": "Historique des matchs",
@@ -2317,6 +2318,9 @@
       "edit": "Modifier",
       "stages": "Choisissez une suite de phases valide.",
         "swissRounds": "Nombre de tours Swiss",
+        "swissTieBreak": "Départage",
+        "tieBreaks": { "buchholz": "Buchholz / Buchholz fin", "point_average": "Point-average" },
+        "tieBreakHints": { "buchholz": "Classement : victoires, puis Buchholz (victoires des adversaires rencontrés), puis Buchholz fin (Buchholz de ces adversaires).", "point_average": "Classement : victoires, puis point-average (points marqués moins encaissés), puis points marqués. Un exempt compte comme une victoire 13-7." },
       "qualifiers": "Équipes qualifiées pour les play-offs",
       "drawsForbidden": "Les matchs nuls ne sont pas autorisés.",
       "championshipQualifiers": "Les 8 premières équipes sont qualifiées pour les play-offs.",
@@ -2455,7 +2459,8 @@
       "add": "Ajouter",
       "remove": "Retirer",
       "generate": "Générer la journée",
-      "closeDay": "Clôturer la journée",
+      "closeDay": "Clôturer le tour",
+      "reopenDay": "Rouvrir le tour",
       "deleteDay": "Supprimer la journée",
       "deleteTournament": "Supprimer le tournoi",
       "editScore": "Modifier le score",
@@ -2506,7 +2511,10 @@
       "finished": "Terminé",
       "generated": "Générée",
       "in_progress": "En cours",
-      "closed": "Clôturée",
+      "closed": "Clôturé",
+      "closeInfoTitle": "Clôturer ou rouvrir le tour",
+      "closeInfoClose": "Clôturer le tour : les joueurs ne peuvent plus saisir ni modifier les scores de ce tour, seul un administrateur le peut. Les matchs encore en cours sont terminés avec le score affiché.",
+      "closeInfoReopen": "Rouvrir le tour : annule la clôture, par exemple après un mauvais clic. Les joueurs peuvent de nouveau saisir les scores.",
       "fictional": "Fictif",
       "composition": "Composition",
       "compositionHint": "Voir la composition de {team}",
@@ -2517,7 +2525,8 @@
         "quarter": "Quart de finale",
         "semi": "Demi-finale",
         "final": "Finale",
-        "third_place": "Match pour la troisième place"
+        "third_place": "Match pour la troisième place",
+        "tiebreak": "Match de départage"
       }
     },
     "ranking": {
@@ -2549,6 +2558,8 @@
       "for": "PM",
       "against": "PE",
       "diff": "Diff",
+      "buchholz": "Bch",
+      "fineBuchholz": "fBch",
       "qualified": "Qualifiée"
     },
     "public": {
@@ -2624,10 +2635,13 @@
       "not_found": "Ce tournoi n'est pas accessible.",
       "forbidden": "Vous n'avez pas le droit d'effectuer cette action.",
       "conflict": "Cette opération recréerait une confrontation déjà planifiée. Rien n'a été enregistré.",
-      "day_already_closed": "Cette journée est déjà clôturée.",
+      "day_already_closed": "Ce tour est déjà clôturé.",
       "day_already_started": "Cette journée a commencé : elle ne peut plus être supprimée.",
       "day_not_deletable": "Seule une journée de championnat non démarrée peut être supprimée.",
-      "day_closed": "Cette journée est clôturée. Seul un administrateur peut modifier le score.",
+      "day_closed": "Ce tour est clôturé. Seul un administrateur peut modifier le score.",
+      "day_not_closed": "Ce tour n'est pas clôturé.",
+      "tournament_finished": "Le tournoi est terminé. Ses tours restent clôturés.",
+      "round_scores_incomplete": "Un match en cours n'a qu'un seul score. Complétez-le ou effacez-le avant de clôturer le tour.",
       "day_not_closable": "Tous les matchs réels doivent avoir un résultat avant la clôture.",
       "lane_unavailable": "Ce terrain n'est pas disponible.",
       "lane_taken": "Ce terrain est déjà utilisé dans la journée.",
@@ -2636,6 +2650,7 @@
       "invalid_settings": "Les paramètres du tournoi ne sont pas valides.",
       "invalid_format": "Ce format de tournoi n'est pas reconnu.",
       "invalid_swiss_rounds": "Indiquez un nombre de tours Swiss entre 1 et 20.",
+      "invalid_tie_break": "Mode de départage inconnu.",
       "invalid_playoff_qualifiers": "Le nombre d'équipes qualifiées doit être 2, 4, 8, 16 ou 32.",
       "format_not_ready": "Cette action ne s'applique pas à ce format de tournoi.",
       "round_not_ready": "Saisissez tous les résultats du tour en cours avant de générer le suivant.",
@@ -2683,6 +2698,64 @@
       "melee_roster_locked": "Les joueurs sont figés dès que le premier tour est généré.",
       "melee_round_open": "Saisissez tous les résultats du tour en cours avant de modifier la liste des joueurs.",
       "melee_player_exists": "Ce joueur est déjà inscrit."
+    }
+  },
+  "playerRecord": {
+    "title": "Palmarès",
+    "mine": "Mon palmarès",
+    "loading": "Chargement du palmarès…",
+    "error": "Impossible de charger le palmarès.",
+    "empty": "Aucun tournoi pour le moment.",
+    "noTournament": "Aucun tournoi pour ces filtres.",
+    "noMatch": "Aucun match terminé.",
+    "notCounted": "Hors stats",
+    "history": "Tournois",
+    "round": "Tour {number}",
+    "with": "avec {names}",
+    "outOf": "sur {count}",
+    "balance": "{won} V / {lost} D",
+    "totals": "{won} matchs gagnés, {lost} perdus · {pointsFor} points marqués, {pointsAgainst} encaissés",
+    "filters": {
+      "season": "Saison",
+      "allSeasons": "Toutes les saisons",
+      "teamSize": "Type d'équipe",
+      "allSizes": "Toutes les équipes"
+    },
+    "sizes": {
+      "1": "Tête-à-tête",
+      "2": "Doublette",
+      "3": "Triplette",
+      "other": "{count} joueurs"
+    },
+    "summary": {
+      "tournaments": "Tournois",
+      "wins": "Victoires",
+      "podiums": "Podiums",
+      "quarters": "Quarts",
+      "roundsOf16": "8es de finale",
+      "winRate": "Matchs gagnés"
+    },
+    "headToHead": {
+      "title": "Face à face avec toi",
+      "against": "Contre",
+      "together": "Ensemble",
+      "none": "Vous n'avez encore jamais joué dans le même match."
+    },
+    "partners": {
+      "title": "Partenaires habituels",
+      "tournaments": "Tournois : {count}"
+    },
+    "results": {
+      "winner": "Vainqueur",
+      "runner_up": "2e",
+      "third": "3e",
+      "quarter": "Quart de finale",
+      "round_of_16": "8e de finale",
+      "ranked": "{place}e",
+      "pool": "{place}e de poule",
+      "poolFirst": "1er de poule",
+      "ongoing": "En cours",
+      "none": "Non classé"
     }
   }
 }

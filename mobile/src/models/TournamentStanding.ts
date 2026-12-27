@@ -12,6 +12,8 @@ export interface TournamentStanding {
 	pointsDifference: number;
 	tieUnresolved: boolean;
 	qualifiedForPlayoffs: boolean;
+	buchholz?: number | null;
+	fineBuchholz?: number | null;
 }
 
 export interface TournamentRankingGroup {

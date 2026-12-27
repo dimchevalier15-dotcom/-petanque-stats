@@ -1,5 +1,9 @@
 import type { TournamentUserSearchResponse } from "../dto/tournament/TournamentUserSearchResponse";
-import type { StageDistribution, TournamentSystemId } from "./TournamentFormat";
+import type {
+	StageDistribution,
+	SwissTieBreak,
+	TournamentSystemId,
+} from "./TournamentFormat";
 import type { TournamentPendingTeam } from "./TournamentPendingTeam";
 
 export const TOURNAMENT_CREATE_STEPS = [
@@ -31,6 +35,7 @@ export interface TournamentStageDraft {
 	system: TournamentSystemId | "";
 	rounds: number | null;
 	qualifiers: number | null;
+	tieBreak: SwissTieBreak;
 	groupCount: number;
 	qualifiersPerGroup: number;
 	distribution: StageDistribution;

@@ -243,6 +243,7 @@
     "quickActions": "Mehr",
     "language": "Sprache",
     "actions": {
+      "myRecord": "Meine Bilanz",
       "newMatch": "Neues Spiel",
       "addPlayer": "Spieler hinzufügen",
       "history": "Spielverlauf",
@@ -2320,6 +2321,9 @@
       "edit": "Ändern",
       "stages": "Choose a valid sequence of stages.",
         "swissRounds": "Anzahl der Swiss-Runden",
+        "swissTieBreak": "Feinwertung",
+        "tieBreaks": { "buchholz": "Buchholz / Feinbuchholz", "point_average": "Punktedifferenz" },
+        "tieBreakHints": { "buchholz": "Rangliste: Siege, dann Buchholz (Siege der Gegner), dann Feinbuchholz (Buchholz dieser Gegner).", "point_average": "Rangliste: Siege, dann Punktedifferenz (erzielte minus kassierte Punkte), dann erzielte Punkte. Ein Freilos zählt als 13-7-Sieg." },
       "qualifiers": "Für die Play-offs qualifizierte Teams",
       "drawsForbidden": "Unentschieden sind nicht erlaubt.",
       "championshipQualifiers": "Die besten 8 Teams qualifizieren sich für die Play-offs.",
@@ -2458,7 +2462,8 @@
       "add": "Hinzufügen",
       "remove": "Entfernen",
       "generate": "Generiere den Tag",
-      "closeDay": "Schließen Sie den Tag ab",
+      "closeDay": "Runde abschließen",
+      "reopenDay": "Runde wieder öffnen",
       "deleteDay": "Löschen Sie den Tag",
       "deleteTournament": "Turnier löschen",
       "editScore": "Partitur bearbeiten",
@@ -2509,7 +2514,10 @@
       "finished": "Fertig",
       "generated": "Generiert",
       "in_progress": "Im Gange",
-      "closed": "Geschlossen",
+      "closed": "Abgeschlossen",
+      "closeInfoTitle": "Runde abschließen oder wieder öffnen",
+      "closeInfoClose": "Runde abschließen: Spieler können die Ergebnisse dieser Runde nicht mehr eingeben oder ändern, nur ein Administrator kann das. Noch laufende Spiele werden mit dem angezeigten Ergebnis beendet.",
+      "closeInfoReopen": "Runde wieder öffnen: macht das Abschließen rückgängig, etwa nach einem Fehlklick. Spieler können wieder Ergebnisse eingeben.",
       "fictional": "Fiktiv",
       "composition": "Aufstellung",
       "compositionHint": "Aufstellung von {team} anzeigen",
@@ -2520,7 +2528,8 @@
         "quarter": "Viertelfinale",
         "semi": "Halbfinale",
         "final": "Finale",
-        "third_place": "Spiel um Platz drei"
+        "third_place": "Spiel um Platz drei",
+        "tiebreak": "Entscheidungsspiel"
       }
     },
     "ranking": {
@@ -2552,6 +2561,8 @@
       "for": "PF",
       "against": "PA",
       "diff": "Diff",
+      "buchholz": "BH",
+      "fineBuchholz": "FBH",
       "qualified": "Qualifiziert"
     },
     "public": {
@@ -2627,10 +2638,13 @@
       "not_found": "Dieses Turnier ist nicht verfügbar.",
       "forbidden": "Dies ist Ihnen nicht gestattet.",
       "conflict": "Diese Operation würde eine bereits geplante Konfrontation nachbilden. Es wurde nichts gerettet.",
-      "day_already_closed": "Dieser Tag ist bereits geschlossen.",
+      "day_already_closed": "Diese Runde ist bereits abgeschlossen.",
       "day_already_started": "Dieser Tag hat bereits begonnen und kann nicht entfernt werden.",
       "day_not_deletable": "Nur ein Meisterschaftstag, der noch nicht begonnen hat, kann entfernt werden.",
-      "day_closed": "Dieser Tag ist geschlossen. Nur ein Administrator kann die Punktzahl ändern.",
+      "day_closed": "Diese Runde ist abgeschlossen. Nur ein Administrator kann das Ergebnis ändern.",
+      "day_not_closed": "Diese Runde ist nicht abgeschlossen.",
+      "tournament_finished": "Das Turnier ist beendet. Seine Runden bleiben abgeschlossen.",
+      "round_scores_incomplete": "Ein laufendes Spiel hat nur ein Ergebnis. Vervollständigen oder löschen Sie es, bevor Sie die Runde abschließen.",
       "day_not_closable": "Jedes echte Spiel braucht ein Ergebnis, bevor der Tag abgeschlossen werden kann.",
       "lane_unavailable": "Diese Spur ist nicht verfügbar.",
       "lane_taken": "Diese Fahrspur ist an diesem Tag bereits befahren.",
@@ -2639,6 +2653,7 @@
       "invalid_settings": "Die Turniereinstellungen sind ungültig.",
       "invalid_format": "Dieses Turnierformat ist unbekannt.",
       "invalid_swiss_rounds": "Geben Sie eine Anzahl Swiss-Runden zwischen 1 und 20 ein.",
+      "invalid_tie_break": "Unbekannte Feinwertung.",
       "invalid_playoff_qualifiers": "Die Anzahl der qualifizierten Teams muss 2, 4, 8, 16 oder 32 sein.",
       "format_not_ready": "Diese Aktion gilt nicht für dieses Turnierformat.",
       "round_not_ready": "Tragen Sie alle Ergebnisse der aktuellen Runde ein, bevor Sie die nächste erzeugen.",
@@ -2686,6 +2701,64 @@
       "melee_roster_locked": "Die Spieler sind fest, sobald die erste Runde erzeugt ist.",
       "melee_round_open": "Tragen Sie alle Ergebnisse der laufenden Runde ein, bevor Sie die Spielerliste ändern.",
       "melee_player_exists": "Dieser Spieler ist bereits eingetragen."
+    }
+  },
+  "playerRecord": {
+    "title": "Turnierbilanz",
+    "mine": "Meine Bilanz",
+    "loading": "Bilanz wird geladen…",
+    "error": "Die Bilanz konnte nicht geladen werden.",
+    "empty": "Noch kein Turnier.",
+    "noTournament": "Kein Turnier für diese Filter.",
+    "noMatch": "Kein beendetes Spiel.",
+    "notCounted": "Zählt nicht in der Statistik",
+    "history": "Turniere",
+    "round": "Runde {number}",
+    "with": "mit {names}",
+    "outOf": "von {count}",
+    "balance": "{won} S / {lost} N",
+    "totals": "{won} Spiele gewonnen, {lost} verloren · {pointsFor} Punkte erzielt, {pointsAgainst} kassiert",
+    "filters": {
+      "season": "Saison",
+      "allSeasons": "Alle Saisons",
+      "teamSize": "Teamart",
+      "allSizes": "Alle Teams"
+    },
+    "sizes": {
+      "1": "Tête-à-tête",
+      "2": "Doublette",
+      "3": "Triplette",
+      "other": "{count} Spieler"
+    },
+    "summary": {
+      "tournaments": "Turniere",
+      "wins": "Siege",
+      "podiums": "Podestplätze",
+      "quarters": "Viertelfinals",
+      "roundsOf16": "Achtelfinals",
+      "winRate": "Gewonnene Spiele"
+    },
+    "headToHead": {
+      "title": "Direktvergleich mit dir",
+      "against": "Gegeneinander",
+      "together": "Zusammen",
+      "none": "Ihr habt noch nie im selben Spiel gestanden."
+    },
+    "partners": {
+      "title": "Häufige Partner",
+      "tournaments": "Turniere: {count}"
+    },
+    "results": {
+      "winner": "Sieger",
+      "runner_up": "2. Platz",
+      "third": "3. Platz",
+      "quarter": "Viertelfinale",
+      "round_of_16": "Achtelfinale",
+      "ranked": "Platz {place}",
+      "pool": "{place}. in der Gruppe",
+      "poolFirst": "Gruppensieger",
+      "ongoing": "Läuft",
+      "none": "Nicht platziert"
     }
   }
 }

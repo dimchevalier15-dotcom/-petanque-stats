@@ -37,11 +37,13 @@
         :melee-players="detail.meleePlayers"
         :playoffs-generated="false"
         :admin="detail.viewerIsAdmin"
+        :finished="detail.status === 'finished'"
         :save-score="saveScore"
         :save-day="saveDay"
         :delete-day="deleteDay"
         :delete-match="deleteMatch"
         @close="closeDay"
+        @reopen="reopenDay"
       />
       <TournamentRankingPanel
         v-else-if="tab === 'ranking'"
@@ -246,6 +248,17 @@ async function closeDay(dayId: number): Promise<void> {
 	}
 	try {
 		apply(await tournamentsService.closeDay(detail.value.id, dayId));
+	} catch (caught) {
+		error.value = tournamentErrorMessage(caught, t, te);
+	}
+}
+
+async function reopenDay(dayId: number): Promise<void> {
+	if (!detail.value) {
+		return;
+	}
+	try {
+		apply(await tournamentsService.reopenDay(detail.value.id, dayId));
 	} catch (caught) {
 		error.value = tournamentErrorMessage(caught, t, te);
 	}

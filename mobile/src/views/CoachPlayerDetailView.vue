@@ -73,6 +73,10 @@
 
     <div v-show="activeMainTab === 'matches'" class="coach-tab-panel">
       <div class="history-link-row">
+        <RouterLink :to="{ name: 'playerRecord', params: { id: playerId } }" class="history-link">
+          <i class="pi pi-trophy" aria-hidden="true" />
+          {{ t('playerRecord.title') }}
+        </RouterLink>
         <RouterLink :to="historyLinkTo" class="history-link">
           <i class="pi pi-history" aria-hidden="true" />
           {{ t('coach.player.historyLink') }}
@@ -411,6 +415,8 @@ function onStatsLoaded(stats: PlayerStats): void {
 .history-link-row {
   display: flex;
   justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: var(--app-space-md);
   margin-bottom: var(--app-space-xs);
 }
 

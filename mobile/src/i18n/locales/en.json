@@ -239,6 +239,7 @@
     "quickActions": "More",
     "language": "Language",
     "actions": {
+      "myRecord": "My record",
       "newMatch": "New match",
       "addPlayer": "Add player",
       "history": "Match history",
@@ -2292,6 +2293,9 @@
       "edit": "Edit",
       "stages": "Choose a valid sequence of stages.",
         "swissRounds": "Number of Swiss rounds",
+        "swissTieBreak": "Tie-break",
+        "tieBreaks": { "buchholz": "Buchholz / fine Buchholz", "point_average": "Point difference" },
+        "tieBreakHints": { "buchholz": "Ranking: wins, then Buchholz (wins of the opponents met), then fine Buchholz (Buchholz of those opponents).", "point_average": "Ranking: wins, then point difference (scored minus conceded), then points scored. A bye counts as a 13-7 win." },
       "qualifiers": "Teams qualified for the play-offs",
       "drawsForbidden": "Draws are not allowed.",
       "championshipQualifiers": "The top 8 teams qualify for the play-offs.",
@@ -2430,7 +2434,8 @@
       "add": "Add",
       "remove": "Remove",
       "generate": "Generate the day",
-      "closeDay": "Close the day",
+      "closeDay": "Close the round",
+      "reopenDay": "Reopen the round",
       "deleteDay": "Delete the day",
       "deleteTournament": "Delete the tournament",
       "editScore": "Edit score",
@@ -2482,6 +2487,9 @@
       "generated": "Generated",
       "in_progress": "In progress",
       "closed": "Closed",
+      "closeInfoTitle": "Close or reopen the round",
+      "closeInfoClose": "Close the round: players can no longer enter or change the scores of this round, only an administrator can. Matches still in progress are finished with the score shown.",
+      "closeInfoReopen": "Reopen the round: undoes the close, for example after a misclick. Players can enter scores again.",
       "fictional": "Fictional",
       "composition": "Line-up",
       "compositionHint": "Show the line-up of {team}",
@@ -2492,7 +2500,8 @@
         "quarter": "Quarter-final",
         "semi": "Semi-final",
         "final": "Final",
-        "third_place": "Third-place match"
+        "third_place": "Third-place match",
+        "tiebreak": "Tie-break match"
       }
     },
     "ranking": {
@@ -2524,6 +2533,8 @@
       "for": "PF",
       "against": "PA",
       "diff": "Diff",
+      "buchholz": "Bch",
+      "fineBuchholz": "fBch",
       "qualified": "Qualified"
     },
     "public": {
@@ -2599,10 +2610,13 @@
       "not_found": "This tournament is not available.",
       "forbidden": "You are not allowed to do this.",
       "conflict": "This operation would recreate a confrontation that is already planned. Nothing was saved.",
-      "day_already_closed": "This day is already closed.",
+      "day_already_closed": "This round is already closed.",
       "day_already_started": "This day has already started and cannot be removed.",
       "day_not_deletable": "Only a championship day that has not started can be removed.",
-      "day_closed": "This day is closed. Only an administrator can change the score.",
+      "day_closed": "This round is closed. Only an administrator can change the score.",
+      "day_not_closed": "This round is not closed.",
+      "tournament_finished": "The tournament is finished. Its rounds stay closed.",
+      "round_scores_incomplete": "A match in progress has only one score. Complete it or clear it before closing the round.",
       "day_not_closable": "Every real match needs a result before the day can be closed.",
       "lane_unavailable": "This lane is not available.",
       "lane_taken": "This lane is already used on this day.",
@@ -2611,6 +2625,7 @@
       "invalid_settings": "The tournament settings are not valid.",
       "invalid_format": "This tournament format is not recognised.",
       "invalid_swiss_rounds": "Enter a number of Swiss rounds between 1 and 20.",
+      "invalid_tie_break": "Unknown tie-break.",
       "invalid_playoff_qualifiers": "The number of qualified teams must be 2, 4, 8, 16 or 32.",
       "format_not_ready": "This action does not apply to this tournament format.",
       "round_not_ready": "Enter every result of the current round before generating the next one.",
@@ -2658,6 +2673,64 @@
       "melee_roster_locked": "Players are fixed once the first round is generated.",
       "melee_round_open": "Enter every result of the current round before changing the player list.",
       "melee_player_exists": "This player is already registered."
+    }
+  },
+  "playerRecord": {
+    "title": "Tournament record",
+    "mine": "My record",
+    "loading": "Loading record…",
+    "error": "The record could not be loaded.",
+    "empty": "No tournament yet.",
+    "noTournament": "No tournament matches these filters.",
+    "noMatch": "No finished match.",
+    "notCounted": "Not counted in stats",
+    "history": "Tournaments",
+    "round": "Round {number}",
+    "with": "with {names}",
+    "outOf": "of {count}",
+    "balance": "{won} W / {lost} L",
+    "totals": "{won} matches won, {lost} lost · {pointsFor} points scored, {pointsAgainst} conceded",
+    "filters": {
+      "season": "Season",
+      "allSeasons": "All seasons",
+      "teamSize": "Team type",
+      "allSizes": "All teams"
+    },
+    "sizes": {
+      "1": "Singles",
+      "2": "Doubles",
+      "3": "Triples",
+      "other": "{count} players"
+    },
+    "summary": {
+      "tournaments": "Tournaments",
+      "wins": "Titles",
+      "podiums": "Podiums",
+      "quarters": "Quarter-finals",
+      "roundsOf16": "Round of 16",
+      "winRate": "Matches won"
+    },
+    "headToHead": {
+      "title": "Head to head with you",
+      "against": "Against",
+      "together": "Together",
+      "none": "You have never played in the same match yet."
+    },
+    "partners": {
+      "title": "Usual partners",
+      "tournaments": "Tournaments: {count}"
+    },
+    "results": {
+      "winner": "Winner",
+      "runner_up": "2nd",
+      "third": "3rd",
+      "quarter": "Quarter-final",
+      "round_of_16": "Round of 16",
+      "ranked": "#{place}",
+      "pool": "#{place} in pool",
+      "poolFirst": "Pool winner",
+      "ongoing": "In progress",
+      "none": "Not ranked"
     }
   }
 }

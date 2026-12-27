@@ -243,6 +243,7 @@
     "quickActions": "Více",
     "language": "Jazyk",
     "actions": {
+      "myRecord": "Moje výsledky",
       "newMatch": "Nový zápas",
       "addPlayer": "Přidat hráče",
       "history": "Historie zápasů",
@@ -2320,6 +2321,9 @@
       "edit": "Upravit",
       "stages": "Choose a valid sequence of stages.",
         "swissRounds": "Počet švýcarských kol",
+        "swissTieBreak": "Rozhodovací kritérium",
+        "tieBreaks": { "buchholz": "Buchholz / jemný Buchholz", "point_average": "Rozdíl bodů" },
+        "tieBreakHints": { "buchholz": "Pořadí: výhry, poté Buchholz (výhry soupeřů), poté jemný Buchholz (Buchholz těchto soupeřů).", "point_average": "Pořadí: výhry, poté rozdíl bodů (dané minus obdržené), poté dané body. Volný los se počítá jako výhra 13-7." },
       "qualifiers": "Týmy postupující do play-off",
       "drawsForbidden": "Remízy nejsou povoleny.",
       "championshipQualifiers": "Nejlepších 8 týmů postupuje do play-off.",
@@ -2458,7 +2462,8 @@
       "add": "Přidat",
       "remove": "Odstranit",
       "generate": "Vygenerujte den",
-      "closeDay": "Zavřete den",
+      "closeDay": "Uzavřít kolo",
+      "reopenDay": "Znovu otevřít kolo",
       "deleteDay": "Smazat den",
       "deleteTournament": "Smazat turnaj",
       "editScore": "Upravit skóre",
@@ -2509,7 +2514,10 @@
       "finished": "Hotovo",
       "generated": "Vygenerováno",
       "in_progress": "Probíhá",
-      "closed": "ZAVŘENO",
+      "closed": "Uzavřeno",
+      "closeInfoTitle": "Uzavření nebo znovuotevření kola",
+      "closeInfoClose": "Uzavřít kolo: hráči už nemohou zadávat ani měnit výsledky tohoto kola, může to jen správce. Dosud probíhající zápasy se ukončí se zobrazeným výsledkem.",
+      "closeInfoReopen": "Znovu otevřít kolo: zruší uzavření, například po chybném kliknutí. Hráči mohou opět zadávat výsledky.",
       "fictional": "Smyšlený",
       "composition": "Sestava",
       "compositionHint": "Zobrazit sestavu týmu {team}",
@@ -2520,7 +2528,8 @@
         "quarter": "Čtvrtfinálový",
         "semi": "Semifinále",
         "final": "Finále",
-        "third_place": "Zápas o třetí místo"
+        "third_place": "Zápas o třetí místo",
+        "tiebreak": "Rozhodující zápas"
       }
     },
     "ranking": {
@@ -2552,6 +2561,8 @@
       "for": "PF",
       "against": "PA",
       "diff": "Dif",
+      "buchholz": "Bch",
+      "fineBuchholz": "jBch",
       "qualified": "Kvalifikovaný"
     },
     "public": {
@@ -2627,10 +2638,13 @@
       "not_found": "Tento turnaj není k dispozici.",
       "forbidden": "Toto není dovoleno.",
       "conflict": "Tato operace by znovu vytvořila konfrontaci, která je již plánována. Nic se nezachránilo.",
-      "day_already_closed": "Tento den je již uzavřen.",
+      "day_already_closed": "Toto kolo je již uzavřeno.",
       "day_already_started": "Tento den již začal a nelze jej odstranit.",
       "day_not_deletable": "Odebrat lze pouze den mistrovství, který nezačal.",
-      "day_closed": "Tento den je zavřeno. Změnit skóre může pouze administrátor.",
+      "day_closed": "Toto kolo je uzavřeno. Výsledek může změnit pouze správce.",
+      "day_not_closed": "Toto kolo není uzavřeno.",
+      "tournament_finished": "Turnaj je ukončen. Jeho kola zůstávají uzavřená.",
+      "round_scores_incomplete": "Probíhající zápas má jen jedno skóre. Doplňte ho nebo vymažte před uzavřením kola.",
       "day_not_closable": "Každý skutečný zápas potřebuje výsledek, než bude den uzavřen.",
       "lane_unavailable": "Tento pruh není k dispozici.",
       "lane_taken": "Tento jízdní pruh je v tento den již využíván.",
@@ -2639,6 +2653,7 @@
       "invalid_settings": "Nastavení turnaje není platné.",
       "invalid_format": "Tento formát turnaje není známý.",
       "invalid_swiss_rounds": "Zadejte počet švýcarských kol od 1 do 20.",
+      "invalid_tie_break": "Neznámé rozhodovací kritérium.",
       "invalid_playoff_qualifiers": "Počet postupujících týmů musí být 2, 4, 8, 16 nebo 32.",
       "format_not_ready": "Tato akce se na tento formát turnaje nevztahuje.",
       "round_not_ready": "Před generováním dalšího kola zadejte všechny výsledky aktuálního kola.",
@@ -2686,6 +2701,64 @@
       "melee_roster_locked": "Hráči jsou pevní, jakmile je vygenerováno první kolo.",
       "melee_round_open": "Před úpravou seznamu hráčů zadejte všechny výsledky aktuálního kola.",
       "melee_player_exists": "Tento hráč už je zapsaný."
+    }
+  },
+  "playerRecord": {
+    "title": "Výsledky v turnajích",
+    "mine": "Moje výsledky",
+    "loading": "Načítání výsledků…",
+    "error": "Výsledky se nepodařilo načíst.",
+    "empty": "Zatím žádný turnaj.",
+    "noTournament": "Těmto filtrům neodpovídá žádný turnaj.",
+    "noMatch": "Žádný dohraný zápas.",
+    "notCounted": "Nezapočítává se do statistik",
+    "history": "Turnaje",
+    "round": "{number}. kolo",
+    "with": "s hráči {names}",
+    "outOf": "z {count}",
+    "balance": "{won} V / {lost} P",
+    "totals": "Vyhrané zápasy: {won}, prohrané: {lost} · získané body: {pointsFor}, obdržené: {pointsAgainst}",
+    "filters": {
+      "season": "Sezóna",
+      "allSeasons": "Všechny sezóny",
+      "teamSize": "Typ týmu",
+      "allSizes": "Všechny týmy"
+    },
+    "sizes": {
+      "1": "Jednotlivci",
+      "2": "Dvojice",
+      "3": "Trojice",
+      "other": "Hráči: {count}"
+    },
+    "summary": {
+      "tournaments": "Turnaje",
+      "wins": "Vítězství",
+      "podiums": "Pódia",
+      "quarters": "Čtvrtfinále",
+      "roundsOf16": "Osmifinále",
+      "winRate": "Vyhrané zápasy"
+    },
+    "headToHead": {
+      "title": "Vzájemná bilance s tebou",
+      "against": "Proti sobě",
+      "together": "Spolu",
+      "none": "Zatím jste spolu nehráli žádný zápas."
+    },
+    "partners": {
+      "title": "Obvyklí spoluhráči",
+      "tournaments": "Turnaje: {count}"
+    },
+    "results": {
+      "winner": "Vítěz",
+      "runner_up": "2. místo",
+      "third": "3. místo",
+      "quarter": "Čtvrtfinále",
+      "round_of_16": "Osmifinále",
+      "ranked": "{place}. místo",
+      "pool": "{place}. ve skupině",
+      "poolFirst": "1. ve skupině",
+      "ongoing": "Probíhá",
+      "none": "Bez umístění"
     }
   }
 }

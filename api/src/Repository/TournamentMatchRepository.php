@@ -65,6 +65,33 @@ final class TournamentMatchRepository extends ServiceEntityRepository
     }
 
     /**
+     * Finished matches between real teams, in playing order.
+     *
+     * @return list<TournamentMatch>
+     */
+    public function findPlayed(Tournament $tournament): array
+    {
+        /** @var list<TournamentMatch> $matches */
+        $matches = $this->createQueryBuilder('match')
+            ->innerJoin('match.day', 'day')
+            ->addSelect('day')
+            ->innerJoin('day.stage', 'stage')
+            ->addSelect('stage')
+            ->andWhere('match.tournament = :tournament')
+            ->andWhere('match.fictional = false')
+            ->andWhere('match.status = :status')
+            ->setParameter('tournament', $tournament)
+            ->setParameter('status', TournamentMatchStatus::FINISHED)
+            ->orderBy('stage.position', 'ASC')
+            ->addOrderBy('day.number', 'ASC')
+            ->addOrderBy('match.id', 'ASC')
+            ->getQuery()
+            ->getResult();
+
+        return $matches;
+    }
+
+    /**
      * @return list<TournamentMatch>
      */
     public function findScoredChampionshipMatches(Tournament $tournament): array

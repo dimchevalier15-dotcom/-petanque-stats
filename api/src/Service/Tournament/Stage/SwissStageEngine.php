@@ -7,6 +7,8 @@ namespace App\Service\Tournament\Stage;
 use App\Dto\Response\TournamentRankingResponse;
 use App\Entity\TournamentDay;
 use App\Entity\TournamentStage;
+use App\Enum\SwissTieBreak;
+use App\Enum\TournamentPlayoffRound;
 use App\Enum\TournamentSystem;
 use App\Repository\TournamentMatchRepository;
 use App\Service\Tournament\SwissPairing;
@@ -40,12 +42,14 @@ final class SwissStageEngine implements StageEngine
     {
         $days = $this->writer->days($stage);
         $this->writer->assertCurrentRoundScored($stage);
-        $rounds = $stage->intSetting('rounds');
-        if (count($days) >= $rounds) {
-            throw new TournamentRuleException('tournament_complete', 'Every Swiss round is already generated.', 422);
+        $swissDays = $this->swissDays($days);
+        if (count($swissDays) >= $stage->intSetting('rounds')) {
+            $this->generateTieBreak($stage, count($days) + 1);
+
+            return;
         }
         $teamIds = $this->roster->seededIds($stage);
-        [$wins, $byeCounts, $blocked] = $this->state($days);
+        [$wins, $byeCounts, $blocked] = $this->state($swissDays);
         $plan = $this->pairing->plan($teamIds, $wins, $byeCounts, $blocked, $teamIds);
         $this->writer->persist(
             $stage,
@@ -61,7 +65,7 @@ final class SwissStageEngine implements StageEngine
     public function isComplete(TournamentStage $stage): bool
     {
         $days = $this->writer->days($stage);
-        if (count($days) < $stage->intSetting('rounds')) {
+        if (count($this->swissDays($days)) < $stage->intSetting('rounds')) {
             return false;
         }
         foreach ($days as $day) {
@@ -70,12 +74,12 @@ final class SwissStageEngine implements StageEngine
             }
         }
 
-        return true;
+        return $this->standings($stage)['contenders'] === [];
     }
 
     public function ranking(TournamentStage $stage): TournamentRankingResponse
     {
-        $rows = $this->rows($stage);
+        ['rows' => $rows, 'contenders' => $contenders] = $this->standings($stage);
         $qualifiers = $stage->intSetting('qualifiers');
         $mapped = [];
         foreach ($rows as $index => $row) {
@@ -84,22 +88,24 @@ final class SwissStageEngine implements StageEngine
                 'wins' => $row['wins'],
                 'losses' => $row['losses'],
                 'played' => $row['played'],
+                'pointsFor' => $row['pointsFor'],
+                'pointsAgainst' => $row['pointsAgainst'],
+                'buchholz' => $this->tieBreak($stage) === SwissTieBreak::BUCHHOLZ ? $row['buchholz'] : null,
+                'fineBuchholz' => $this->tieBreak($stage) === SwissTieBreak::BUCHHOLZ ? $row['fineBuchholz'] : null,
                 'qualified' => $qualifiers > 0 && $index < $qualifiers,
             ];
         }
-        $tied = $qualifiers > 0 && $this->standing->cutoffTied($rows, $qualifiers);
-
-        return $this->rankingFactory->build($stage, $mapped, $tied);
+        return $this->rankingFactory->build($stage, $mapped, $contenders !== []);
     }
 
     public function qualified(TournamentStage $stage): array
     {
-        $rows = $this->rows($stage);
+        ['rows' => $rows, 'contenders' => $contenders] = $this->standings($stage);
         $qualifiers = $stage->intSetting('qualifiers');
         if ($qualifiers < 1) {
             $qualifiers = count($rows);
         }
-        if ($this->standing->cutoffTied($rows, $qualifiers)) {
+        if ($contenders !== []) {
             throw new TournamentRuleException('tie_unresolved', 'The last qualifying place is tied. Nothing was generated.', 422);
         }
         $qualified = [];
@@ -110,14 +116,65 @@ final class SwissStageEngine implements StageEngine
         return $qualified;
     }
 
+    private function generateTieBreak(TournamentStage $stage, int $number): void
+    {
+        ['contenders' => $contenders, 'places' => $places] = $this->standings($stage);
+        if ($contenders === []) {
+            throw new TournamentRuleException('tournament_complete', 'Every Swiss round is already generated.', 422);
+        }
+        $round = $this->standing->tieBreakRound($contenders, $places);
+        $this->writer->persist(
+            $stage,
+            $this->roster->teams($stage),
+            $number,
+            $round['pairs'],
+            exemptTeamIds: $round['waiting'],
+            bracketKey: 'swiss-tiebreak',
+            round: TournamentPlayoffRound::TIEBREAK,
+        );
+    }
+
     /**
-     * @return list<array{teamId: int, wins: int, played: int, losses: int}>
+     * @return array{rows: list<array{teamId: int, wins: int, played: int, losses: int, pointsFor: int, pointsAgainst: int, buchholz: int, fineBuchholz: int}>, contenders: list<int>, places: int}
+     */
+    private function standings(TournamentStage $stage): array
+    {
+        $losersByRound = [];
+        foreach ($this->writer->days($stage) as $day) {
+            if ($day->getPlayoffRound() !== TournamentPlayoffRound::TIEBREAK) {
+                continue;
+            }
+            $losers = [];
+            foreach ($this->matches->findForDay($day) as $match) {
+                $winner = $match->winnerTeam();
+                if ($winner !== null) {
+                    $loser = $winner->getId() === $match->getTeam1()?->getId() ? $match->getTeam2() : $match->getTeam1();
+                    $losers[] = (int) $loser?->getId();
+                }
+            }
+            $losersByRound[] = $losers;
+        }
+
+        return $this->standing->settle($this->rows($stage), $stage->intSetting('qualifiers'), $this->tieBreak($stage), $losersByRound);
+    }
+
+    /**
+     * @param list<TournamentDay> $days
+     * @return list<TournamentDay> the Swiss rounds, without the tie-break matches
+     */
+    private function swissDays(array $days): array
+    {
+        return array_values(array_filter($days, static fn (TournamentDay $day): bool => $day->getPlayoffRound() !== TournamentPlayoffRound::TIEBREAK));
+    }
+
+    /**
+     * @return list<array{teamId: int, wins: int, played: int, losses: int, pointsFor: int, pointsAgainst: int, buchholz: int, fineBuchholz: int}>
      */
     private function rows(TournamentStage $stage): array
     {
         $matches = [];
         $byes = [];
-        foreach ($this->writer->days($stage) as $day) {
+        foreach ($this->swissDays($this->writer->days($stage)) as $day) {
             foreach ($day->getByeTeamIds() as $teamId) {
                 $byes[] = $teamId;
             }
@@ -134,7 +191,13 @@ final class SwissStageEngine implements StageEngine
             }
         }
 
-        return $this->standing->rank($this->roster->seededIds($stage), $matches, $byes);
+        return $this->standing->rank($this->roster->seededIds($stage), $matches, $byes, $this->tieBreak($stage));
+    }
+
+    /** Stages created before the choice existed fall back to Buchholz. */
+    private function tieBreak(TournamentStage $stage): SwissTieBreak
+    {
+        return SwissTieBreak::tryFrom((string) ($stage->getSettings()['tieBreak'] ?? '')) ?? SwissTieBreak::BUCHHOLZ;
     }
 
     /**
