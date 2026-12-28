@@ -15,6 +15,8 @@ final class TournamentSummaryResponse
         public ?string $startsAt,
         public ?string $endsAt,
         public string $createdAt,
+        public bool $viewerIsAdmin = false,
+        public ?bool $viewerParticipationCounted = null,
     ) {
     }
 }

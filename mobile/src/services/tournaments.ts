@@ -25,6 +25,8 @@ function toSummary(dto: TournamentSummaryResponse): TournamentSummary {
 		startsAt: dto.startsAt,
 		endsAt: dto.endsAt,
 		createdAt: dto.createdAt ?? "",
+		viewerIsAdmin: dto.viewerIsAdmin === true,
+		viewerParticipationCounted: dto.viewerParticipationCounted ?? null,
 	};
 }
 

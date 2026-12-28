@@ -2317,6 +2317,15 @@
     "createdOn": "Vytvořeno {date}",
     "retry": "Zkusit znovu",
     "emptyHint": "Vytvořte svůj první turnaj nebo požádejte pořadatele, aby vás přidal.",
+    "list": {
+      "subtitleExcluded": "Turnaje, které jste skryli ze seznamu",
+      "emptyExcluded": "Žádné skryté turnaje",
+      "emptyExcludedHint": "Turnaje, u kterých jste uvedli, že jste nehráli, se zobrazí zde.",
+      "actions": {
+        "menu": "Akce",
+        "showAll": "Všechny mé turnaje"
+      }
+    },
     "formatLabel": "Mistrovství jedné nohy. 8 nejlepších se kvalifikuje do play-off.",
     "createFlow": {
       "progress": "Krok {current} z {total}",
@@ -2440,7 +2449,8 @@
     "tabs": {
       "matches": "Zápasy",
       "ranking": "Pořadí",
-      "admin": "Admin"
+      "admin": "Admin",
+      "details": "Podrobnosti"
     },
     "registration": {
       "label": "Zápis do výsledků",

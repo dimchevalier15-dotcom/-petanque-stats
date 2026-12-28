@@ -2289,6 +2289,15 @@
     "createdOn": "Created {date}",
     "retry": "Retry",
     "emptyHint": "Create your first tournament or ask an organiser to add you.",
+    "list": {
+      "subtitleExcluded": "Tournaments you removed from your list",
+      "emptyExcluded": "No hidden tournaments",
+      "emptyExcludedHint": "Tournaments you marked as not played appear here.",
+      "actions": {
+        "menu": "Actions",
+        "showAll": "All my tournaments"
+      }
+    },
     "formatLabel": "Single-leg championship. The top 8 qualify for the play-offs.",
     "createFlow": {
       "progress": "Step {current} of {total}",
@@ -2412,7 +2421,8 @@
     "tabs": {
       "matches": "Matches",
       "ranking": "Standings",
-      "admin": "Admin"
+      "admin": "Admin",
+      "details": "Details"
     },
     "registration": {
       "label": "Record registration",

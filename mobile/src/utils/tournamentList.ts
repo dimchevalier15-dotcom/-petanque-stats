@@ -1,8 +1,30 @@
 import type { TournamentSummary } from "../models/TournamentSummary";
 
+export type TournamentListFilterMode = "default" | "excluded";
+
 export interface TournamentListSection {
 	status: TournamentSummary["status"];
 	tournaments: TournamentSummary[];
+}
+
+/** Player-only membership with participation denied; admins always stay visible. */
+export function tournamentHiddenFromList(tournament: TournamentSummary): boolean {
+	if (tournament.viewerIsAdmin) {
+		return false;
+	}
+
+	return tournament.viewerParticipationCounted === false;
+}
+
+export function filterTournamentsForList(
+	tournaments: TournamentSummary[],
+	mode: TournamentListFilterMode,
+): TournamentSummary[] {
+	if (mode === "excluded") {
+		return tournaments.filter(tournamentHiddenFromList);
+	}
+
+	return tournaments.filter((tournament) => !tournamentHiddenFromList(tournament));
 }
 
 export function tournamentListDate(tournament: TournamentSummary): string {

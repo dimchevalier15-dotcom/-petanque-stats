@@ -49,7 +49,7 @@ final class TournamentCatalogService
     {
         $summaries = [];
         foreach ($this->tournaments->findForUser($user) as $tournament) {
-            $summaries[] = $this->views->summary($tournament);
+            $summaries[] = $this->views->summary($tournament, $user);
         }
 
         return $summaries;

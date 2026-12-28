@@ -2317,6 +2317,15 @@
     "createdOn": "Erstellt am {date}",
     "retry": "Erneut versuchen",
     "emptyHint": "Erstellen Sie Ihr erstes Turnier oder bitten Sie einen Veranstalter, Sie hinzuzufügen.",
+    "list": {
+      "subtitleExcluded": "Turniere, die Sie aus Ihrer Liste ausgeblendet haben",
+      "emptyExcluded": "Keine ausgeblendeten Turniere",
+      "emptyExcludedHint": "Turniere, die Sie als nicht gespielt markiert haben, erscheinen hier.",
+      "actions": {
+        "menu": "Aktionen",
+        "showAll": "Alle meine Turniere"
+      }
+    },
     "formatLabel": "Meisterschaft im Einzelspiel. Die besten 8 qualifizieren sich für die Play-offs.",
     "createFlow": {
       "progress": "Schritt {current} von {total}",
@@ -2440,7 +2449,8 @@
     "tabs": {
       "matches": "Streichhölzer",
       "ranking": "Rangliste",
-      "admin": "Admin"
+      "admin": "Admin",
+      "details": "Details"
     },
     "registration": {
       "label": "Erfassung in den Bilanzen",

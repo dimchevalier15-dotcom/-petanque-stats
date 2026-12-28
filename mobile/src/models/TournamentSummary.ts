@@ -7,4 +7,6 @@ export interface TournamentSummary {
 	startsAt: string | null;
 	endsAt: string | null;
 	createdAt: string;
+	viewerIsAdmin: boolean;
+	viewerParticipationCounted: boolean | null;
 }

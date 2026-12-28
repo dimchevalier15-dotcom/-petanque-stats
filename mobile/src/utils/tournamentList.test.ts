@@ -3,7 +3,12 @@
  */
 import { describe, expect, it } from "vitest";
 import type { TournamentSummary } from "../models/TournamentSummary";
-import { groupTournamentsForList, tournamentListDate } from "./tournamentList";
+import {
+	filterTournamentsForList,
+	groupTournamentsForList,
+	tournamentHiddenFromList,
+	tournamentListDate,
+} from "./tournamentList";
 
 function tournament(
 	overrides: Partial<TournamentSummary> & Pick<TournamentSummary, "id">,
@@ -16,6 +21,8 @@ function tournament(
 		startsAt: null,
 		endsAt: null,
 		createdAt: "2026-01-01T00:00:00+00:00",
+		viewerIsAdmin: false,
+		viewerParticipationCounted: true,
 		...overrides,
 	};
 }
@@ -49,6 +56,42 @@ describe("tournamentListDate", () => {
 				}),
 			),
 		).toBe("2026-01-01T00:00:00+00:00");
+	});
+});
+
+describe("tournamentHiddenFromList", () => {
+	it("hides only when the player refused participation and is not an admin", () => {
+		expect(
+			tournamentHiddenFromList(
+				tournament({ id: 1, viewerParticipationCounted: false }),
+			),
+		).toBe(true);
+		expect(
+			tournamentHiddenFromList(
+				tournament({
+					id: 2,
+					viewerIsAdmin: true,
+					viewerParticipationCounted: false,
+				}),
+			),
+		).toBe(false);
+		expect(
+			tournamentHiddenFromList(
+				tournament({ id: 3, viewerParticipationCounted: true }),
+			),
+		).toBe(false);
+	});
+});
+
+describe("filterTournamentsForList", () => {
+	it("switches between the default list and excluded-only", () => {
+		const items = [
+			tournament({ id: 1, viewerParticipationCounted: true }),
+			tournament({ id: 2, viewerParticipationCounted: false }),
+		];
+
+		expect(filterTournamentsForList(items, "default").map((item) => item.id)).toEqual([1]);
+		expect(filterTournamentsForList(items, "excluded").map((item) => item.id)).toEqual([2]);
 	});
 });
 

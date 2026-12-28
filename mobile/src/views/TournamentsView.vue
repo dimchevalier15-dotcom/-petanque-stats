@@ -1,6 +1,24 @@
 <template>
   <AppPage>
-    <PageHeader :title="t('tournaments.title')" :subtitle="t('tournaments.subtitle')" :show-back="false" />
+    <PageHeader
+      :title="t('tournaments.title')"
+      :subtitle="pageSubtitle"
+      :show-back="false"
+    >
+      <template #actions>
+        <Button
+          v-if="hasHiddenTournaments || showExcludedOnly"
+          icon="pi pi-ellipsis-v"
+          rounded
+          text
+          class="list-menu-btn"
+          :aria-label="t('tournaments.list.actions.menu')"
+          data-cy="tournament-list-actions"
+          @click="toggleListMenu"
+        />
+      </template>
+    </PageHeader>
+    <Menu ref="listMenu" :model="listMenuItems" popup />
 
     <Button
       class="w-full"
@@ -20,10 +38,10 @@
     </template>
 
     <EmptyState
-      v-else-if="tournaments.length === 0"
+      v-else-if="visibleTournaments.length === 0"
       icon="pi pi-trophy"
-      :title="t('tournaments.empty')"
-      :hint="t('tournaments.emptyHint')"
+      :title="emptyTitle"
+      :hint="emptyHint"
     />
 
     <div v-else class="tournament-sections">
@@ -66,8 +84,10 @@
 
 <script setup lang="ts">
 import Button from "primevue/button";
+import Menu from "primevue/menu";
 import Message from "primevue/message";
 import Skeleton from "primevue/skeleton";
+import type { MenuItem } from "primevue/menuitem";
 import { computed, onMounted, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRouter } from "vue-router";
@@ -77,7 +97,11 @@ import PageHeader from "../components/layout/PageHeader.vue";
 import type { TournamentSummary } from "../models/TournamentSummary";
 import { tournamentsService } from "../services/tournaments";
 import { tournamentErrorMessage } from "../utils/tournamentError";
-import { groupTournamentsForList } from "../utils/tournamentList";
+import {
+	filterTournamentsForList,
+	groupTournamentsForList,
+	tournamentHiddenFromList,
+} from "../utils/tournamentList";
 
 const sectionLabels: Record<TournamentSummary["status"], string> = {
 	in_progress: "tournaments.sections.inProgress",
@@ -96,15 +120,55 @@ const router = useRouter();
 const tournaments = ref<TournamentSummary[]>([]);
 const loading = ref(true);
 const error = ref("");
-const sections = computed(() => groupTournamentsForList(tournaments.value));
+const showExcludedOnly = ref(false);
+const listMenu = ref<InstanceType<typeof Menu> | null>(null);
+const hasHiddenTournaments = computed(() =>
+	tournaments.value.some(tournamentHiddenFromList),
+);
+const visibleTournaments = computed(() =>
+	filterTournamentsForList(
+		tournaments.value,
+		showExcludedOnly.value ? "excluded" : "default",
+	),
+);
+const sections = computed(() => groupTournamentsForList(visibleTournaments.value));
+const pageSubtitle = computed(() =>
+	showExcludedOnly.value
+		? t("tournaments.list.subtitleExcluded")
+		: t("tournaments.subtitle"),
+);
+const emptyTitle = computed(() =>
+	showExcludedOnly.value ? t("tournaments.list.emptyExcluded") : t("tournaments.empty"),
+);
+const emptyHint = computed(() =>
+	showExcludedOnly.value ? t("tournaments.list.emptyExcludedHint") : t("tournaments.emptyHint"),
+);
+const listMenuItems = computed<MenuItem[]>(() => [
+	{
+		label: showExcludedOnly.value
+			? t("tournaments.list.actions.showAll")
+			: t("playerRecord.filters.showRefused"),
+		icon: showExcludedOnly.value ? "pi pi-list" : "pi pi-eye-slash",
+		command: () => {
+			showExcludedOnly.value = !showExcludedOnly.value;
+		},
+	},
+]);
 
 onMounted(load);
+
+function toggleListMenu(event: Event): void {
+	listMenu.value?.toggle(event);
+}
 
 async function load(): Promise<void> {
 	loading.value = true;
 	error.value = "";
 	try {
 		tournaments.value = await tournamentsService.list();
+		if (showExcludedOnly.value && !tournaments.value.some(tournamentHiddenFromList)) {
+			showExcludedOnly.value = false;
+		}
 	} catch (caught) {
 		error.value = tournamentErrorMessage(caught, t, te);
 	} finally {
@@ -284,5 +348,9 @@ function dateLabel(tournament: TournamentSummary): string {
 .tournament-chevron {
   flex: none;
   color: var(--app-text-subtle);
+}
+
+.list-menu-btn {
+  color: var(--app-header-text);
 }
 </style>

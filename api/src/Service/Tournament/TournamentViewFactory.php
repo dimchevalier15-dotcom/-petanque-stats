@@ -58,9 +58,15 @@ final class TournamentViewFactory
     ) {
     }
 
-    public function summary(Tournament $tournament): TournamentSummaryResponse
+    public function summary(Tournament $tournament, ?User $user = null): TournamentSummaryResponse
     {
         $first = $this->stages->first($tournament);
+        $viewerIsAdmin = false;
+        $viewerParticipationCounted = null;
+        if ($user instanceof User) {
+            $viewerIsAdmin = $this->context->viewerIsAdmin($user, $tournament);
+            $viewerParticipationCounted = $this->participation->countedForUser($tournament, $user);
+        }
 
         return new TournamentSummaryResponse(
             (int) $tournament->getId(),
@@ -71,6 +77,8 @@ final class TournamentViewFactory
             $tournament->getStartsAt()?->format('Y-m-d'),
             $tournament->getEndsAt()?->format('Y-m-d'),
             $tournament->getCreatedAt()->format(DATE_ATOM),
+            $viewerIsAdmin,
+            $viewerParticipationCounted,
         );
     }
 

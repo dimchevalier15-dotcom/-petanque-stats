@@ -2314,6 +2314,15 @@
     "createdOn": "Créé le {date}",
     "retry": "Réessayer",
     "emptyHint": "Créez votre premier tournoi ou demandez à un organisateur de vous inscrire.",
+    "list": {
+      "subtitleExcluded": "Tournois que vous avez exclus de votre liste",
+      "emptyExcluded": "Aucun tournoi masqué",
+      "emptyExcludedHint": "Les tournois pour lesquels vous avez indiqué « Je n'ai pas joué » apparaissent ici.",
+      "actions": {
+        "menu": "Actions",
+        "showAll": "Tous mes tournois"
+      }
+    },
     "formatLabel": "Championnat aller simple, les 8 premiers se qualifient pour les play-offs.",
     "createFlow": {
       "progress": "Étape {current} sur {total}",
@@ -2437,7 +2446,8 @@
     "tabs": {
       "matches": "Matchs",
       "ranking": "Classement",
-      "admin": "Admin"
+      "admin": "Admin",
+      "details": "Détails"
     },
     "registration": {
       "label": "Enregistrement dans les palmarès",

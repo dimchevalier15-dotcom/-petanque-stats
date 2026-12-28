@@ -191,7 +191,13 @@ final class PlayerTournamentRecordHttpTest extends WebDatabaseTestCase
         self::assertSame(200, $this->client->getResponse()->getStatusCode(), (string) $this->client->getResponse()->getContent());
         self::assertFalse($updated['viewerParticipationCounted']);
 
+        $listed = $this->findListedTournament($id);
+        self::assertFalse($listed['viewerIsAdmin']);
+        self::assertFalse($listed['viewerParticipationCounted']);
+
         $this->token = $adminToken;
+        $adminListed = $this->findListedTournament($id);
+        self::assertTrue($adminListed['viewerIsAdmin']);
         $entry = $this->entry($players[0], $id);
         self::assertFalse($entry['participationCounted']);
         self::assertFalse($entry['countsInStats']);
@@ -204,6 +210,7 @@ final class PlayerTournamentRecordHttpTest extends WebDatabaseTestCase
         $restored = $this->call('PUT', '/api/tournaments/'.$id.'/participation', ['counted' => true]);
         self::assertSame(200, $this->client->getResponse()->getStatusCode(), (string) $this->client->getResponse()->getContent());
         self::assertTrue($restored['viewerParticipationCounted']);
+        self::assertTrue($this->findListedTournament($id)['viewerParticipationCounted']);
         $this->token = $adminToken;
         self::assertTrue($this->entry($players[0], $id)['countsInStats']);
     }
@@ -382,6 +389,21 @@ final class PlayerTournamentRecordHttpTest extends WebDatabaseTestCase
         self::assertSame(200, $this->client->getResponse()->getStatusCode(), (string) $this->client->getResponse()->getContent());
 
         return $id;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function findListedTournament(int $tournamentId): array
+    {
+        $list = $this->call('GET', '/api/tournaments');
+        self::assertSame(200, $this->client->getResponse()->getStatusCode(), (string) $this->client->getResponse()->getContent());
+        foreach ($list as $row) {
+            if ($row['id'] === $tournamentId) {
+                return $row;
+            }
+        }
+        self::fail('The tournament is missing from the list.');
     }
 
     /**

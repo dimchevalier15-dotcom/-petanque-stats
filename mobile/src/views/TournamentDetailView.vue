@@ -6,13 +6,6 @@
     <Message v-if="error" severity="error">{{ error }}</Message>
 
     <template v-if="detail">
-      <TournamentOverview
-        :format="detail.format"
-        :description="detail.description"
-        :rules="detail.rules"
-        :stages="detail.stages"
-        :country-name="detail.country?.name ?? null"
-      />
       <p v-if="detail.viewerParticipationCounted !== null" class="participation">
         <template v-if="detail.viewerParticipationCounted">
           <button type="button" class="participation-link" :disabled="participationBusy" data-cy="tournament-not-played" @click="setParticipation(false)">
@@ -77,6 +70,14 @@
         @show-matches="tab = 'matches'"
         @failed="error = $event"
       />
+      <TournamentOverview
+        v-else-if="tab === 'details'"
+        :format="detail.format"
+        :description="detail.description"
+        :rules="detail.rules"
+        :stages="detail.stages"
+        :country-name="detail.country?.name ?? null"
+      />
     </template>
   </AppPage>
 </template>
@@ -136,6 +137,7 @@ const tabs = computed(() => {
 	if (detail.value?.viewerIsAdmin) {
 		items.push({ label: t("tournaments.tabs.admin"), value: "admin" });
 	}
+	items.push({ label: t("tournaments.tabs.details"), value: "details" });
 	return items;
 });
 
