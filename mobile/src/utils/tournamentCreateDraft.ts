@@ -49,6 +49,7 @@ export function emptyTournamentCreateDraft(): TournamentCreateDraft {
 			endsAt: "",
 			rules: "",
 			registration: DEFAULT_TOURNAMENT_REGISTRATION,
+			countryId: null,
 			teams: [],
 		},
 		0,
@@ -185,6 +186,7 @@ export function tournamentCreatePayload(
 		})),
 		rules: trimToNull(draft.rules),
 		registration: draft.registration,
+		countryId: draft.countryId ?? 0,
 	};
 }
 
@@ -238,6 +240,9 @@ function validateGeneral(
 	}
 	if (draft.admins.length < 1) {
 		return "admins";
+	}
+	if (draft.countryId === null) {
+		return "country";
 	}
 	if (draft.startsAt && draft.endsAt && draft.endsAt < draft.startsAt) {
 		return "dates";

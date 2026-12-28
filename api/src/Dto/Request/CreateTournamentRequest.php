@@ -68,4 +68,8 @@ final class CreateTournamentRequest
 
     #[Assert\Choice(choices: ['unrecorded', 'unofficial', 'official'])]
     public string $registration = 'unofficial';
+
+    #[Assert\NotNull]
+    #[Assert\Positive]
+    public int $countryId = 0;
 }

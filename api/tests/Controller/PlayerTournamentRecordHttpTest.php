@@ -223,6 +223,7 @@ final class PlayerTournamentRecordHttpTest extends WebDatabaseTestCase
             'numberOfLanes' => 4,
             'excludedLaneNumbers' => [],
             'stages' => [['system' => 'super_melee', 'settings' => ['teamSize' => 2, 'rounds' => 3]]],
+            'countryId' => $this->anyCountryId(),
         ])['id'];
         foreach ($players as $playerId) {
             $this->call('POST', '/api/tournaments/'.$id.'/melee-players', ['playerId' => $playerId]);
@@ -267,6 +268,7 @@ final class PlayerTournamentRecordHttpTest extends WebDatabaseTestCase
             'numberOfLanes' => 4,
             'excludedLaneNumbers' => [],
             'stages' => [['system' => 'super_melee', 'settings' => ['teamSize' => 2, 'rounds' => 3]]],
+            'countryId' => $this->anyCountryId(),
         ])['id'];
         foreach ($players as $playerId) {
             $this->call('POST', '/api/tournaments/'.$id.'/melee-players', ['playerId' => $playerId]);
@@ -336,6 +338,7 @@ final class PlayerTournamentRecordHttpTest extends WebDatabaseTestCase
             'numberOfLanes' => 8,
             'excludedLaneNumbers' => [],
             'stages' => $stages,
+            'countryId' => $this->anyCountryId(),
         ]);
         self::assertSame(201, $this->client->getResponse()->getStatusCode(), (string) $this->client->getResponse()->getContent());
         $id = (int) $this->payload()['id'];

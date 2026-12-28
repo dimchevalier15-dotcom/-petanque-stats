@@ -2304,6 +2304,9 @@
     "title": "Turnaje",
     "subtitle": "Turnaje, do kterých patříte",
     "create": "Vytvořte turnaj",
+    "placeholders": {
+      "country": "Vyberte zemi"
+    },
     "empty": "Zatím nejste členem žádného turnaje.",
     "loading": "Načítání…",
     "formatLabel": "Mistrovství jedné nohy. 8 nejlepších se kvalifikuje do play-off.",
@@ -2364,6 +2367,7 @@
         "description": "Popis nesmí přesáhnout 2000 znaků.",
         "players": "Počet hráčů v týmu musí být od 1 do 10 a maximum musí být alespoň rovno minimu.",
         "admins": "Přidejte alespoň jednoho správce.",
+        "country": "Vyberte zemi turnaje.",
         "dates": "Datum konce musí být ve stejný den nebo po datu začátku.",
         "points": "Body za výhru musí být od 0 do 20.",
         "swissRounds": "Zadejte počet švýcarských kol od 1 do 20.",
@@ -2444,6 +2448,7 @@
     "fields": {
       "name": "Jméno",
       "description": "Popis",
+      "country": "Země",
       "admins": "Správci",
       "adminSearch": "Vyhledejte e-mail",
       "minPlayers": "Minimální počet hráčů",
@@ -2662,6 +2667,7 @@
       "playoff_already_generated": "Play-off je již vygenerováno.",
       "unknown_team": "Tento tým do turnaje nepatří.",
       "invalid_settings": "Nastavení turnaje není platné.",
+      "country_not_found": "Tato země nebyla nalezena.",
       "invalid_format": "Tento formát turnaje není známý.",
       "invalid_swiss_rounds": "Zadejte počet švýcarských kol od 1 do 20.",
       "invalid_tie_break": "Neznámé rozhodovací kritérium.",

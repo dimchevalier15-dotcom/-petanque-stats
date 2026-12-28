@@ -16,6 +16,7 @@
         :description="detail.description"
         :rules="detail.rules"
         :stages="detail.stages"
+        :country-name="detail.country?.name ?? null"
       />
       <div v-if="tabs.length > 1" class="type-picker" :style="{ '--tab-count': String(tabs.length) }">
         <SelectButton v-model="tab" :options="tabs" option-label="label" option-value="value" />

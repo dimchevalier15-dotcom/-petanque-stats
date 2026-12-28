@@ -21,4 +21,5 @@ export interface CreateTournamentRequest {
 	stages: CreateTournamentStageRequest[];
 	rules: string | null;
 	registration: TournamentRegistration;
+	countryId: number;
 }

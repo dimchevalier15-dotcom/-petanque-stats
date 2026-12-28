@@ -14,6 +14,8 @@ export function beginTournamentWizard(): void {
 
 export function fillTournamentGeneralStep(name: string): void {
   cy.get('[data-cy="tournament-create-name"]').type(name)
+  cy.get('[data-cy="tournament-create-country"]').click()
+  cy.get('.p-select-option, .p-dropdown-item').first().click()
   cy.get('[data-cy="tournament-create-next"]').click()
 }
 

@@ -2276,6 +2276,9 @@
     "title": "Tournaments",
     "subtitle": "Tournaments you belong to",
     "create": "Create a tournament",
+    "placeholders": {
+      "country": "Choose a country"
+    },
     "empty": "You are not a member of any tournament yet.",
     "loading": "Loading…",
     "formatLabel": "Single-leg championship. The top 8 qualify for the play-offs.",
@@ -2336,6 +2339,7 @@
         "description": "The description cannot exceed 2000 characters.",
         "players": "Players per team must be between 1 and 10, and the maximum must be at least the minimum.",
         "admins": "Add at least one administrator.",
+        "country": "Choose the tournament country.",
         "dates": "The end date must be on or after the start date.",
         "points": "Win points must be between 0 and 20.",
         "swissRounds": "Enter a number of Swiss rounds between 1 and 20.",
@@ -2416,6 +2420,7 @@
     "fields": {
       "name": "Name",
       "description": "Description",
+      "country": "Country",
       "admins": "Administrators",
       "adminSearch": "Search an email",
       "minPlayers": "Minimum players",
@@ -2634,6 +2639,7 @@
       "playoff_already_generated": "The play-offs are already generated.",
       "unknown_team": "This team does not belong to the tournament.",
       "invalid_settings": "The tournament settings are not valid.",
+      "country_not_found": "This country was not found.",
       "invalid_format": "This tournament format is not recognised.",
       "invalid_swiss_rounds": "Enter a number of Swiss rounds between 1 and 20.",
       "invalid_tie_break": "Unknown tie-break.",

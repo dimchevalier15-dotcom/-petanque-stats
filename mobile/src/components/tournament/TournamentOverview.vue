@@ -1,6 +1,7 @@
 <template>
   <section class="overview app-card">
     <p class="format">{{ formatName }}</p>
+    <p v-if="countryName" class="text">{{ countryName }}</p>
     <p v-for="stage in stages ?? []" :key="stage.id" class="text">
       {{ t('tournaments.createFlow.stageChoice', { number: stage.position }) }} :
       {{ stageName(stage.system) }}
@@ -22,6 +23,7 @@ const props = defineProps<{
 	description: string | null;
 	rules: string | null;
 	stages?: { id: number; position: number; system: string }[];
+	countryName?: string | null;
 }>();
 
 const { t, te } = useI18n();

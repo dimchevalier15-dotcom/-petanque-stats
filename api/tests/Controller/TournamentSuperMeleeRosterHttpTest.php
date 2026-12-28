@@ -39,6 +39,7 @@ final class TournamentSuperMeleeRosterHttpTest extends WebDatabaseTestCase
             'numberOfLanes' => 4,
             'excludedLaneNumbers' => [],
             'stages' => [['system' => 'super_melee', 'settings' => ['teamSize' => 2, 'rounds' => 3]]],
+            'countryId' => $this->anyCountryId(),
         ]);
         self::assertSame(201, $client->getResponse()->getStatusCode(), (string) $client->getResponse()->getContent());
         $tournamentId = $this->payload($client)['id'];
@@ -172,6 +173,7 @@ final class TournamentSuperMeleeRosterHttpTest extends WebDatabaseTestCase
                 ['system' => 'melee', 'settings' => ['teamSize' => 2]],
                 ['system' => 'swiss', 'settings' => ['rounds' => 2, 'qualifiers' => 2]],
             ],
+            'countryId' => $this->anyCountryId(),
         ]);
         self::assertSame(201, $client->getResponse()->getStatusCode(), (string) $client->getResponse()->getContent());
         $tournamentId = $this->payload($client)['id'];

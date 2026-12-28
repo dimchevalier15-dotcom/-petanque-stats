@@ -58,6 +58,7 @@ final class TournamentHttpTest extends WebDatabaseTestCase
         self::assertSame(201, $client->getResponse()->getStatusCode(), (string) $client->getResponse()->getContent());
         $created = $this->payload($client);
         self::assertSame('Coupe club', $created['name']);
+        self::assertSame($this->anyCountryId(), $created['country']['id']);
         self::assertSame('swiss', $created['format']);
         self::assertCount(2, $created['stages']);
         $tournamentId = $created['id'];
@@ -263,6 +264,7 @@ final class TournamentHttpTest extends WebDatabaseTestCase
                 ],
                 ['system' => 'knockout', 'settings' => ['thirdPlaceMatch' => false]],
             ],
+            'countryId' => $this->anyCountryId(),
         ];
 
         $this->json($client, 'POST', '/api/tournaments', $this->token($admin), $payload);
@@ -294,6 +296,19 @@ final class TournamentHttpTest extends WebDatabaseTestCase
         self::assertSame(422, $client->getResponse()->getStatusCode());
     }
 
+    public function testCreateRejectsAnUnknownCountry(): void
+    {
+        $client = $this->createDatabaseClient();
+        $suffix = $this->suffix();
+        $admin = $this->user('country-'.$suffix, UserRole::SIMPLE_PLAYER);
+        $this->em()->flush();
+        $payload = $this->settings([$admin->getId()]);
+        $payload['countryId'] = 999999999;
+        $this->json($client, 'POST', '/api/tournaments', $this->token($admin), $payload);
+        self::assertSame(422, $client->getResponse()->getStatusCode());
+        self::assertSame('country_not_found', $this->payload($client)['error']);
+    }
+
     /**
      * @param list<int> $administratorIds
      * @return array<string, mixed>
@@ -315,6 +330,7 @@ final class TournamentHttpTest extends WebDatabaseTestCase
                 ['system' => 'swiss', 'settings' => ['rounds' => 2, 'qualifiers' => 2]],
                 ['system' => 'knockout', 'settings' => []],
             ],
+            'countryId' => $this->anyCountryId(),
         ];
     }
 

@@ -13,6 +13,7 @@ use App\Dto\Response\TournamentStageResponse;
 use App\Dto\Response\TournamentSummaryResponse;
 use App\Dto\Response\TournamentTeamPlayerResponse;
 use App\Dto\Response\TournamentTeamResponse;
+use App\Dto\Response\CountryItem;
 use App\Dto\Response\TournamentRankingResponse;
 use App\Entity\Player;
 use App\Entity\Tournament;
@@ -32,6 +33,7 @@ use App\Repository\TournamentMemberRepository;
 use App\Repository\TournamentStageRepository;
 use App\Repository\TournamentTeamPlayerRepository;
 use App\Repository\TournamentTeamRepository;
+use App\Service\CountryService;
 use App\Service\Tournament\Stage\StageOrchestrator;
 
 final class TournamentViewFactory
@@ -51,6 +53,7 @@ final class TournamentViewFactory
         private TournamentStageRepository $stages,
         private StageOrchestrator $orchestrator,
         private TournamentParticipationService $participation,
+        private CountryService $countries,
     ) {
     }
 
@@ -132,7 +135,15 @@ final class TournamentViewFactory
             $this->meleePlayerResponses($tournament),
             $tournament->getRegistration()->value,
             $viewerParticipationCounted,
+            $this->countryItem($tournament),
         );
+    }
+
+    private function countryItem(Tournament $tournament): ?CountryItem
+    {
+        $country = $tournament->getCountry();
+
+        return $country === null ? null : $this->countries->toItem($country);
     }
 
     public function day(TournamentDay $day, ?int $viewerTeamId, bool $viewerIsAdmin): TournamentDayResponse

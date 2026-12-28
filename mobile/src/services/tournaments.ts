@@ -48,6 +48,7 @@ function toDetail(dto: TournamentDetailResponse): TournamentDetail {
 		rules: dto.rules ?? null,
 		registration: dto.registration ?? DEFAULT_TOURNAMENT_REGISTRATION,
 		viewerParticipationCounted: dto.viewerParticipationCounted ?? null,
+		country: dto.country ?? null,
 		viewerIsAdmin: dto.viewerIsAdmin,
 		viewerTeamId: dto.viewerTeamId,
 		canFinish: dto.canFinish === true,

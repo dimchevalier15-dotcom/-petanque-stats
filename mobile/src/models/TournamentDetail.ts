@@ -1,3 +1,4 @@
+import type { Country } from "./Country";
 import type { TournamentDay } from "./TournamentDay";
 import type { TournamentMember } from "./TournamentMember";
 import type { TournamentRegistration } from "./TournamentRegistration";
@@ -34,4 +35,5 @@ export interface TournamentDetail extends TournamentSummary {
 	ranking: TournamentRanking;
 	registration: TournamentRegistration;
 	viewerParticipationCounted: boolean | null;
+	country: Country | null;
 }

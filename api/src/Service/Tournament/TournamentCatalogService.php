@@ -9,12 +9,14 @@ use App\Dto\Request\UpdateTournamentRequest;
 use App\Dto\Response\TournamentDetailResponse;
 use App\Dto\Response\TournamentSummaryResponse;
 use App\Dto\Response\TournamentUserSearchResponse;
+use App\Entity\Country;
 use App\Entity\Tournament;
 use App\Entity\TournamentMember;
 use App\Entity\TournamentStage;
 use App\Entity\User;
 use App\Enum\TournamentRegistration;
 use App\Enum\TournamentSystem;
+use App\Repository\CountryRepository;
 use App\Repository\TournamentMemberRepository;
 use App\Repository\TournamentRepository;
 use App\Repository\UserRepository;
@@ -36,6 +38,7 @@ final class TournamentCatalogService
         private TournamentFormatPolicy $formats,
         private StageCompatibility $compatibility,
         private StageSettings $stageSettings,
+        private CountryRepository $countries,
     ) {
     }
 
@@ -98,6 +101,7 @@ final class TournamentCatalogService
             $this->nullableText($input->rules),
         );
         $tournament->setRegistration(TournamentRegistration::from($input->registration));
+        $tournament->setCountry($this->requireCountry($input->countryId));
         $this->entityManager->persist($tournament);
         foreach ($parsed as $index => $stage) {
             $this->entityManager->persist(new TournamentStage(
@@ -271,5 +275,15 @@ final class TournamentCatalogService
         }
 
         return $user;
+    }
+
+    private function requireCountry(int $countryId): Country
+    {
+        $country = $this->countries->find($countryId);
+        if (!$country instanceof Country) {
+            throw new TournamentRuleException('country_not_found', 'The selected country does not exist.', 422);
+        }
+
+        return $country;
     }
 }

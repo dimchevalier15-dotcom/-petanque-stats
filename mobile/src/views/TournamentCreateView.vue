@@ -29,6 +29,22 @@
           <span>{{ t('tournaments.fields.description') }}</span>
           <InputText v-model="draft.description" fluid />
         </label>
+        <label class="app-field">
+          <span>{{ t('tournaments.fields.country') }}</span>
+          <div data-cy="tournament-create-country">
+            <Dropdown
+              v-model="draft.countryId"
+              :options="countries"
+              option-label="name"
+              option-value="id"
+              :placeholder="t('tournaments.placeholders.country')"
+              overlay-class="context-dropdown-overlay"
+              scroll-height="40vh"
+              filter
+              fluid
+            />
+          </div>
+        </label>
         <div class="app-field">
           <span>{{ t('tournaments.fields.admins') }}</span>
           <TournamentUserAutocomplete
@@ -248,6 +264,8 @@
         <p v-if="draft.description.trim()" class="text">{{ draft.description.trim() }}</p>
         <p class="label">{{ t('tournaments.fields.admins') }}</p>
         <p>{{ draft.admins.map((admin) => admin.email).join(', ') }}</p>
+        <p class="label">{{ t('tournaments.fields.country') }}</p>
+        <p>{{ selectedCountryName }}</p>
         <p class="label">{{ t('tournaments.registration.label') }}</p>
         <p>{{ t(`tournaments.registration.${draft.registration}.name`) }}</p>
         <p v-if="individualRoster">
@@ -319,10 +337,11 @@
 
 <script setup lang="ts">
 import Button from "primevue/button";
+import Dropdown from "primevue/dropdown";
 import InputText from "primevue/inputtext";
 import Message from "primevue/message";
 import Textarea from "primevue/textarea";
-import { computed, reactive, ref, watch } from "vue";
+import { computed, onMounted, reactive, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRouter } from "vue-router";
 import AppPage from "../components/layout/AppPage.vue";
@@ -331,6 +350,7 @@ import TournamentCreateTeamsStep from "../components/tournament/TournamentCreate
 import TournamentRegistrationPicker from "../components/tournament/TournamentRegistrationPicker.vue";
 import TournamentUserAutocomplete from "../components/tournament/TournamentUserAutocomplete.vue";
 import type { TournamentUserSearchResponse } from "../dto/tournament/TournamentUserSearchResponse";
+import type { Country } from "../models/Country";
 import type { TournamentPendingTeam } from "../models/TournamentPendingTeam";
 import { TOURNAMENT_CREATE_STEPS } from "../models/TournamentCreateDraft";
 import {
@@ -344,6 +364,9 @@ import {
 	usesIndividualRoster,
 } from "../models/TournamentFormat";
 import { userCanBrowseAccounts } from "../models/UserRole";
+import { clubsService } from "../services/clubs";
+import { countriesService } from "../services/countries";
+import { playersService } from "../services/players";
 import { tournamentsService } from "../services/tournaments";
 import { useAuthStore } from "../stores/auth";
 import {
@@ -355,6 +378,7 @@ import {
 	selectedSystems,
 	tournamentCreatePayload,
 } from "../utils/tournamentCreateDraft";
+import { countryIdFromClub } from "../utils/tournamentDefaultCountry";
 import { tournamentErrorMessage } from "../utils/tournamentError";
 import { displayPendingTeamName } from "../utils/tournamentTeamDraft";
 import { parseLaneNumbers, usableLaneNumbers } from "../utils/tournamentLanes";
@@ -379,6 +403,8 @@ const stepError = ref("");
 const error = ref("");
 const saving = ref(false);
 const creatorAdminSeeded = ref(false);
+const countries = ref<Country[]>([]);
+const countrySeeded = ref(false);
 
 const step = computed(() => steps[stepIndex.value]);
 const selectedCount = computed(() => selectedSystems(draft).length);
@@ -398,6 +424,9 @@ const teamsReviewSummary = computed(() =>
 	draft.teams.length === 0
 		? t("tournaments.createFlow.teamsEmpty")
 		: t("tournaments.createFlow.teamsCount", { count: draft.teams.length }),
+);
+const selectedCountryName = computed(
+	() => countries.value.find((country) => country.id === draft.countryId)?.name ?? "",
 );
 
 function stepLabel(item: (typeof TOURNAMENT_CREATE_STEPS)[number]): string {
@@ -428,6 +457,51 @@ watch(
 	},
 	{ immediate: true },
 );
+
+watch(
+	() => auth.user?.playerId ?? null,
+	() => {
+		void seedDefaultCountry();
+	},
+	{ immediate: true },
+);
+
+onMounted(() => {
+	void loadCountries();
+});
+
+async function loadCountries(): Promise<void> {
+	try {
+		countries.value = await countriesService.list();
+	} catch (caught) {
+		error.value = tournamentErrorMessage(caught, t, te);
+	}
+}
+
+async function seedDefaultCountry(): Promise<void> {
+	if (countrySeeded.value || draft.countryId !== null) {
+		return;
+	}
+	const playerId = auth.user?.playerId ?? null;
+	if (playerId === null) {
+		return;
+	}
+	try {
+		const player = await playersService.getById(playerId);
+		if (player.clubId == null) {
+			countrySeeded.value = true;
+			return;
+		}
+		const clubs = await clubsService.list();
+		const countryId = countryIdFromClub(player.clubId, clubs);
+		if (countryId !== null && draft.countryId === null) {
+			draft.countryId = countryId;
+		}
+		countrySeeded.value = true;
+	} catch {
+		countrySeeded.value = true;
+	}
+}
 
 function onStageInput(index: number, event: Event): void {
 	const value = (event.target as HTMLSelectElement).value;

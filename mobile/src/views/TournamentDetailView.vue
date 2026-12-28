@@ -11,6 +11,7 @@
         :description="detail.description"
         :rules="detail.rules"
         :stages="detail.stages"
+        :country-name="detail.country?.name ?? null"
       />
       <p v-if="detail.viewerParticipationCounted !== null" class="participation">
         <template v-if="detail.viewerParticipationCounted">

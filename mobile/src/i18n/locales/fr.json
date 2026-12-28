@@ -2301,6 +2301,9 @@
     "title": "Tournois",
     "subtitle": "Les tournois dont vous êtes membre",
     "create": "Créer un tournoi",
+    "placeholders": {
+      "country": "Choisir un pays"
+    },
     "empty": "Vous ne participez à aucun tournoi pour le moment.",
     "loading": "Chargement…",
     "formatLabel": "Championnat aller simple, les 8 premiers se qualifient pour les play-offs.",
@@ -2361,6 +2364,7 @@
         "description": "La description ne peut pas dépasser 2000 caractères.",
         "players": "Le nombre de joueurs par équipe doit être compris entre 1 et 10, et le maximum doit être au moins égal au minimum.",
         "admins": "Ajoutez au moins un administrateur.",
+        "country": "Choisissez le pays du tournoi.",
         "dates": "La date de fin doit être le même jour ou après la date de début.",
         "points": "Les points de victoire doivent être compris entre 0 et 20.",
         "swissRounds": "Indiquez un nombre de tours Swiss entre 1 et 20.",
@@ -2441,6 +2445,7 @@
     "fields": {
       "name": "Nom",
       "description": "Description",
+      "country": "Pays",
       "admins": "Administrateurs",
       "adminSearch": "Rechercher un e-mail",
       "minPlayers": "Joueurs minimum",
@@ -2659,6 +2664,7 @@
       "playoff_already_generated": "Les play-offs sont déjà générés.",
       "unknown_team": "Cette équipe n'appartient pas au tournoi.",
       "invalid_settings": "Les paramètres du tournoi ne sont pas valides.",
+      "country_not_found": "Ce pays est introuvable.",
       "invalid_format": "Ce format de tournoi n'est pas reconnu.",
       "invalid_swiss_rounds": "Indiquez un nombre de tours Swiss entre 1 et 20.",
       "invalid_tie_break": "Mode de départage inconnu.",

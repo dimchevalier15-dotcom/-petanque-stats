@@ -1,3 +1,6 @@
+/**
+ * @vitest-environment node
+ */
 import { describe, expect, it } from "vitest";
 import { emptyTournamentCreateDraft } from "./tournamentCreateDraft";
 import {
@@ -11,6 +14,7 @@ function readyDraft() {
 	const draft = emptyTournamentCreateDraft();
 	draft.name = "Coupe";
 	draft.admins = [{ id: 1, email: "a@b.c" }];
+	draft.countryId = 1;
 	return draft;
 }
 
@@ -61,5 +65,17 @@ describe("stage dropdowns", () => {
 		const payload = tournamentCreatePayload(draft);
 		expect(payload.stages.map((stage) => stage.system)).toEqual(["round_robin", "knockout"]);
 		expect(payload.stages[1].settings.thirdPlaceMatch).toBe(false);
+	});
+
+	it("requires a country on the general step", () => {
+		const draft = readyDraft();
+		draft.countryId = null;
+		expect(firstCreateIssue(draft)?.issue).toBe("country");
+	});
+
+	it("sends the selected country", () => {
+		const draft = readyDraft();
+		draft.countryId = 8;
+		expect(tournamentCreatePayload(draft).countryId).toBe(8);
 	});
 });

@@ -23,6 +23,7 @@ export type TournamentCreateIssue =
 	| "description"
 	| "players"
 	| "admins"
+	| "country"
 	| "dates"
 	| "points"
 	| "swissRounds"
@@ -57,5 +58,6 @@ export interface TournamentCreateDraft {
 	endsAt: string;
 	rules: string;
 	registration: TournamentRegistration;
+	countryId: number | null;
 	teams: TournamentPendingTeam[];
 }

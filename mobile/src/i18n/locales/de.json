@@ -2304,6 +2304,9 @@
     "title": "Turniere",
     "subtitle": "Turniere, denen Sie angehören",
     "create": "Erstellen Sie ein Turnier",
+    "placeholders": {
+      "country": "Wählen Sie ein Land"
+    },
     "empty": "Sie sind noch kein Mitglied eines Turniers.",
     "loading": "Laden…",
     "formatLabel": "Meisterschaft im Einzelspiel. Die besten 8 qualifizieren sich für die Play-offs.",
@@ -2364,6 +2367,7 @@
         "description": "Die Beschreibung darf 2000 Zeichen nicht überschreiten.",
         "players": "Die Spielerzahl pro Team muss zwischen 1 und 10 liegen, und das Maximum muss mindestens dem Minimum entsprechen.",
         "admins": "Fügen Sie mindestens einen Administrator hinzu.",
+        "country": "Wählen Sie das Land des Turniers.",
         "dates": "Das Enddatum muss am Starttag oder danach liegen.",
         "points": "Die Siegpunkte müssen zwischen 0 und 20 liegen.",
         "swissRounds": "Geben Sie eine Anzahl Swiss-Runden zwischen 1 und 20 ein.",
@@ -2444,6 +2448,7 @@
     "fields": {
       "name": "Name",
       "description": "Beschreibung",
+      "country": "Land",
       "admins": "Administratorinnen",
       "adminSearch": "Durchsuchen Sie eine E-Mail",
       "minPlayers": "Mindestteilnehmerzahl",
@@ -2662,6 +2667,7 @@
       "playoff_already_generated": "Die Play-offs sind bereits generiert.",
       "unknown_team": "Dieses Team gehört nicht zum Turnier.",
       "invalid_settings": "Die Turniereinstellungen sind ungültig.",
+      "country_not_found": "Dieses Land wurde nicht gefunden.",
       "invalid_format": "Dieses Turnierformat ist unbekannt.",
       "invalid_swiss_rounds": "Geben Sie eine Anzahl Swiss-Runden zwischen 1 und 20 ein.",
       "invalid_tie_break": "Unbekannte Feinwertung.",

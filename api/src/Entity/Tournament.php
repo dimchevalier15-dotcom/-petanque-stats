@@ -74,6 +74,10 @@ class Tournament
     #[ORM\JoinColumn(name: 'created_by_user_id', nullable: false, onDelete: 'RESTRICT')]
     private User $createdBy;
 
+    #[ORM\ManyToOne(targetEntity: Country::class)]
+    #[ORM\JoinColumn(name: 'country_id', referencedColumnName: 'id', nullable: true, onDelete: 'RESTRICT')]
+    private ?Country $country = null;
+
     /**
      * @param list<int> $excludedLaneNumbers
      */
@@ -225,6 +229,16 @@ class Tournament
     public function setRegistration(TournamentRegistration $registration): void
     {
         $this->registration = $registration;
+    }
+
+    public function getCountry(): ?Country
+    {
+        return $this->country;
+    }
+
+    public function setCountry(?Country $country): void
+    {
+        $this->country = $country;
     }
 
     public function configureRosterSize(int $playersPerTeam): void

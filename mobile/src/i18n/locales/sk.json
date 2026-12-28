@@ -2242,6 +2242,9 @@
     "title": "Turnaje",
     "subtitle": "Turnaje, ktorých ste členom",
     "create": "Vytvoriť turnaj",
+    "placeholders": {
+      "country": "Vybrať krajinu"
+    },
     "empty": "Zatiaľ nie ste členom žiadneho turnaja.",
     "loading": "Načítava sa…",
     "formatLabel": "Jednokolový šampionát. Najlepších 8 postupuje do play-off.",
@@ -2302,6 +2305,7 @@
         "description": "Opis nesmie presiahnuť 2000 znakov.",
         "players": "Počet hráčov v tíme musí byť od 1 do 10 a maximum musí byť aspoň rovné minimu.",
         "admins": "Pridajte aspoň jedného správcu.",
+        "country": "Vyberte krajinu turnaja.",
         "dates": "Dátum konca musí byť v ten istý deň alebo po dátume začiatku.",
         "points": "Body za výhru musia byť od 0 do 20.",
         "swissRounds": "Zadajte počet švajčiarskych kôl od 1 do 20.",
@@ -2382,6 +2386,7 @@
     "fields": {
       "name": "Názov",
       "description": "Popis",
+      "country": "Krajina",
       "admins": "Správcovia",
       "adminSearch": "Hľadať e-mail",
       "minPlayers": "Minimum hráčov",
@@ -2600,6 +2605,7 @@
       "playoff_already_generated": "Play-off je už vygenerovaný.",
       "unknown_team": "Tento tím nepatrí do turnaja.",
       "invalid_settings": "Nastavenia turnaja nie sú platné.",
+      "country_not_found": "Táto krajina sa nenašla.",
       "invalid_format": "Tento formát turnaja nie je známy.",
       "invalid_swiss_rounds": "Zadajte počet švajčiarskych kôl od 1 do 20.",
       "invalid_tie_break": "Neznáme rozhodovacie kritérium.",
