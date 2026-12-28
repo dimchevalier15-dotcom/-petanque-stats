@@ -8,6 +8,7 @@ export interface RecordFilters {
 	season: number | null;
 	teamSize: number | null;
 	showUnrecorded: boolean;
+	showRefused: boolean;
 }
 
 export interface MatchBalance {
@@ -22,8 +23,6 @@ export interface RecordSummary extends MatchBalance {
 	quarters: number;
 	roundsOf16: number;
 	winRate: number | null;
-	pointsFor: number;
-	pointsAgainst: number;
 }
 
 export interface SharedMatch {
@@ -38,8 +37,8 @@ export interface HeadToHead {
 
 export interface FrequentPartner {
 	player: TournamentTeamPlayer;
-	tournaments: number;
-	winRate: number | null;
+	/** Figures of the tournaments played together. */
+	record: RecordSummary;
 }
 
 const PARTNER_LIMIT = 3;
@@ -56,7 +55,8 @@ export function filterEntries(
 		(entry) =>
 			(filters.season === null || seasonOf(entry) === filters.season) &&
 			(filters.teamSize === null || entry.teamSize === filters.teamSize) &&
-			(filters.showUnrecorded || entry.registration !== "unrecorded"),
+			(filters.showUnrecorded || entry.registration !== "unrecorded") &&
+			(filters.showRefused || entry.participationCounted),
 	);
 }
 
@@ -65,6 +65,37 @@ export function matchBalance(matches: PlayerTournamentMatch[]): MatchBalance {
 		won: matches.filter((match) => match.scoreFor > match.scoreAgainst).length,
 		lost: matches.filter((match) => match.scoreFor < match.scoreAgainst).length,
 	};
+}
+
+export type MatchOutcome = "won" | "lost" | "draw";
+
+export function matchOutcome(match: PlayerTournamentMatch): MatchOutcome {
+	if (match.scoreFor === match.scoreAgainst) {
+		return "draw";
+	}
+	return match.scoreFor > match.scoreAgainst ? "won" : "lost";
+}
+
+export interface MatchPhase {
+	key: string;
+	/** Null for the final rounds, whatever system they come from. */
+	system: string | null;
+	matches: PlayerTournamentMatch[];
+}
+
+/** Keeps the playing order: a new phase starts whenever the system or the final rounds change. */
+export function groupByPhase(matches: PlayerTournamentMatch[]): MatchPhase[] {
+	const phases: MatchPhase[] = [];
+	for (const match of matches) {
+		const system = match.playoffRound ? null : match.system;
+		const last = phases[phases.length - 1];
+		if (last && last.system === system) {
+			last.matches.push(match);
+		} else {
+			phases.push({ key: `${phases.length}-${system}`, system, matches: [match] });
+		}
+	}
+	return phases;
 }
 
 export function winRate({ won, lost }: MatchBalance): number | null {
@@ -92,11 +123,6 @@ export function summarize(entries: PlayerTournamentEntry[]): RecordSummary {
 		quarters: reached("quarter"),
 		roundsOf16: reached("round_of_16"),
 		winRate: winRate(balance),
-		pointsFor: matches.reduce((total, match) => total + match.scoreFor, 0),
-		pointsAgainst: matches.reduce(
-			(total, match) => total + match.scoreAgainst,
-			0,
-		),
 	};
 }
 
@@ -137,32 +163,26 @@ export function frequentPartners(
 ): FrequentPartner[] {
 	const partners = new Map<
 		number,
-		{ player: TournamentTeamPlayer; matches: PlayerTournamentMatch[]; tournaments: number }
+		{ player: TournamentTeamPlayer; entries: PlayerTournamentEntry[] }
 	>();
 	for (const entry of counted(entries).filter((item) => !item.randomTeams)) {
 		for (const player of entry.teammates) {
-			const partner = partners.get(player.id) ?? {
-				player,
-				matches: [],
-				tournaments: 0,
-			};
-			partner.tournaments += 1;
-			partner.matches.push(...entry.matches);
+			const partner = partners.get(player.id) ?? { player, entries: [] };
+			partner.entries.push(entry);
 			partners.set(player.id, partner);
 		}
 	}
 
 	return [...partners.values()]
+		.map(({ player, entries: shared }) => ({
+			player,
+			record: summarize(shared),
+		}))
 		.sort(
 			(left, right) =>
-				right.tournaments - left.tournaments ||
-				right.matches.length - left.matches.length ||
+				right.record.tournaments - left.record.tournaments ||
+				right.record.won + right.record.lost - left.record.won - left.record.lost ||
 				left.player.id - right.player.id,
 		)
-		.slice(0, PARTNER_LIMIT)
-		.map((partner) => ({
-			player: partner.player,
-			tournaments: partner.tournaments,
-			winRate: winRate(matchBalance(partner.matches)),
-		}));
+		.slice(0, PARTNER_LIMIT);
 }

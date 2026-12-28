@@ -42,11 +42,17 @@ final class TournamentContext
     public function requireMember(User $user, int $tournamentId): Tournament
     {
         $tournament = $this->requireTournament($tournamentId);
-        if (!$this->viewerIsAdmin($user, $tournament) && !$this->participates($user, $tournament)) {
+        if (!$this->isMember($user, $tournament)) {
             throw new TournamentNotFoundException();
         }
 
         return $tournament;
+    }
+
+    /** Administrators and players of the tournament may open it. */
+    public function isMember(User $user, Tournament $tournament): bool
+    {
+        return $this->viewerIsAdmin($user, $tournament) || $this->participates($user, $tournament);
     }
 
     public function requireAdmin(User $user, int $tournamentId): Tournament

@@ -41,6 +41,8 @@ export interface PlayerTournamentEntry {
 	result: TournamentResult | null;
 	matches: PlayerTournamentMatch[];
 	registration: TournamentRegistration;
+	participationCounted: boolean;
+	viewerCanOpen: boolean;
 }
 
 export interface PlayerTournamentRecord {

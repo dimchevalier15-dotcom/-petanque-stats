@@ -2436,6 +2436,11 @@
       "unofficial": { "name": "Inoffiziell", "hint": "Zählt in den Bilanzen" },
       "official": { "name": "Offiziell", "hint": "Zählt in den Bilanzen" }
     },
+    "participation": {
+      "notPlayed": "Ich habe nicht gespielt",
+      "excluded": "Dieses Turnier zählt nicht in deiner Bilanz.",
+      "played": "Ich habe gespielt"
+    },
     "fields": {
       "name": "Name",
       "description": "Beschreibung",
@@ -2718,18 +2723,24 @@
     "noTournament": "Kein Turnier für diese Filter.",
     "noMatch": "Kein beendetes Spiel.",
     "notCounted": "Zählt nicht in der Statistik",
+    "notPlayed": "Nicht gespielt",
     "history": "Turniere",
     "round": "Runde {number}",
     "with": "mit {names}",
     "outOf": "von {count}",
-    "balance": "{won} S / {lost} N",
-    "totals": "{won} Spiele gewonnen, {lost} verloren · {pointsFor} Punkte erzielt, {pointsAgainst} kassiert",
+    "balanceWon": "{count} S",
+    "balanceLost": "{count} N",
+    "outcome": { "won": "S", "lost": "N", "draw": "U" },
+    "finals": "Finalrunden",
+    "noOpponent": "Team ohne Spieler",
+    "openTournament": "Turnier ansehen",
     "filters": {
       "season": "Saison",
       "allSeasons": "Alle Saisons",
       "teamSize": "Teamart",
       "allSizes": "Alle Teams",
-      "showUnrecorded": "Nicht erfasste Turniere anzeigen"
+      "showUnrecorded": "Nicht erfasst",
+      "showRefused": "Nicht von mir gespielt"
     },
     "sizes": {
       "1": "Tête-à-tête",
@@ -2752,8 +2763,7 @@
       "none": "Ihr habt noch nie im selben Spiel gestanden."
     },
     "partners": {
-      "title": "Häufige Partner",
-      "tournaments": "Turniere: {count}"
+      "title": "Häufige Partner"
     },
     "results": {
       "winner": "Sieger",

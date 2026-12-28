@@ -11,6 +11,7 @@ import type { TournamentTeamPlayer } from "../models/TournamentTeam";
 import {
 	filterEntries,
 	frequentPartners,
+	groupByPhase,
 	headToHead,
 	summarize,
 } from "./tournamentRecord";
@@ -51,6 +52,8 @@ function entry(
 		teamSize: 2,
 		teamCount: 8,
 		registration: "unofficial",
+		participationCounted: true,
+		viewerCanOpen: true,
 		teammates: [],
 		result: level === null ? null : { level, place: null, poolPlace: null },
 		matches: [],
@@ -85,8 +88,6 @@ describe("tournamentRecord", () => {
 			won: 1,
 			lost: 1,
 			winRate: 50,
-			pointsFor: 22,
-			pointsAgainst: 18,
 		});
 	});
 
@@ -97,16 +98,25 @@ describe("tournamentRecord", () => {
 	it("filters by season and team size", () => {
 		const entries = [entry(null), entry(null, { date: "2025-05-01", teamSize: 3 })];
 
-		expect(filterEntries(entries, { season: 2025, teamSize: null, showUnrecorded: false })).toEqual([entries[1]]);
-		expect(filterEntries(entries, { season: null, teamSize: 2, showUnrecorded: false })).toEqual([entries[0]]);
-		expect(filterEntries(entries, { season: null, teamSize: null, showUnrecorded: false })).toEqual(entries);
+		expect(filterEntries(entries, { season: 2025, teamSize: null, showUnrecorded: false, showRefused: false })).toEqual([entries[1]]);
+		expect(filterEntries(entries, { season: null, teamSize: 2, showUnrecorded: false, showRefused: false })).toEqual([entries[0]]);
+		expect(filterEntries(entries, { season: null, teamSize: null, showUnrecorded: false, showRefused: false })).toEqual(entries);
 	});
 
 	it("hides unrecorded tournaments unless asked", () => {
 		const entries = [entry(null), entry(null, { registration: "unrecorded" })];
+		const filters = { season: null, teamSize: null, showRefused: false };
 
-		expect(filterEntries(entries, { season: null, teamSize: null, showUnrecorded: false })).toEqual([entries[0]]);
-		expect(filterEntries(entries, { season: null, teamSize: null, showUnrecorded: true })).toEqual(entries);
+		expect(filterEntries(entries, { ...filters, showUnrecorded: false })).toEqual([entries[0]]);
+		expect(filterEntries(entries, { ...filters, showUnrecorded: true })).toEqual(entries);
+	});
+
+	it("hides tournaments the player says they did not play unless asked", () => {
+		const entries = [entry(null), entry(null, { participationCounted: false, countsInStats: false })];
+		const filters = { season: null, teamSize: null, showUnrecorded: false };
+
+		expect(filterEntries(entries, { ...filters, showRefused: false })).toEqual([entries[0]]);
+		expect(filterEntries(entries, { ...filters, showRefused: true })).toEqual(entries);
 	});
 
 	it("splits the matches played against and with the viewer", () => {
@@ -125,6 +135,18 @@ describe("tournamentRecord", () => {
 		expect(result.together).toMatchObject({ won: 1, lost: 0 });
 	});
 
+	it("groups matches by phase in playing order", () => {
+		const pool = match(13, 2);
+		const final = { ...match(13, 4), playoffRound: "final" };
+
+		const phases = groupByPhase([pool, pool, final]);
+
+		expect(phases.map((phase) => [phase.system, phase.matches.length])).toEqual([
+			[pool.system, 2],
+			[null, 1],
+		]);
+	});
+
 	it("lists the three most frequent chosen partners", () => {
 		const with2 = entry(null, { teammates: [player(2)], matches: [match(13, 1), match(1, 13)] });
 		const partners = frequentPartners([
@@ -137,6 +159,8 @@ describe("tournamentRecord", () => {
 		]);
 
 		expect(partners.map((partner) => partner.player.id)).toEqual([2, 3, 4]);
-		expect(partners[0]).toMatchObject({ tournaments: 2, winRate: 50 });
+		expect(partners[0]).toMatchObject({
+			record: { tournaments: 2, won: 2, lost: 2 },
+		});
 	});
 });

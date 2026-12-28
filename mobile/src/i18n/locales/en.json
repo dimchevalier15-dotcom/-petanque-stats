@@ -2408,6 +2408,11 @@
       "unofficial": { "name": "Unofficial", "hint": "Counts in records" },
       "official": { "name": "Official", "hint": "Counts in records" }
     },
+    "participation": {
+      "notPlayed": "I did not play",
+      "excluded": "This tournament does not count in your record.",
+      "played": "I played"
+    },
     "fields": {
       "name": "Name",
       "description": "Description",
@@ -2690,18 +2695,24 @@
     "noTournament": "No tournament matches these filters.",
     "noMatch": "No finished match.",
     "notCounted": "Not counted in stats",
+    "notPlayed": "Did not play",
     "history": "Tournaments",
     "round": "Round {number}",
     "with": "with {names}",
     "outOf": "of {count}",
-    "balance": "{won} W / {lost} L",
-    "totals": "{won} matches won, {lost} lost · {pointsFor} points scored, {pointsAgainst} conceded",
+    "balanceWon": "{count} W",
+    "balanceLost": "{count} L",
+    "outcome": { "won": "W", "lost": "L", "draw": "D" },
+    "finals": "Final rounds",
+    "noOpponent": "Team without players",
+    "openTournament": "View tournament",
     "filters": {
       "season": "Season",
       "allSeasons": "All seasons",
       "teamSize": "Team type",
       "allSizes": "All teams",
-      "showUnrecorded": "Show unrecorded tournaments"
+      "showUnrecorded": "Unrecorded",
+      "showRefused": "Not played by me"
     },
     "sizes": {
       "1": "Singles",
@@ -2724,8 +2735,7 @@
       "none": "You have never played in the same match yet."
     },
     "partners": {
-      "title": "Usual partners",
-      "tournaments": "Tournaments: {count}"
+      "title": "Usual partners"
     },
     "results": {
       "winner": "Winner",

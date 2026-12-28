@@ -143,6 +143,115 @@ final class PlayerTournamentRecordHttpTest extends WebDatabaseTestCase
         self::assertSame('winner', $entry['result']['level']);
     }
 
+    public function testOnlyMembersGetALinkToTheTournament(): void
+    {
+        $this->signIn();
+        $players = $this->players(2);
+        $id = $this->play([['system' => 'knockout', 'settings' => ['thirdPlaceMatch' => false]]], $players);
+        self::assertTrue($this->entry($players[0], $id)['viewerCanOpen']);
+
+        $stranger = new User('record-stranger-'.bin2hex(random_bytes(4)).'@test.local');
+        $stranger->setPassword('unused');
+        $this->em()->persist($stranger);
+        $this->em()->flush();
+        $this->token = static::getContainer()->get(JWTEncoderInterface::class)->encode([
+            'username' => $stranger->getEmail(),
+            'sub' => (string) $stranger->getId(),
+        ]);
+
+        self::assertFalse($this->entry($players[0], $id)['viewerCanOpen']);
+    }
+
+    public function testPlayerCanExcludeATournamentTheyDidNotPlay(): void
+    {
+        $this->signIn();
+        $players = $this->players(2);
+        $id = $this->play([['system' => 'knockout', 'settings' => ['thirdPlaceMatch' => false]]], $players);
+        $before = $this->entry($players[0], $id);
+        self::assertTrue($before['participationCounted']);
+        self::assertTrue($before['countsInStats']);
+
+        $detail = $this->call('GET', '/api/tournaments/'.$id);
+        self::assertNull($detail['viewerParticipationCounted']);
+
+        $playerUser = new User('record-player-'.bin2hex(random_bytes(4)).'@test.local');
+        $playerUser->setPassword('unused');
+        $player = $this->em()->find(Player::class, $players[0]);
+        self::assertInstanceOf(Player::class, $player);
+        $player->setUser($playerUser);
+        $this->em()->persist($playerUser);
+        $this->em()->flush();
+        $adminToken = $this->token;
+        $this->token = static::getContainer()->get(JWTEncoderInterface::class)->encode([
+            'username' => $playerUser->getEmail(),
+            'sub' => (string) $playerUser->getId(),
+        ]);
+
+        $updated = $this->call('PUT', '/api/tournaments/'.$id.'/participation', ['counted' => false]);
+        self::assertSame(200, $this->client->getResponse()->getStatusCode(), (string) $this->client->getResponse()->getContent());
+        self::assertFalse($updated['viewerParticipationCounted']);
+
+        $this->token = $adminToken;
+        $entry = $this->entry($players[0], $id);
+        self::assertFalse($entry['participationCounted']);
+        self::assertFalse($entry['countsInStats']);
+        self::assertTrue($this->entry($players[1], $id)['participationCounted']);
+
+        $this->token = static::getContainer()->get(JWTEncoderInterface::class)->encode([
+            'username' => $playerUser->getEmail(),
+            'sub' => (string) $playerUser->getId(),
+        ]);
+        $restored = $this->call('PUT', '/api/tournaments/'.$id.'/participation', ['counted' => true]);
+        self::assertSame(200, $this->client->getResponse()->getStatusCode(), (string) $this->client->getResponse()->getContent());
+        self::assertTrue($restored['viewerParticipationCounted']);
+        $this->token = $adminToken;
+        self::assertTrue($this->entry($players[0], $id)['countsInStats']);
+    }
+
+    public function testPlayerCanExcludeASuperMelee(): void
+    {
+        $this->signIn();
+        $players = $this->players(4);
+        $id = (int) $this->call('POST', '/api/tournaments', [
+            'name' => 'Super mêlée',
+            'administratorUserIds' => [$this->userId],
+            'minPlayersPerTeam' => 2,
+            'maxPlayersPerTeam' => 2,
+            'pointsForWin' => 1,
+            'pointsForDraw' => 0,
+            'drawsAllowed' => false,
+            'numberOfLanes' => 4,
+            'excludedLaneNumbers' => [],
+            'stages' => [['system' => 'super_melee', 'settings' => ['teamSize' => 2, 'rounds' => 3]]],
+        ])['id'];
+        foreach ($players as $playerId) {
+            $this->call('POST', '/api/tournaments/'.$id.'/melee-players', ['playerId' => $playerId]);
+        }
+        $detail = $this->call('POST', '/api/tournaments/'.$id.'/rounds', []);
+        foreach ($detail['days'][0]['matches'] as $match) {
+            $this->call('PATCH', '/api/tournaments/'.$id.'/matches/'.$match['id'].'/score', ['score1' => 13, 'score2' => 7]);
+        }
+        self::assertTrue($this->entry($players[0], $id)['participationCounted']);
+
+        $playerUser = new User('record-melee-'.bin2hex(random_bytes(4)).'@test.local');
+        $playerUser->setPassword('unused');
+        $player = $this->em()->find(Player::class, $players[0]);
+        self::assertInstanceOf(Player::class, $player);
+        $player->setUser($playerUser);
+        $this->em()->persist($playerUser);
+        $this->em()->flush();
+        $this->token = static::getContainer()->get(JWTEncoderInterface::class)->encode([
+            'username' => $playerUser->getEmail(),
+            'sub' => (string) $playerUser->getId(),
+        ]);
+
+        $updated = $this->call('PUT', '/api/tournaments/'.$id.'/participation', ['counted' => false]);
+        self::assertSame(200, $this->client->getResponse()->getStatusCode(), (string) $this->client->getResponse()->getContent());
+        self::assertFalse($updated['viewerParticipationCounted']);
+        self::assertFalse($this->entry($players[0], $id)['participationCounted']);
+        self::assertTrue($this->entry($players[1], $id)['participationCounted']);
+    }
+
     public function testSuperMeleeStaysInTheHistoryButOutOfTheStats(): void
     {
         $this->signIn();

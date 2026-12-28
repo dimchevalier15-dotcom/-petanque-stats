@@ -32,6 +32,10 @@ class TournamentMeleeEntry
     #[ORM\Column]
     private bool $withdrawn = false;
 
+    /** False when the linked player says they did not play: the tournament leaves their record. */
+    #[ORM\Column(options: ['default' => true])]
+    private bool $counted = true;
+
     public function __construct(Tournament $tournament, Player $player)
     {
         $this->tournament = $tournament;
@@ -72,5 +76,15 @@ class TournamentMeleeEntry
     public function restore(): void
     {
         $this->withdrawn = false;
+    }
+
+    public function isCounted(): bool
+    {
+        return $this->counted;
+    }
+
+    public function setCounted(bool $counted): void
+    {
+        $this->counted = $counted;
     }
 }

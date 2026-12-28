@@ -1,7 +1,10 @@
 <template>
-  <li class="row" :class="outcome">
-    <span class="context">{{ context }}</span>
-    <span class="opponents">{{ opponents }}</span>
+  <li class="row">
+    <span class="outcome" :class="`outcome--${outcome}`">{{ t(`playerRecord.outcome.${outcome}`) }}</span>
+    <span class="main">
+      <small class="context">{{ context }}</small>
+      <span class="opponents">{{ opponents }}</span>
+    </span>
     <span class="score">{{ match.scoreFor }} – {{ match.scoreAgainst }}</span>
   </li>
 </template>
@@ -11,52 +14,75 @@ import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import type { PlayerTournamentMatch } from "../../models/PlayerTournamentRecord";
 import { formatTournamentPlayerName } from "../../utils/tournamentMatchSideName";
+import { matchOutcome } from "../../utils/tournamentRecord";
 
 const props = defineProps<{
 	match: PlayerTournamentMatch;
+	/** Set outside a tournament card, where the phase heading is missing. */
 	tournamentName?: string;
 }>();
 
 const { t } = useI18n();
 
 const context = computed(() => {
-	const round = props.match.playoffRound
-		? t(`tournaments.matches.rounds.${props.match.playoffRound}`)
-		: `${t(`tournaments.formats.${props.match.system}.name`)} · ${t("playerRecord.round", { number: props.match.round })}`;
-	return props.tournamentName ? `${props.tournamentName} · ${round}` : round;
+	const { playoffRound, system, round } = props.match;
+	if (playoffRound) {
+		const label = t(`tournaments.matches.rounds.${playoffRound}`);
+		return props.tournamentName ? `${props.tournamentName} · ${label}` : label;
+	}
+	if (!props.tournamentName) {
+		return t("playerRecord.round", { number: round });
+	}
+	return `${props.tournamentName} · ${t(`tournaments.formats.${system}.name`)} · ${t("playerRecord.round", { number: round })}`;
 });
 
-const opponents = computed(() =>
-	props.match.opponents.map(formatTournamentPlayerName).join(" / "),
+const opponents = computed(
+	() =>
+		props.match.opponents.map(formatTournamentPlayerName).join(" / ") ||
+		t("playerRecord.noOpponent"),
 );
 
-const outcome = computed(() => {
-	if (props.match.scoreFor === props.match.scoreAgainst) {
-		return "";
-	}
-	return props.match.scoreFor > props.match.scoreAgainst ? "row--won" : "row--lost";
-});
+const outcome = computed(() => matchOutcome(props.match));
 </script>
 
 <style scoped>
 .row {
   display: grid;
-  grid-template-columns: 1fr auto;
-  column-gap: var(--app-space-sm);
-  padding: 0.4rem 0 0.4rem 0.6rem;
-  border-left: 3px solid var(--app-border);
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--app-space-sm);
 }
 
-.row--won {
-  border-left-color: var(--app-primary);
+.outcome {
+  display: grid;
+  place-items: center;
+  width: 1.4rem;
+  height: 1.4rem;
+  border-radius: 50%;
+  background: var(--app-surface-muted);
+  font-size: 0.6875rem;
+  font-weight: 800;
 }
 
-.row--lost {
-  border-left-color: #c24141;
+.outcome--won {
+  background: var(--app-success-badge-bg);
+  color: var(--app-success-text);
+}
+
+.outcome--lost {
+  background: var(--app-danger-bg);
+  color: var(--app-danger-text);
+}
+
+.main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 0.5rem;
+  min-width: 0;
 }
 
 .context {
-  grid-column: 1 / -1;
   font-size: 0.6875rem;
   color: var(--app-text-muted);
 }

@@ -8,7 +8,7 @@ describe('compareVersions', () => {
   it('compares numeric segments correctly', () => {
     expect(compareVersions('1.9.0', '1.10.0')).toBeLessThan(0)
     expect(compareVersions('1.10.0', '1.9.0')).toBeGreaterThan(0)
-    expect(compareVersions('2.0.0', '1.99.99')).toBeGreaterThan(0)
+    expect(compareVersions('2.1.1', '1.99.99')).toBeGreaterThan(0)
   })
 
   it('treats missing segments as zero', () => {

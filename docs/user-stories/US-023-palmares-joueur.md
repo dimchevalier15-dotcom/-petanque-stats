@@ -42,6 +42,16 @@ Les nouveaux tournois sont non officiels. Les tournois déjà créés sont non e
 
 Une petite pastille rappelle le niveau sur chaque tournoi de l'historique.
 
+## Lien vers le tournoi
+
+Chaque tournoi de l'historique propose « Voir le tournoi » aux seuls utilisateurs qui peuvent l'ouvrir : ses administrateurs et ses joueurs.
+
+## Participation
+
+Un joueur lié à un compte peut déclarer, depuis la page du tournoi, qu'il n'a pas joué. Le tournoi sort alors de son palmarès : masqué par défaut, visible avec le filtre « Afficher les tournois où je n'ai pas joué », et toujours hors stats. Le palmarès est le même pour tout le monde. Le joueur peut revenir en arrière. Le tournoi lui-même ne change pas.
+
+Cela vaut pour les tournois par équipes comme pour la mêlée et la supermêlée. Par défaut, la participation compte.
+
 ## Supermêlée
 
 Elle apparaît dans l'historique avec la mention « Hors stats » et n'entre dans aucun chiffre.
@@ -57,3 +67,5 @@ Elle apparaît dans l'historique avec la mention « Hors stats » et n'entre dan
 ## Technique
 
 `GET /api/players/{id}/tournament-record`, en lecture seule. Tout est calculé à la demande, rien n'est stocké.
+
+`PUT /api/tournaments/{id}/participation` avec `{ "counted": false }` ou `{ "counted": true }`. Seul le compte lié au joueur inscrit peut l'appeler.

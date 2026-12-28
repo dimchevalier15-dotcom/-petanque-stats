@@ -1,6 +1,6 @@
 <template>
   <AppPage compact>
-    <PageHeader :title="detail?.name ?? t('tournaments.loading')" :subtitle="detail ? t(`tournaments.status.${detail.status}`) : ''" :back-to="{ name: 'tournaments' }" />
+    <PageHeader :title="detail?.name ?? t('tournaments.loading')" :subtitle="detail ? t(`tournaments.status.${detail.status}`) : ''" :back-to="route.query.from === 'record' ? undefined : { name: 'tournaments' }" />
 
     <p v-if="loading" class="app-section-subtitle">{{ t('tournaments.loading') }}</p>
     <Message v-if="error" severity="error">{{ error }}</Message>
@@ -12,6 +12,19 @@
         :rules="detail.rules"
         :stages="detail.stages"
       />
+      <p v-if="detail.viewerParticipationCounted !== null" class="participation">
+        <template v-if="detail.viewerParticipationCounted">
+          <button type="button" class="participation-link" :disabled="participationBusy" data-cy="tournament-not-played" @click="setParticipation(false)">
+            {{ t('tournaments.participation.notPlayed') }}
+          </button>
+        </template>
+        <template v-else>
+          <span>{{ t('tournaments.participation.excluded') }}</span>
+          <button type="button" class="participation-link" :disabled="participationBusy" data-cy="tournament-played" @click="setParticipation(true)">
+            {{ t('tournaments.participation.played') }}
+          </button>
+        </template>
+      </p>
       <div v-if="tabs.length > 1" class="type-picker" :style="{ '--tab-count': String(tabs.length) }">
         <SelectButton
           v-model="tab"
@@ -92,6 +105,24 @@ const loading = ref(true);
 const error = ref("");
 const tab = ref("matches");
 const revision = ref(0);
+const participationBusy = ref(false);
+
+async function setParticipation(counted: boolean): Promise<void> {
+	if (!detail.value) {
+		return;
+	}
+	participationBusy.value = true;
+	try {
+		apply(
+			await tournamentsService.updateParticipation(detail.value.id, counted),
+			{ remount: false },
+		);
+	} catch (caught) {
+		error.value = tournamentErrorMessage(caught, t, te);
+	} finally {
+		participationBusy.value = false;
+	}
+}
 
 const tabs = computed(() => {
 	const items = [{ label: t("tournaments.tabs.matches"), value: "matches" }];
@@ -290,6 +321,25 @@ async function deleteMatch(matchId: number): Promise<boolean> {
 </script>
 
 <style scoped>
+.participation {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--app-text-muted);
+}
+
+.participation-link {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--app-text-muted);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
 .type-picker {
   width: 100%;
 }

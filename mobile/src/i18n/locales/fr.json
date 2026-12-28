@@ -2433,6 +2433,11 @@
       "unofficial": { "name": "Non officiel", "hint": "Compte dans les palmarès" },
       "official": { "name": "Officiel", "hint": "Compte dans les palmarès" }
     },
+    "participation": {
+      "notPlayed": "Je n'ai pas joué",
+      "excluded": "Ce tournoi ne compte pas dans ton palmarès.",
+      "played": "J'ai joué"
+    },
     "fields": {
       "name": "Nom",
       "description": "Description",
@@ -2715,18 +2720,24 @@
     "noTournament": "Aucun tournoi pour ces filtres.",
     "noMatch": "Aucun match terminé.",
     "notCounted": "Hors stats",
+    "notPlayed": "Pas joué",
     "history": "Tournois",
     "round": "Tour {number}",
     "with": "avec {names}",
     "outOf": "sur {count}",
-    "balance": "{won} V / {lost} D",
-    "totals": "{won} matchs gagnés, {lost} perdus · {pointsFor} points marqués, {pointsAgainst} encaissés",
+    "balanceWon": "{count} V",
+    "balanceLost": "{count} D",
+    "outcome": { "won": "V", "lost": "D", "draw": "N" },
+    "finals": "Phases finales",
+    "noOpponent": "Équipe sans joueur",
+    "openTournament": "Voir le tournoi",
     "filters": {
       "season": "Saison",
       "allSeasons": "Toutes les saisons",
       "teamSize": "Type d'équipe",
       "allSizes": "Toutes les équipes",
-      "showUnrecorded": "Afficher les tournois non enregistrés"
+      "showUnrecorded": "Non enregistrés",
+      "showRefused": "Où je n'ai pas joué"
     },
     "sizes": {
       "1": "Tête-à-tête",
@@ -2749,8 +2760,7 @@
       "none": "Vous n'avez encore jamais joué dans le même match."
     },
     "partners": {
-      "title": "Partenaires habituels",
-      "tournaments": "Tournois : {count}"
+      "title": "Partenaires habituels"
     },
     "results": {
       "winner": "Vainqueur",

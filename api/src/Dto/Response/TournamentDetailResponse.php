@@ -42,6 +42,8 @@ final class TournamentDetailResponse
         public bool $seedingLocked = false,
         public array $meleePlayers = [],
         public string $registration = 'unofficial',
+        /** Whether the viewer counts this tournament in their record; null when they do not play it. */
+        public ?bool $viewerParticipationCounted = null,
     ) {
     }
 }

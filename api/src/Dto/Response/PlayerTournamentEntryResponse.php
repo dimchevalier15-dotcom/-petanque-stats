@@ -23,6 +23,10 @@ final class PlayerTournamentEntryResponse
         public ?TournamentResultResponse $result,
         public array $matches,
         public string $registration,
+        /** False when the player said they did not play this tournament. */
+        public bool $participationCounted,
+        /** True when the signed-in user may open the tournament page. */
+        public bool $viewerCanOpen = false,
     ) {
     }
 }

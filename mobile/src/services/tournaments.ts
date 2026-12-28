@@ -47,6 +47,7 @@ function toDetail(dto: TournamentDetailResponse): TournamentDetail {
 		seedingLocked: dto.seedingLocked === true,
 		rules: dto.rules ?? null,
 		registration: dto.registration ?? DEFAULT_TOURNAMENT_REGISTRATION,
+		viewerParticipationCounted: dto.viewerParticipationCounted ?? null,
 		viewerIsAdmin: dto.viewerIsAdmin,
 		viewerTeamId: dto.viewerTeamId,
 		canFinish: dto.canFinish === true,
@@ -97,6 +98,16 @@ export const tournamentsService = {
 		const { data } = await api.post<TournamentDetailResponse>(
 			"/tournaments",
 			payload,
+		);
+		return toDetail(data);
+	},
+	async updateParticipation(
+		id: number,
+		counted: boolean,
+	): Promise<TournamentDetail> {
+		const { data } = await api.put<TournamentDetailResponse>(
+			`/tournaments/${id}/participation`,
+			{ counted },
 		);
 		return toDetail(data);
 	},

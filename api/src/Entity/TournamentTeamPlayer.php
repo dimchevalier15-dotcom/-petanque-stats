@@ -34,6 +34,10 @@ class TournamentTeamPlayer
     #[ORM\Column(name: 'created_at', type: 'datetime_immutable')]
     private DateTimeImmutable $createdAt;
 
+    /** False when the linked player says they did not play: the tournament leaves their record. */
+    #[ORM\Column(options: ['default' => true])]
+    private bool $counted = true;
+
     public function __construct(TournamentTeam $team, Player $player)
     {
         $this->team = $team;
@@ -65,5 +69,15 @@ class TournamentTeamPlayer
     public function getCreatedAt(): DateTimeImmutable
     {
         return $this->createdAt;
+    }
+
+    public function isCounted(): bool
+    {
+        return $this->counted;
+    }
+
+    public function setCounted(bool $counted): void
+    {
+        $this->counted = $counted;
     }
 }

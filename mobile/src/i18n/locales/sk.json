@@ -2374,6 +2374,11 @@
       "unofficial": { "name": "Neoficiálny", "hint": "Počíta sa do výsledkov" },
       "official": { "name": "Oficiálny", "hint": "Počíta sa do výsledkov" }
     },
+    "participation": {
+      "notPlayed": "Nehral(a) som",
+      "excluded": "Tento turnaj sa nepočíta do tvojich výsledkov.",
+      "played": "Hral(a) som"
+    },
     "fields": {
       "name": "Názov",
       "description": "Popis",
@@ -2656,18 +2661,24 @@
     "noTournament": "Týmto filtrom nezodpovedá žiadny turnaj.",
     "noMatch": "Žiadny dohraný zápas.",
     "notCounted": "Nezapočítava sa do štatistík",
+    "notPlayed": "Nehral(a)",
     "history": "Turnaje",
     "round": "{number}. kolo",
     "with": "s hráčmi {names}",
     "outOf": "z {count}",
-    "balance": "{won} V / {lost} P",
-    "totals": "Vyhraté zápasy: {won}, prehraté: {lost} · získané body: {pointsFor}, obdržané: {pointsAgainst}",
+    "balanceWon": "{count} V",
+    "balanceLost": "{count} P",
+    "outcome": { "won": "V", "lost": "P", "draw": "R" },
+    "finals": "Finálové kolá",
+    "noOpponent": "Tím bez hráčov",
+    "openTournament": "Zobraziť turnaj",
     "filters": {
       "season": "Sezóna",
       "allSeasons": "Všetky sezóny",
       "teamSize": "Typ tímu",
       "allSizes": "Všetky tímy",
-      "showUnrecorded": "Zobraziť nezapísané turnaje"
+      "showUnrecorded": "Nezaznamenané",
+      "showRefused": "Kde som nehral(a)"
     },
     "sizes": {
       "1": "Jednotlivci",
@@ -2690,8 +2701,7 @@
       "none": "Zatiaľ ste spolu nehrali žiadny zápas."
     },
     "partners": {
-      "title": "Obvyklí spoluhráči",
-      "tournaments": "Turnaje: {count}"
+      "title": "Obvyklí spoluhráči"
     },
     "results": {
       "winner": "Víťaz",

@@ -50,6 +50,7 @@ final class TournamentViewFactory
         private SuperMeleePlayerLabel $meleeLabels,
         private TournamentStageRepository $stages,
         private StageOrchestrator $orchestrator,
+        private TournamentParticipationService $participation,
     ) {
     }
 
@@ -80,6 +81,7 @@ final class TournamentViewFactory
             $viewerIsAdmin,
             $viewerTeamId,
             $viewerIsAdmin ? $this->memberResponses($tournament) : null,
+            $this->participation->countedForUser($tournament, $user),
         );
     }
 
@@ -99,6 +101,7 @@ final class TournamentViewFactory
         bool $viewerIsAdmin,
         ?int $viewerTeamId,
         ?array $members,
+        ?bool $viewerParticipationCounted = null,
     ): TournamentDetailResponse {
         return new TournamentDetailResponse(
             $summary->id,
@@ -128,6 +131,7 @@ final class TournamentViewFactory
             $this->days->countForTournament($tournament) > 0,
             $this->meleePlayerResponses($tournament),
             $tournament->getRegistration()->value,
+            $viewerParticipationCounted,
         );
     }
 

@@ -13,6 +13,7 @@ use App\Entity\Player;
 use App\Entity\Tournament;
 use App\Entity\TournamentMatch;
 use App\Entity\TournamentStage;
+use App\Entity\User;
 use App\Enum\TournamentRegistration;
 use App\Enum\TournamentStatus;
 use App\Enum\TournamentSystem;
@@ -24,6 +25,8 @@ use App\Repository\TournamentStageRepository;
 use App\Repository\TournamentTeamPlayerRepository;
 use App\Service\PlayerItemMapper;
 use App\Service\Tournament\SuperMeleeStandings;
+use App\Service\Tournament\TournamentContext;
+use App\Service\Tournament\TournamentParticipationService;
 
 /**
  * Read only: everything is computed from the tournaments, nothing is stored.
@@ -41,10 +44,12 @@ final class PlayerTournamentRecordService
         private SuperMeleeStandings $superMeleeStandings,
         private StageStandingReader $standings,
         private TournamentOutcomeCalculator $outcomes,
+        private TournamentParticipationService $participation,
+        private TournamentContext $context,
     ) {
     }
 
-    public function recordFor(int $playerId): ?PlayerTournamentRecordResponse
+    public function recordFor(int $playerId, User $viewer): ?PlayerTournamentRecordResponse
     {
         $player = $this->players->find($playerId);
         if (!$player instanceof Player) {
@@ -54,9 +59,10 @@ final class PlayerTournamentRecordService
         foreach ($this->tournaments->findStartedForPlayer($player) as $tournament) {
             $stages = $this->stages->findForTournament($tournament);
             $entry = $this->isSuperMelee($stages)
-                ? $this->superMeleeEntry($tournament, $playerId)
-                : $this->teamEntry($tournament, $stages, $playerId);
+                ? $this->superMeleeEntry($tournament, $player)
+                : $this->teamEntry($tournament, $stages, $player);
             if ($entry !== null) {
+                $entry->viewerCanOpen = $this->context->isMember($viewer, $tournament);
                 $entries[] = $entry;
             }
         }
@@ -72,8 +78,9 @@ final class PlayerTournamentRecordService
     /**
      * @param list<TournamentStage> $stages
      */
-    private function teamEntry(Tournament $tournament, array $stages, int $playerId): ?PlayerTournamentEntryResponse
+    private function teamEntry(Tournament $tournament, array $stages, Player $player): ?PlayerTournamentEntryResponse
     {
+        $playerId = (int) $player->getId();
         $teams = [];
         $teamId = null;
         foreach ($this->teamPlayers->findForTournament($tournament) as $membership) {
@@ -102,9 +109,12 @@ final class PlayerTournamentRecordService
             static fn (TournamentStage $stage): bool => $stage->getSystem() === TournamentSystem::MELEE,
         ) !== [];
 
+        $counted = $this->participation->countedFor($tournament, $player) ?? true;
+
         return $this->entry(
             $tournament,
-            $tournament->getRegistration() !== TournamentRegistration::UNRECORDED,
+            $counted && $tournament->getRegistration() !== TournamentRegistration::UNRECORDED,
+            $counted,
             $randomTeams,
             count($teams[$teamId]),
             count($teams),
@@ -118,8 +128,9 @@ final class PlayerTournamentRecordService
     /**
      * Partners change at every round and the ranking is individual: kept in the history, left out of the stats.
      */
-    private function superMeleeEntry(Tournament $tournament, int $playerId): ?PlayerTournamentEntryResponse
+    private function superMeleeEntry(Tournament $tournament, Player $player): ?PlayerTournamentEntryResponse
     {
+        $playerId = (int) $player->getId();
         $sides = $this->meleeAssignments->playersByMatch($tournament);
         $matches = [];
         foreach ($this->matches->findPlayed($tournament) as $match) {
@@ -152,7 +163,9 @@ final class PlayerTournamentRecordService
             $result = $this->outcomes->result([new StageStanding(array_keys($ranks), $ranks, false)], $playerId);
         }
 
-        return $this->entry($tournament, false, true, null, $teamCount, [], $result, $matches, $tournament->getRegistration()->value);
+        $counted = $this->participation->countedFor($tournament, $player) ?? true;
+
+        return $this->entry($tournament, false, $counted, true, null, $teamCount, [], $result, $matches, $tournament->getRegistration()->value);
     }
 
     /**
@@ -174,6 +187,7 @@ final class PlayerTournamentRecordService
     private function entry(
         Tournament $tournament,
         bool $countsInStats,
+        bool $participationCounted,
         bool $randomTeams,
         ?int $teamSize,
         ?int $teamCount,
@@ -195,6 +209,7 @@ final class PlayerTournamentRecordService
             $result,
             $matches,
             $registration,
+            $participationCounted,
         );
     }
 

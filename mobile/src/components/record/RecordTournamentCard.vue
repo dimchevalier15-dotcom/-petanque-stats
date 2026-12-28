@@ -1,28 +1,37 @@
 <template>
   <article class="card app-card" data-cy="record-tournament">
     <button type="button" class="summary" :aria-expanded="open" @click="open = !open">
-      <span class="result" :class="resultTone">
-        <strong>{{ resultLabel }}</strong>
-        <small v-if="placeDetail">{{ placeDetail }}</small>
-      </span>
+      <RecordMedal :entry="entry" />
       <span class="identity">
         <strong>{{ entry.name }}</strong>
-        <small>{{ subtitle }}</small>
+        <small class="result">{{ resultLabel }}<template v-if="placeDetail"> · {{ placeDetail }}</template></small>
+        <small class="meta">
+          <span><i class="pi pi-calendar" aria-hidden="true" /> {{ date }}</span>
+          <span v-if="partners"><i class="pi pi-users" aria-hidden="true" /> {{ partners }}</span>
+        </small>
         <span class="tags">
           <small class="registration" :class="`registration--${entry.registration}`">
             {{ t(`tournaments.registration.${entry.registration}.name`) }}
           </small>
-          <small v-if="!entry.countsInStats" class="excluded">{{ t('playerRecord.notCounted') }}</small>
+          <small v-if="!entry.participationCounted" class="excluded">{{ t('playerRecord.notPlayed') }}</small>
+          <small v-else-if="!entry.countsInStats" class="excluded">{{ t('playerRecord.notCounted') }}</small>
         </span>
       </span>
-      <span class="balance">{{ t('playerRecord.balance', balance) }}</span>
+      <RecordBalance v-bind="balance" />
       <i class="pi" :class="open ? 'pi-chevron-up' : 'pi-chevron-down'" aria-hidden="true" />
     </button>
     <template v-if="open">
       <p v-if="entry.matches.length === 0" class="empty">{{ t('playerRecord.noMatch') }}</p>
-      <ul v-else class="matches">
-        <RecordMatchRow v-for="match in entry.matches" :key="match.id" :match="match" />
-      </ul>
+      <RecordMatchList v-else :matches="entry.matches" />
+      <RouterLink
+        v-if="entry.viewerCanOpen"
+        class="open-link"
+        :to="{ name: 'tournamentDetail', params: { id: entry.tournamentId }, query: { from: 'record' } }"
+        data-cy="record-open-tournament"
+      >
+        {{ t('playerRecord.openTournament') }}
+        <i class="pi pi-arrow-right" aria-hidden="true" />
+      </RouterLink>
     </template>
   </article>
 </template>
@@ -33,7 +42,9 @@ import { useI18n } from "vue-i18n";
 import type { PlayerTournamentEntry } from "../../models/PlayerTournamentRecord";
 import { formatTournamentPlayerName } from "../../utils/tournamentMatchSideName";
 import { matchBalance } from "../../utils/tournamentRecord";
-import RecordMatchRow from "./RecordMatchRow.vue";
+import RecordBalance from "./RecordBalance.vue";
+import RecordMatchList from "./RecordMatchList.vue";
+import RecordMedal from "./RecordMedal.vue";
 
 const props = defineProps<{ entry: PlayerTournamentEntry }>();
 
@@ -73,25 +84,11 @@ const placeDetail = computed(() => {
 	return parts.join(" ");
 });
 
-const resultTone = computed(() => {
-	const level = props.entry.countsInStats ? props.entry.result?.level : undefined;
-	if (level === "winner") {
-		return "result--gold";
-	}
-	if (level === "runner_up") {
-		return "result--silver";
-	}
-	return level === "third" ? "result--bronze" : "";
-});
+const date = computed(() => d(new Date(`${props.entry.date}T12:00:00`)));
 
-const subtitle = computed(() => {
-	const date = d(new Date(`${props.entry.date}T12:00:00`));
-	if (props.entry.teammates.length === 0) {
-		return date;
-	}
-	const names = props.entry.teammates.map(formatTournamentPlayerName).join(", ");
-	return `${date} · ${t("playerRecord.with", { names })}`;
-});
+const partners = computed(() =>
+	props.entry.teammates.map(formatTournamentPlayerName).join(", "),
+);
 </script>
 
 <style scoped>
@@ -103,7 +100,7 @@ const subtitle = computed(() => {
 
 .summary {
   display: grid;
-  grid-template-columns: 5.5rem 1fr auto auto;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
   align-items: center;
   gap: var(--app-space-sm);
   padding: 0;
@@ -115,26 +112,24 @@ const subtitle = computed(() => {
   cursor: pointer;
 }
 
-.result,
 .identity {
   display: grid;
   min-width: 0;
 }
 
-.result strong {
-  font-size: 0.8125rem;
+.identity .result {
+  font-weight: 700;
+  color: var(--app-text);
 }
 
-.result--gold strong {
-  color: #b7791f;
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 0.6rem;
 }
 
-.result--silver strong {
-  color: #64748b;
-}
-
-.result--bronze strong {
-  color: #9a5b34;
+.meta .pi {
+  font-size: 0.625rem;
 }
 
 .identity strong {
@@ -173,18 +168,20 @@ small {
   color: var(--app-primary-dark);
 }
 
-.balance {
+.open-link {
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0 0.1rem 0.75rem;
   font-size: 0.75rem;
-  font-weight: 700;
-  white-space: nowrap;
+  font-weight: 600;
+  color: var(--app-primary);
+  text-decoration: none;
 }
 
-.matches {
-  display: grid;
-  gap: 0.35rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+.open-link .pi {
+  font-size: 0.65rem;
 }
 
 .empty {

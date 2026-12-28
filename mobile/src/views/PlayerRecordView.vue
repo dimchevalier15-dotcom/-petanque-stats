@@ -18,19 +18,21 @@
           <option :value="null">{{ t('playerRecord.filters.allSizes') }}</option>
           <option v-for="size in teamSizes" :key="size" :value="size">{{ sizeLabel(size) }}</option>
         </select>
-        <label v-if="hasUnrecorded" class="filter-check">
-          <input v-model="showUnrecorded" type="checkbox" data-cy="record-show-unrecorded" />
-          <span>{{ t('playerRecord.filters.showUnrecorded') }}</span>
-        </label>
+        <div v-if="hasUnrecorded || hasRefused" class="chips">
+          <label v-if="hasUnrecorded" class="chip" :class="{ 'chip--on': showUnrecorded }">
+            <input v-model="showUnrecorded" type="checkbox" class="chip-input" data-cy="record-show-unrecorded" />
+            <i class="pi" :class="showUnrecorded ? 'pi-eye' : 'pi-eye-slash'" aria-hidden="true" />
+            <span>{{ t('playerRecord.filters.showUnrecorded') }}</span>
+          </label>
+          <label v-if="hasRefused" class="chip" :class="{ 'chip--on': showRefused }">
+            <input v-model="showRefused" type="checkbox" class="chip-input" data-cy="record-show-refused" />
+            <i class="pi" :class="showRefused ? 'pi-eye' : 'pi-eye-slash'" aria-hidden="true" />
+            <span>{{ t('playerRecord.filters.showRefused') }}</span>
+          </label>
+        </div>
       </div>
 
-      <section class="tiles" data-cy="record-summary">
-        <div v-for="tile in tiles" :key="tile.key" class="tile app-card" :data-cy="`record-${tile.key}`">
-          <strong>{{ tile.value }}</strong>
-          <span>{{ t(`playerRecord.summary.${tile.key}`) }}</span>
-        </div>
-      </section>
-      <p class="totals">{{ totals }}</p>
+      <RecordSummaryTiles :summary="summary" />
 
       <section v-if="duel" class="block app-card">
         <h3 class="block-title">{{ t('playerRecord.headToHead.title') }}</h3>
@@ -43,7 +45,7 @@
             @click="openSide = openSide === side.key ? null : side.key"
           >
             <span>{{ t(`playerRecord.headToHead.${side.key}`) }}</span>
-            <strong>{{ t('playerRecord.balance', { won: side.won, lost: side.lost }) }}</strong>
+            <RecordBalance :won="side.won" :lost="side.lost" />
           </button>
           <ul v-if="openSide === side.key" class="matches">
             <RecordMatchRow
@@ -58,15 +60,7 @@
 
       <section v-if="partners.length > 0" class="block app-card">
         <h3 class="block-title">{{ t('playerRecord.partners.title') }}</h3>
-        <RouterLink
-          v-for="partner in partners"
-          :key="partner.player.id"
-          class="line"
-          :to="{ name: 'playerRecord', params: { id: partner.player.id } }"
-        >
-          <span>{{ formatTournamentPlayerName(partner.player) }}</span>
-          <strong>{{ partnerFigures(partner) }}</strong>
-        </RouterLink>
+        <RecordPartnerRow v-for="partner in partners" :key="partner.player.id" :partner="partner" />
       </section>
 
       <h3 class="block-title">{{ t('playerRecord.history') }}</h3>
@@ -83,14 +77,15 @@ import { useI18n } from "vue-i18n";
 import { useRoute } from "vue-router";
 import AppPage from "../components/layout/AppPage.vue";
 import PageHeader from "../components/layout/PageHeader.vue";
+import RecordBalance from "../components/record/RecordBalance.vue";
 import RecordMatchRow from "../components/record/RecordMatchRow.vue";
+import RecordPartnerRow from "../components/record/RecordPartnerRow.vue";
+import RecordSummaryTiles from "../components/record/RecordSummaryTiles.vue";
 import RecordTournamentCard from "../components/record/RecordTournamentCard.vue";
 import { useOwnPlayerId } from "../composables/useOwnPlayerId";
 import type { PlayerTournamentRecord } from "../models/PlayerTournamentRecord";
 import { playersService } from "../services/players";
-import { formatTournamentPlayerName } from "../utils/tournamentMatchSideName";
 import {
-	type FrequentPartner,
 	filterEntries,
 	frequentPartners,
 	headToHead,
@@ -108,6 +103,7 @@ const failed = ref(false);
 const season = ref<number | null>(null);
 const teamSize = ref<number | null>(null);
 const showUnrecorded = ref(false);
+const showRefused = ref(false);
 const openSide = ref<"against" | "together" | null>(null);
 
 const playerId = computed(() => Number(route.params.id));
@@ -136,12 +132,19 @@ const entries = computed(() =>
 		season: season.value,
 		teamSize: teamSize.value,
 		showUnrecorded: showUnrecorded.value,
+		showRefused: showRefused.value,
 	}),
 );
 const hasUnrecorded = computed(() => all.value.some((entry) => entry.registration === "unrecorded"));
-// Season and team size choices follow the tournaments the unrecorded filter lets through.
+const hasRefused = computed(() => all.value.some((entry) => !entry.participationCounted));
+// Season and team size choices follow the tournaments the hidden-tournament filters let through.
 const shown = computed(() =>
-	filterEntries(all.value, { season: null, teamSize: null, showUnrecorded: showUnrecorded.value }),
+	filterEntries(all.value, {
+		season: null,
+		teamSize: null,
+		showUnrecorded: showUnrecorded.value,
+		showRefused: showRefused.value,
+	}),
 );
 const seasons = computed(() => [...new Set(shown.value.map(seasonOf))].sort((a, b) => b - a));
 const teamSizes = computed(() =>
@@ -151,20 +154,6 @@ const teamSizes = computed(() =>
 );
 const summary = computed(() => summarize(entries.value));
 const partners = computed(() => frequentPartners(entries.value));
-
-const tiles = computed(() => [
-	{ key: "tournaments", value: summary.value.tournaments },
-	{ key: "wins", value: summary.value.wins },
-	{ key: "podiums", value: summary.value.podiums },
-	{ key: "quarters", value: summary.value.quarters },
-	{ key: "roundsOf16", value: summary.value.roundsOf16 },
-	{ key: "winRate", value: summary.value.winRate === null ? "–" : `${summary.value.winRate} %` },
-]);
-
-const totals = computed(() => {
-	const { won, lost, pointsFor, pointsAgainst } = summary.value;
-	return t("playerRecord.totals", { won, lost, pointsFor, pointsAgainst });
-});
 
 const duel = computed(() =>
 	ownPlayerId.value === null || isSelf.value ? null : headToHead(entries.value, ownPlayerId.value),
@@ -183,11 +172,6 @@ function sizeLabel(size: number): string {
 	return size <= 3 ? t(`playerRecord.sizes.${size}`) : t("playerRecord.sizes.other", { count: size });
 }
 
-function partnerFigures(partner: FrequentPartner): string {
-	const count = t("playerRecord.partners.tournaments", { count: partner.tournaments });
-	return partner.winRate === null ? count : `${count} · ${partner.winRate} %`;
-}
-
 async function load(id: number): Promise<void> {
 	loading.value = true;
 	failed.value = false;
@@ -195,6 +179,7 @@ async function load(id: number): Promise<void> {
 	season.value = null;
 	teamSize.value = null;
 	showUnrecorded.value = false;
+	showRefused.value = false;
 	openSide.value = null;
 	try {
 		const loaded = await playersService.getTournamentRecord(id);
@@ -226,13 +211,42 @@ watch(
   gap: var(--app-space-sm);
 }
 
-.filter-check {
+.chips {
   grid-column: 1 / -1;
   display: flex;
-  align-items: center;
+  flex-wrap: wrap;
   gap: 0.5rem;
-  font-size: 0.8125rem;
+}
+
+.chip {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0.7rem;
+  border: 1px solid var(--app-border);
+  border-radius: 999px;
+  font-size: 0.75rem;
   color: var(--app-text-muted);
+  cursor: pointer;
+}
+
+.chip--on {
+  border-color: var(--app-primary);
+  background: var(--app-primary-soft);
+  color: var(--app-primary-dark);
+}
+
+.chip:focus-within {
+  outline: 2px solid var(--app-primary);
+}
+
+.chip-input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
 }
 
 .filter {
@@ -245,33 +259,10 @@ watch(
   font: inherit;
 }
 
-.tiles {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--app-space-sm);
-}
-
-.tile {
-  display: grid;
-  justify-items: center;
-  padding: var(--app-space-sm);
-  text-align: center;
-}
-
-.tile strong {
-  font-size: 1.25rem;
-}
-
-.tile span,
-.totals,
-.muted {
-  font-size: 0.75rem;
-  color: var(--app-text-muted);
-}
-
-.totals,
 .muted {
   margin: 0;
+  font-size: 0.75rem;
+  color: var(--app-text-muted);
   text-align: center;
 }
 
@@ -301,7 +292,6 @@ watch(
   font: inherit;
   font-size: 0.875rem;
   text-align: left;
-  text-decoration: none;
   cursor: pointer;
 }
 

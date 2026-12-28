@@ -33,4 +33,5 @@ export interface TournamentDetail extends TournamentSummary {
 	days: TournamentDay[];
 	ranking: TournamentRanking;
 	registration: TournamentRegistration;
+	viewerParticipationCounted: boolean | null;
 }

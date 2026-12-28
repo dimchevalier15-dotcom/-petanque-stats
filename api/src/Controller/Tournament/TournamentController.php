@@ -11,9 +11,11 @@ use App\Dto\Request\CreateTournamentTeamRequest;
 use App\Dto\Request\RenameTournamentTeamRequest;
 use App\Dto\Request\UpdateTournamentTeamSeedingRequest;
 use App\Dto\Request\UpdateTournamentMemberRequest;
+use App\Dto\Request\UpdateTournamentParticipationRequest;
 use App\Dto\Request\UpdateTournamentRequest;
 use App\Service\Tournament\SuperMeleeRosterService;
 use App\Service\Tournament\TournamentCatalogService;
+use App\Service\Tournament\TournamentParticipationService;
 use App\Service\Tournament\TournamentRosterService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -27,6 +29,7 @@ final class TournamentController extends AbstractController
         private TournamentCatalogService $catalog,
         private TournamentRosterService $roster,
         private SuperMeleeRosterService $meleeRoster,
+        private TournamentParticipationService $participation,
     ) {
     }
 
@@ -60,6 +63,19 @@ final class TournamentController extends AbstractController
     public function show(int $tournamentId): Response
     {
         return $this->http->respond(fn () => $this->catalog->detail($this->http->user($this->getUser()), $tournamentId));
+    }
+
+    #[Route('/api/tournaments/{tournamentId}/participation', name: 'api_tournaments_participation', methods: ['PUT'], requirements: ['tournamentId' => '\d+'])]
+    public function updateParticipation(int $tournamentId, Request $request): Response
+    {
+        return $this->http->respond(function () use ($tournamentId, $request) {
+            /** @var UpdateTournamentParticipationRequest $input */
+            $input = $this->http->body($request, UpdateTournamentParticipationRequest::class);
+            $user = $this->http->user($this->getUser());
+            $this->participation->setCounted($user, $tournamentId, $input->counted === true);
+
+            return $this->catalog->detail($user, $tournamentId);
+        });
     }
 
     #[Route('/api/tournaments/{tournamentId}', name: 'api_tournaments_delete', methods: ['DELETE'], requirements: ['tournamentId' => '\d+'])]
