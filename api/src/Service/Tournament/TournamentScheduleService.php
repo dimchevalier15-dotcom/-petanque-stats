@@ -22,7 +22,10 @@ use App\Enum\TournamentDayStatus;
 use App\Enum\TournamentMatchPhase;
 use App\Enum\TournamentMatchStatus;
 use App\Enum\TournamentPlayoffRound;
+use App\Enum\TournamentStageStatus;
 use App\Enum\TournamentStatus;
+use App\Repository\TournamentStageRepository;
+use App\Service\Tournament\Stage\StageRegistry;
 use App\Repository\TournamentDayRepository;
 use App\Repository\TournamentMatchRepository;
 use App\Repository\TournamentRepository;
@@ -40,6 +43,9 @@ final class TournamentScheduleService
         private TournamentDayRepository $days,
         private TournamentMatchRepository $matches,
         private TournamentLaneCatalog $lanes,
+        private TournamentDayDeletionPolicy $dayDeletion,
+        private TournamentStageRepository $stages,
+        private StageRegistry $stageRegistry,
     ) {
     }
 
@@ -121,7 +127,28 @@ final class TournamentScheduleService
 
     public function deleteDay(User $user, int $tournamentId, int $dayId): TournamentDetailResponse
     {
-        throw new TournamentRuleException('day_not_deletable', 'A generated stage day cannot be removed.', 409);
+        return $this->entityManager->wrapInTransaction(function () use ($user, $tournamentId, $dayId): TournamentDetailResponse {
+            $tournament = $this->context->requireAdmin($user, $tournamentId);
+            $this->tournaments->lockById((int) $tournament->getId());
+            $day = $this->context->requireDay($tournament, $dayId);
+            if (!$this->dayDeletion->canDelete($tournament, $day)) {
+                throw new TournamentRuleException(
+                    'day_not_deletable',
+                    'Only the last generated round of a stage can be removed, and no following stage may have started.',
+                    409,
+                );
+            }
+            foreach ($this->matches->findForDay($day) as $match) {
+                $this->entityManager->remove($match);
+            }
+            $this->entityManager->remove($day);
+            $this->entityManager->flush();
+            $this->reopenIncompleteStages($tournament);
+            $this->refreshTournamentStatus($tournament);
+            $this->entityManager->flush();
+
+            return $this->views->detail($user, $tournament);
+        });
     }
 
     public function deleteMatch(User $user, int $tournamentId, int $matchId): TournamentDetailResponse
@@ -358,5 +385,20 @@ final class TournamentScheduleService
             return;
         }
         $tournament->setStatus(TournamentStatus::UPCOMING);
+    }
+
+    private function reopenIncompleteStages(Tournament $tournament): void
+    {
+        foreach ($this->stages->findForTournament($tournament) as $stage) {
+            if ($stage->getStatus() !== TournamentStageStatus::COMPLETED) {
+                continue;
+            }
+            if (!$this->stageRegistry->for($stage->getSystem())->isComplete($stage)) {
+                $stage->setStatus(TournamentStageStatus::IN_PROGRESS);
+            }
+        }
+        if ($tournament->getStatus() === TournamentStatus::FINISHED) {
+            $tournament->setStatus(TournamentStatus::IN_PROGRESS);
+        }
     }
 }

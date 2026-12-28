@@ -172,6 +172,63 @@ final class TournamentHttpTest extends WebDatabaseTestCase
         self::assertSame(['final', 'third_place'], array_column($final['matches'], 'playoffRound'));
     }
 
+    public function testDeletingTheLastKnockoutRoundAllowsRegeneratingItAfterScoreFix(): void
+    {
+        $client = $this->createDatabaseClient();
+        $suffix = $this->suffix();
+        $admin = $this->user('ko-del-'.$suffix, UserRole::TOURNAMENT_ORGANIZER);
+        $this->em()->flush();
+        $token = $this->token($admin);
+        $payload = $this->settings([$admin->getId()]);
+        $payload['stages'] = [['system' => 'knockout', 'settings' => ['thirdPlaceMatch' => false]]];
+        $this->json($client, 'POST', '/api/tournaments', $token, $payload);
+        $base = '/api/tournaments/'.$this->payload($client)['id'];
+        for ($index = 0; $index < 4; ++$index) {
+            $player = new Player('Del', 'Ko', 'Del'.$index.$suffix);
+            $this->em()->persist($player);
+            $this->em()->flush();
+            $this->json($client, 'POST', $base.'/teams', $token, [
+                'name' => 'Team '.$index,
+                'playerIds' => [$player->getId()],
+                'seeding' => $index + 1,
+            ]);
+        }
+
+        $this->json($client, 'POST', $base.'/rounds', $token, []);
+        self::assertSame(201, $client->getResponse()->getStatusCode());
+        $semiDetail = $this->payload($client);
+        $semiDay = $semiDetail['days'][0];
+        self::assertTrue($semiDetail['days'][0]['matches'][0]['team1']['teamId'] > 0);
+        foreach ($semiDay['matches'] as $match) {
+            $this->json($client, 'PATCH', $base.'/matches/'.$match['id'].'/score', $token, ['score1' => 13, 'score2' => 4]);
+        }
+
+        $this->json($client, 'POST', $base.'/rounds', $token, []);
+        self::assertSame(201, $client->getResponse()->getStatusCode());
+        $withFinal = $this->payload($client);
+        self::assertCount(2, $withFinal['days']);
+        $finalDayId = $withFinal['days'][1]['id'];
+        self::assertTrue($withFinal['days'][1]['deletable']);
+
+        $semiMatch = $semiDay['matches'][0];
+        $this->json($client, 'PATCH', $base.'/matches/'.$semiMatch['id'].'/score', $token, ['score1' => 4, 'score2' => 13]);
+        self::assertSame(200, $client->getResponse()->getStatusCode());
+
+        $client->request('DELETE', $base.'/days/'.$finalDayId, server: ['HTTP_AUTHORIZATION' => 'Bearer '.$token]);
+        self::assertSame(200, $client->getResponse()->getStatusCode(), (string) $client->getResponse()->getContent());
+        $afterDelete = $this->payload($client);
+        self::assertCount(1, $afterDelete['days']);
+
+        $this->json($client, 'POST', $base.'/rounds', $token, []);
+        self::assertSame(201, $client->getResponse()->getStatusCode(), (string) $client->getResponse()->getContent());
+        $regenerated = $this->payload($client);
+        self::assertCount(2, $regenerated['days']);
+        $newFinal = $regenerated['days'][1];
+        self::assertNotSame($finalDayId, $newFinal['id']);
+        $expectedFinalist = $semiMatch['team2']['teamId'];
+        self::assertSame($expectedFinalist, $newFinal['matches'][0]['team1']['teamId']);
+    }
+
     public function testClosingARoundFinishesLiveMatchesAndReopeningLetsPlayersScoreAgain(): void
     {
         $client = $this->createDatabaseClient();

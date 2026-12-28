@@ -52,6 +52,7 @@ final class TournamentViewFactory
         private SuperMeleePlayerLabel $meleeLabels,
         private TournamentStageRepository $stages,
         private StageOrchestrator $orchestrator,
+        private TournamentDayDeletionPolicy $dayDeletion,
         private TournamentParticipationService $participation,
         private CountryService $countries,
     ) {
@@ -366,7 +367,7 @@ final class TournamentViewFactory
                 $day->getExcludedLaneNumbers(),
                 $this->lanes->usableLaneNumbers($tournament->getNumberOfLanes(), $day->getExcludedLaneNumbers()),
                 $readyToClose && $matches !== [],
-                false,
+                $this->dayDeletion->canDelete($tournament, $day),
                 $matches,
                 $day->getByeTeamIds(),
                 $day->getExemptTeamIds(),

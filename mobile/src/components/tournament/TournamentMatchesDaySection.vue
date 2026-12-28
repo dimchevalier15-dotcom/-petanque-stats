@@ -35,7 +35,7 @@
         outlined
         :label="t('tournaments.actions.deleteDay')"
         :loading="deletingDay"
-        @click="emit('deleteDay', day.id)"
+        @click="confirmDelete = true"
       />
       <Button
         v-if="showAdminDayActions && admin && day.readyToClose"
@@ -68,6 +68,29 @@
     >
       <p class="info-text">{{ t('tournaments.matches.closeInfoClose') }}</p>
       <p class="info-text">{{ t('tournaments.matches.closeInfoReopen') }}</p>
+    </Dialog>
+    <Dialog
+      v-model:visible="confirmDelete"
+      modal
+      :header="t('tournaments.matches.deleteDayTitle')"
+      :style="{ width: 'min(28rem, 92vw)' }"
+    >
+      <p class="info-text">{{ t('tournaments.matches.deleteDayBody') }}</p>
+      <template #footer>
+        <Button
+          type="button"
+          :label="t('tournaments.actions.cancel')"
+          text
+          @click="confirmDelete = false"
+        />
+        <Button
+          type="button"
+          severity="danger"
+          :label="t('tournaments.actions.deleteDay')"
+          :loading="deletingDay"
+          @click="confirmRemoveDay"
+        />
+      </template>
     </Dialog>
   </div>
 </template>
@@ -130,6 +153,12 @@ const emit = defineEmits<{
 
 const { t } = useI18n();
 const closeInfo = ref(false);
+const confirmDelete = ref(false);
+
+function confirmRemoveDay(): void {
+	confirmDelete.value = false;
+	emit("deleteDay", props.day.id);
+}
 
 function teamName(teamId: number): string {
 	const team = props.teams.find((item) => item.id === teamId);
