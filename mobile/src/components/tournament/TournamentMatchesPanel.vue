@@ -198,6 +198,7 @@ import {
 } from "../../utils/tournamentDays";
 import { formatTournamentMatchSideName } from "../../utils/tournamentMatchSideName";
 import {
+	stageTeams,
 	teamNameWithSeeding,
 	tournamentTeamSeeding,
 } from "../../utils/tournamentSeeding";
@@ -476,6 +477,7 @@ function dayPdfTitle(day: TournamentDay): string {
 }
 
 async function exportDayPdf(day: TournamentDay): Promise<void> {
+	const teams = stageTeams(props.teams, props.stages, day.stageId);
 	await downloadTournamentDayPdf(
 		`${props.tournamentName}-${dayPdfTitle(day)}`,
 		props.tournamentName,
@@ -492,11 +494,11 @@ async function exportDayPdf(day: TournamentDay): Promise<void> {
 			wave: match.wave ?? 1,
 			team1: teamNameWithSeeding(
 				formatTournamentMatchSideName(match.team1, t),
-				tournamentTeamSeeding(props.teams, match.team1.teamId),
+				tournamentTeamSeeding(teams, match.team1.teamId),
 			),
 			team2: teamNameWithSeeding(
 				formatTournamentMatchSideName(match.team2, t),
-				tournamentTeamSeeding(props.teams, match.team2.teamId),
+				tournamentTeamSeeding(teams, match.team2.teamId),
 			),
 			score1: match.score1,
 			score2: match.score2,

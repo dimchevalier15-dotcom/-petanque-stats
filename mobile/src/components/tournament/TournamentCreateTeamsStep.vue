@@ -2,9 +2,36 @@
   <div class="teams-step">
     <p class="hint">{{ t('tournaments.createFlow.teamsHint') }}</p>
 
+    <div class="team-create app-card" data-cy="tournament-team-add-panel">
+      <TournamentTeamCreateForm
+        :min-players-per-team="minPlayersPerTeam"
+        :max-players-per-team="maxPlayersPerTeam"
+        :exclude-ids="rosterIds"
+        :show-seeding="showSeeding"
+        :title="t('tournaments.admin.addTeam')"
+        :submit-label="t('tournaments.createFlow.addTeam')"
+        :reset-key="addFormResetKey"
+        submit-on-enter
+        @submit="addTeam"
+        @error="(error) => emit('error', error)"
+      />
+    </div>
+
+    <p class="list-title" role="status">
+      {{ t('teamEntry.teams', { count: teams.length }) }}
+      <span v-if="lastAddedName" class="added">
+        <i class="pi pi-check" aria-hidden="true" />
+        {{ t('teamEntry.added', { name: lastAddedName }) }}
+      </span>
+    </p>
+
     <ul v-if="teams.length > 0" class="team-list">
-      <li v-for="team in teams" :key="team.localId">
-        <details class="team-fold app-card" :open="expandedId === team.localId">
+      <li v-for="team in newestFirst" :key="team.localId">
+        <details
+          class="team-fold app-card"
+          :class="{ 'team-fold--new': team.localId === lastAddedId }"
+          :open="expandedId === team.localId"
+        >
           <summary class="team-summary" @click.prevent="toggleExpand(team.localId)">
             <span class="team-summary-identity">
               <span class="team-summary-name">{{ displayName(team) }}</span>
@@ -48,19 +75,6 @@
     </ul>
     <p v-else class="empty app-card">{{ t('tournaments.createFlow.teamsEmpty') }}</p>
 
-    <div class="team-create app-card" data-cy="tournament-team-add-panel">
-      <TournamentTeamCreateForm
-        :min-players-per-team="minPlayersPerTeam"
-        :max-players-per-team="maxPlayersPerTeam"
-        :exclude-ids="rosterIds"
-        :show-seeding="showSeeding"
-        :title="t('tournaments.admin.addTeam')"
-        :submit-label="t('tournaments.createFlow.addTeam')"
-        :reset-key="addFormResetKey"
-        @submit="addTeam"
-        @error="(error) => emit('error', error)"
-      />
-    </div>
   </div>
 </template>
 
@@ -100,6 +114,13 @@ const editResetKeys = ref<Record<string, number>>({});
 const addFormResetKey = ref(0);
 
 const rosterIds = computed(() => rosterPlayerIdsFromPending(props.teams));
+// The team just added shows up right under the form, without scrolling.
+const newestFirst = computed(() => [...props.teams].reverse());
+const lastAddedId = ref<string | null>(null);
+const lastAddedName = computed(() => {
+	const team = props.teams.find((item) => item.localId === lastAddedId.value);
+	return team ? displayName(team) : "";
+});
 
 function displayName(team: TournamentPendingTeam): string {
 	return displayPendingTeamName(team);
@@ -151,10 +172,12 @@ function saveTeam(
 }
 
 function addTeam(payload: { name: string; players: Player[]; seeding: number | null }): void {
+	const localId = newPendingTeamId();
+	lastAddedId.value = localId;
 	emit("update:teams", [
 		...props.teams,
 		{
-			localId: newPendingTeamId(),
+			localId,
 			name: payload.name,
 			players: payload.players,
 			seeding: payload.seeding,
@@ -186,6 +209,31 @@ function removeTeam(localId: string): void {
   color: var(--app-text-muted);
   font-size: 0.875rem;
   line-height: 1.45;
+}
+
+.list-title {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--app-space-xs);
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.added {
+  color: var(--app-primary-dark);
+}
+
+.team-fold--new {
+  animation: team-added 1.6s ease;
+}
+
+@keyframes team-added {
+  from {
+    background: var(--app-primary-soft);
+    border-color: var(--app-primary);
+  }
 }
 
 .team-list {

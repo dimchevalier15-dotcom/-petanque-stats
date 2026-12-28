@@ -22,6 +22,7 @@ export interface TournamentDetail extends TournamentSummary {
 		status: string;
 		settings: Record<string, number | string>;
 		ranking: TournamentRanking;
+		seeds?: { teamId: number; seed: number }[];
 	}[];
 	meleePlayers: TournamentTeamPlayer[];
 	seedingLocked: boolean;

@@ -1,4 +1,16 @@
 {
+  "playerSearch": {
+    "searching": "Suche läuft…",
+    "minChars": "Geben Sie mindestens {count} Zeichen ein, um zu suchen",
+    "remainingChars": "Fehlende Zeichen bis zur Suche: {count}"
+  },
+  "teamEntry": {
+    "roster": "Spieler im Team: {count} / {max}",
+    "full": "Team vollständig. Entfernen Sie einen Spieler, um einen anderen hinzuzufügen.",
+    "alreadyTaken": "{name} ist bereits in einem Team.",
+    "teams": "Teams: {count}",
+    "added": "{name} hinzugefügt"
+  },
   "app": {
     "title": "Pétanque-Analyse",
     "update": {

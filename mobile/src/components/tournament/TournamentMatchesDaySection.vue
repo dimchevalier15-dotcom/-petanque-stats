@@ -10,7 +10,7 @@
     </p>
     <DayMatches
       :day="day"
-      :teams="teams"
+      :teams="dayTeams"
       :melee-players="meleePlayers"
       :team-groups="teamGroups"
       :viewer-team-id="viewerTeamId"
@@ -107,7 +107,7 @@ import type {
 	TournamentTeamPlayer,
 } from "../../models/TournamentTeam";
 import { stageTeamGroups } from "../../utils/tournamentGroups";
-import { teamNameWithSeeding } from "../../utils/tournamentSeeding";
+import { stageTeams, teamNameWithSeeding } from "../../utils/tournamentSeeding";
 import DayMatches from "./TournamentDayMatches.vue";
 
 const props = defineProps<{
@@ -160,8 +160,12 @@ function confirmRemoveDay(): void {
 	emit("deleteDay", props.day.id);
 }
 
+const dayTeams = computed(() =>
+	stageTeams(props.teams, props.stages, props.day.stageId),
+);
+
 function teamName(teamId: number): string {
-	const team = props.teams.find((item) => item.id === teamId);
+	const team = dayTeams.value.find((item) => item.id === teamId);
 	if (!team) {
 		return String(teamId);
 	}

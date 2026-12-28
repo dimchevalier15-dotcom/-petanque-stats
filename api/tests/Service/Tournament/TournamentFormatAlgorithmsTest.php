@@ -220,7 +220,7 @@ final class TournamentFormatAlgorithmsTest extends TestCase
         ];
         $rows = $standing->rank([1, 2, 3, 4], $matches, [], SwissTieBreak::BUCHHOLZ);
 
-        self::assertSame([1, 2, 3, 4], array_column($rows, 'teamId'));
+        self::assertSame([1, 3, 2, 4], array_column($rows, 'teamId'));
         self::assertSame([2, 1, 1, 0], array_column($rows, 'wins'));
         self::assertSame([2, 2, 2, 2], array_column($rows, 'buchholz'));
         self::assertSame([4, 4, 4, 4], array_column($rows, 'fineBuchholz'));

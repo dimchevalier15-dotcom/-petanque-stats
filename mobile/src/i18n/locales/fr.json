@@ -1,4 +1,16 @@
 {
+  "playerSearch": {
+    "searching": "Recherche en cours…",
+    "minChars": "Tapez au moins {count} caractères pour chercher",
+    "remainingChars": "Caractères restants avant la recherche : {count}"
+  },
+  "teamEntry": {
+    "roster": "Joueurs de l'équipe : {count} / {max}",
+    "full": "Équipe complète. Retirez un joueur pour en ajouter un autre.",
+    "alreadyTaken": "{name} fait déjà partie d'une équipe.",
+    "teams": "Équipes : {count}",
+    "added": "{name} ajoutée"
+  },
   "app": {
     "title": "Pétanque Analytics",
     "update": {

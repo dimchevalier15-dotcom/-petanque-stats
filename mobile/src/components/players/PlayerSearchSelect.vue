@@ -9,6 +9,11 @@
         :placeholder="placeholder"
         force-selection
         fluid
+        :min-length="minQueryLength"
+        :delay="0"
+        :loading="loading"
+        @focus="focused = true"
+        @blur="focused = false"
         @complete="onComplete"
         @item-select="onItemSelect"
         @clear="onClear"
@@ -26,6 +31,11 @@
       :placeholder="placeholder"
       force-selection
       fluid
+      :min-length="minQueryLength"
+      :delay="0"
+      :loading="loading"
+      @focus="focused = true"
+      @blur="focused = false"
       @complete="onComplete"
       @item-select="onItemSelect"
       @clear="onClear"
@@ -34,12 +44,15 @@
         <span data-cy="player-search-option">{{ option.label }}</span>
       </template>
     </AutoComplete>
+    <!-- Always rendered: a line that comes and goes would move the buttons below. -->
+    <p class="search-status" role="status" data-cy="player-search-status">{{ status }}</p>
     <p v-if="showEmptyHint && emptyHint" class="empty-hint">{{ emptyHint }}</p>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import AutoComplete from 'primevue/autocomplete'
 import { accountService } from '../../services/account'
 import { playersService } from '../../services/players'
@@ -56,6 +69,8 @@ const props = withDefaults(
     authenticatedSearch?: boolean
     minQueryLength?: number
     searchPlayers?: (query: string) => Promise<Player[]>
+    /** Empties the field once a player is picked, for lists filled one player at a time. */
+    clearOnSelect?: boolean
   }>(),
   {
     label: undefined,
@@ -65,6 +80,7 @@ const props = withDefaults(
     authenticatedSearch: false,
     minQueryLength: 3,
     searchPlayers: undefined,
+    clearOnSelect: false,
   },
 )
 
@@ -74,10 +90,48 @@ const emit = defineEmits<{
 }>()
 
 const suggestions = ref<PlayerSearchOption[]>([])
-const selectedOption = ref<PlayerSearchOption | null>(null)
+// The AutoComplete holds the typed text until an option is picked.
+const selectedOption = ref<PlayerSearchOption | string | null>(null)
 const lastResults = ref<Player[]>([])
 const showEmptyHint = ref(false)
 let searchTimer: number | undefined
+let searchRun = 0
+const loading = ref(false)
+const focused = ref(false)
+const { t } = useI18n()
+
+const query = computed(() =>
+  typeof selectedOption.value === 'string' ? selectedOption.value.trim() : '',
+)
+const status = computed(() => {
+  if (loading.value) {
+    return t('playerSearch.searching')
+  }
+  const picked = selectedOption.value !== null && typeof selectedOption.value !== 'string'
+  if (!focused.value || picked || query.value.length >= props.minQueryLength) {
+    return ''
+  }
+  return query.value === ''
+    ? t('playerSearch.minChars', { count: props.minQueryLength })
+    : t('playerSearch.remainingChars', { count: props.minQueryLength - query.value.length })
+})
+
+function cancelSearch() {
+  window.clearTimeout(searchTimer)
+  searchRun += 1
+  loading.value = false
+}
+
+// Below the minimum the AutoComplete stays silent, so the pending search is dropped here.
+// The suggestions must stay: pressing on one blurs the field, which empties it before the click lands.
+watch(query, (value) => {
+  if (value.length < props.minQueryLength) {
+    cancelSearch()
+    showEmptyHint.value = false
+  }
+})
+
+onBeforeUnmount(cancelSearch)
 
 watch(
   () => props.modelValue,
@@ -99,9 +153,7 @@ async function searchPlayers(q: string): Promise<Player[]> {
 
 function onComplete(event: { query: string }) {
   const q = event.query.trim()
-  if (searchTimer) {
-    clearTimeout(searchTimer)
-  }
+  cancelSearch()
 
   if (q.length < props.minQueryLength) {
     suggestions.value = []
@@ -110,13 +162,25 @@ function onComplete(event: { query: string }) {
     return
   }
 
+  const run = searchRun
+  loading.value = true
+  showEmptyHint.value = false
   searchTimer = window.setTimeout(async () => {
-    const list = await searchPlayers(q)
-    lastResults.value = list
-    suggestions.value = list.map(playerToSearchOption)
-    showEmptyHint.value = list.length === 0
-    if (list.length === 0) {
-      emit('empty')
+    try {
+      const list = await searchPlayers(q)
+      if (run !== searchRun) {
+        return
+      }
+      lastResults.value = list
+      suggestions.value = list.map(playerToSearchOption)
+      showEmptyHint.value = list.length === 0
+      if (list.length === 0) {
+        emit('empty')
+      }
+    } finally {
+      if (run === searchRun) {
+        loading.value = false
+      }
     }
   }, 300)
 }
@@ -124,6 +188,12 @@ function onComplete(event: { query: string }) {
 function onItemSelect(event: { value: PlayerSearchOption }) {
   const player = lastResults.value.find((item) => item.id === event.value.id) ?? null
   emit('update:modelValue', player)
+  if (props.clearOnSelect) {
+    // One tick later: the field only empties if it has first received the picked option.
+    void nextTick(() => {
+      selectedOption.value = null
+    })
+  }
 }
 
 function onClear() {
@@ -138,9 +208,18 @@ function onClear() {
   gap: var(--app-space-xs);
 }
 
-.empty-hint {
+.empty-hint,
+.search-status {
   margin: 0;
   font-size: 0.8125rem;
   color: var(--app-text-muted);
+}
+
+.search-status {
+  height: 1.3em;
+  overflow: hidden;
+  line-height: 1.3;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 </style>

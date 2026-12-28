@@ -139,6 +139,13 @@ final class TournamentHttpTest extends WebDatabaseTestCase
         self::assertSame('completed', $finished['stages'][0]['status']);
         self::assertSame($match['team2']['teamId'], $finished['stages'][0]['ranking']['rows'][1]['teamId']);
         self::assertSame('knockout', $finished['days'][3]['phase']);
+        // The knockout inherits the Swiss ranks, the first stage keeps the registration seeding.
+        self::assertSame([], $finished['stages'][0]['seeds']);
+        self::assertSame(
+            array_slice(array_column($finished['stages'][0]['ranking']['rows'], 'teamId'), 0, 2),
+            array_column($finished['stages'][1]['seeds'], 'teamId'),
+        );
+        self::assertSame([1, 2], array_column($finished['stages'][1]['seeds'], 'seed'));
     }
 
     public function testKnockoutFinalComesWithTheThirdPlaceMatch(): void

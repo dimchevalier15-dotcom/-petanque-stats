@@ -1,4 +1,16 @@
 {
+  "playerSearch": {
+    "searching": "Vyhledávání…",
+    "minChars": "Pro hledání zadejte alespoň {count} znaky",
+    "remainingChars": "Zbývající znaky do vyhledávání: {count}"
+  },
+  "teamEntry": {
+    "roster": "Hráči v týmu: {count} / {max}",
+    "full": "Tým je kompletní. Pro přidání dalšího hráče někoho odeberte.",
+    "alreadyTaken": "{name} už je v týmu.",
+    "teams": "Týmy: {count}",
+    "added": "Přidáno: {name}"
+  },
   "app": {
     "title": "Pétanque Analytics",
     "update": {

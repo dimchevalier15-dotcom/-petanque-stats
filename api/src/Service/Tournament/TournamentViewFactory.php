@@ -20,6 +20,7 @@ use App\Entity\Tournament;
 use App\Entity\TournamentDay;
 use App\Entity\TournamentDayFakeTeam;
 use App\Entity\TournamentMatch;
+use App\Entity\TournamentStage;
 use App\Entity\TournamentTeam;
 use App\Entity\User;
 use App\Enum\TournamentDayStatus;
@@ -35,6 +36,7 @@ use App\Repository\TournamentTeamPlayerRepository;
 use App\Repository\TournamentTeamRepository;
 use App\Service\CountryService;
 use App\Service\Tournament\Stage\StageOrchestrator;
+use App\Service\Tournament\Stage\StageRoster;
 
 final class TournamentViewFactory
 {
@@ -55,6 +57,7 @@ final class TournamentViewFactory
         private TournamentDayDeletionPolicy $dayDeletion,
         private TournamentParticipationService $participation,
         private CountryService $countries,
+        private StageRoster $stageRoster,
     ) {
     }
 
@@ -193,10 +196,29 @@ final class TournamentViewFactory
                 $stage->getStatus()->value,
                 $stage->getSettings(),
                 $this->orchestrator->rankingFor($stage),
+                $this->inheritedSeeds($stage),
             );
         }
 
         return $responses;
+    }
+
+    /**
+     * The first stage keeps the seeding typed at registration.
+     *
+     * @return list<array{teamId: int, seed: int}>
+     */
+    private function inheritedSeeds(TournamentStage $stage): array
+    {
+        if ($stage->getPosition() <= 1) {
+            return [];
+        }
+        $seeds = [];
+        foreach ($this->stageRoster->entries($stage) as $entry) {
+            $seeds[] = ['teamId' => (int) $entry->getTeam()->getId(), 'seed' => $entry->getSeedRank()];
+        }
+
+        return $seeds;
     }
 
     /**

@@ -156,6 +156,7 @@ import {
 } from "../../utils/tournamentBracket";
 import { tournamentTeamPlayers } from "../../utils/tournamentMatchSideName";
 import {
+	stageTeams,
 	teamNameWithSeeding,
 	tournamentTeamSeeding,
 } from "../../utils/tournamentSeeding";
@@ -194,6 +195,9 @@ const bracketStage = computed(() =>
 	activeStage.value && isBracketSystem(activeStage.value.system)
 		? activeStage.value
 		: null,
+);
+const seededTeams = computed(() =>
+	stageTeams(props.teams ?? [], stageTabs.value, activeStage.value?.id),
 );
 const bracketDays = computed(() =>
 	(props.days ?? []).filter((day) => day.stageId === bracketStage.value?.id),
@@ -304,7 +308,7 @@ function diffClass(value: number): string {
 }
 
 function rowSeeding(row: TournamentStanding): number | null {
-	return tournamentTeamSeeding(props.teams ?? [], row.teamId);
+	return tournamentTeamSeeding(seededTeams.value, row.teamId);
 }
 
 function rowPlayers(row: TournamentStanding): TournamentTeamPlayer[] {

@@ -1,10 +1,10 @@
 <template>
-  <div class="team-create-body">
+  <div ref="root" class="team-create-body" @keydown.enter.capture="onEnter">
     <p v-if="title" class="team-create-title">{{ title }}</p>
     <div class="team-identity">
       <label class="app-field team-name-field" data-cy="tournament-team-name-field">
         <span>{{ t('tournaments.fields.teamName') }}</span>
-        <InputText v-model="teamName" :placeholder="namePlaceholder" fluid />
+        <InputText v-model="teamName" data-team-name :placeholder="namePlaceholder" fluid />
       </label>
       <label
         v-if="showSeeding || title"
@@ -21,24 +21,34 @@
         />
       </label>
     </div>
+    <div class="roster" aria-live="polite">
+      <p class="roster-title">
+        {{ t('teamEntry.roster', { count: selectedPlayers.length, max: maxPlayersPerTeam }) }}
+      </p>
+      <TransitionGroup name="chip" tag="ul" class="roster-list">
+        <li v-for="player in selectedPlayers" :key="player.id" class="chip" data-cy="tournament-team-player">
+          <i class="pi pi-check-circle chip-check" aria-hidden="true" />
+          <span class="chip-name">{{ playerLabel(player) }}</span>
+          <Button
+            type="button"
+            icon="pi pi-times"
+            text
+            rounded
+            :aria-label="t('tournaments.actions.remove')"
+            @click="removePlayer(player.id)"
+          />
+        </li>
+      </TransitionGroup>
+    </div>
+    <p v-if="teamFull" class="hint">{{ t('teamEntry.full') }}</p>
     <TournamentPlayerAdd
+      v-else
       :key="playerAddKey"
       :placeholder="t('tournaments.admin.players')"
       :exclude-ids="excludeIds"
       @select="pushPlayer"
       @error="(error) => emit('error', error)"
     />
-    <div v-for="player in selectedPlayers" :key="player.id" class="chip">
-      <span>{{ playerLabel(player) }}</span>
-      <Button
-        type="button"
-        icon="pi pi-times"
-        text
-        rounded
-        :aria-label="t('tournaments.actions.remove')"
-        @click="removePlayer(player.id)"
-      />
-    </div>
     <p v-if="showSeeding" class="hint">{{ t('tournaments.fields.seedingHint') }}</p>
     <p class="hint">{{ teamSizeHint }}</p>
     <div class="team-create-actions">
@@ -55,7 +65,8 @@
         :disabled="!canSubmit"
         :loading="loading"
         data-cy="tournament-team-submit"
-        @click="submit"
+        data-team-submit
+        @click="submit($event.detail === 0)"
       />
     </div>
   </div>
@@ -64,7 +75,7 @@
 <script setup lang="ts">
 import Button from "primevue/button";
 import InputText from "primevue/inputtext";
-import { computed, ref, watch } from "vue";
+import { computed, nextTick, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import type { Player } from "../../models/Player";
 import {
@@ -86,6 +97,8 @@ const props = withDefaults(
 		initialDraft?: { name: string; players: Player[]; seeding?: number | null } | null;
 		showSeeding?: boolean;
 		seedingLocked?: boolean;
+		/** For the forms that add a team: Enter in a field does what the button does. */
+		submitOnEnter?: boolean;
 	}>(),
 	{
 		showCancel: false,
@@ -93,6 +106,7 @@ const props = withDefaults(
 		initialDraft: null,
 		showSeeding: false,
 		seedingLocked: false,
+		submitOnEnter: false,
 	},
 );
 
@@ -107,6 +121,7 @@ const teamName = ref("");
 const seeding = ref<number | null>(null);
 const selectedPlayers = ref<Player[]>([]);
 const playerAddKey = ref(0);
+const root = ref<HTMLElement | null>(null);
 
 const namePlaceholder = computed(() =>
 	teamNamePlaceholderFromPlayers(selectedPlayers.value),
@@ -117,6 +132,9 @@ const canSubmit = computed(() =>
 		selectedPlayers.value.length,
 		props.maxPlayersPerTeam,
 	),
+);
+const teamFull = computed(
+	() => selectedPlayers.value.length >= props.maxPlayersPerTeam,
 );
 const teamSizeHint = computed(() =>
 	t("tournaments.admin.teamSizeHint", {
@@ -169,6 +187,34 @@ function pushPlayer(player: Player): void {
 		return;
 	}
 	selectedPlayers.value.push(player);
+	// The search field disappears with a full team: keep Enter usable from the button.
+	if (props.submitOnEnter && teamFull.value) {
+		focusLater("[data-team-submit]");
+	}
+}
+
+function focusLater(selector: string): void {
+	void nextTick(() => root.value?.querySelector<HTMLElement>(selector)?.focus());
+}
+
+// Runs in the capture phase, to read the search field before Enter picks a suggestion:
+// picking empties it, and the same keystroke would then add the team.
+function onEnter(event: KeyboardEvent): void {
+	const field = event.target;
+	if (
+		!props.submitOnEnter ||
+		!(field instanceof HTMLInputElement) ||
+		field.closest("[data-enter-creates-player]")
+	) {
+		return;
+	}
+	// Also keeps Enter away from the surrounding creation form.
+	event.preventDefault();
+	// Text left in the player search is a player not picked yet: adding now would lose it.
+	const pendingSearch = field.getAttribute("role") === "combobox" && field.value !== "";
+	if (!event.repeat && !event.isComposing && !pendingSearch) {
+		submit(true);
+	}
 }
 
 function removePlayer(playerId: number): void {
@@ -184,8 +230,8 @@ function reset(): void {
 	playerAddKey.value += 1;
 }
 
-function submit(): void {
-	if (!canSubmit.value) {
+function submit(fromKeyboard: boolean): void {
+	if (!canSubmit.value || props.loading) {
 		return;
 	}
 	const weight = seeding.value;
@@ -195,6 +241,10 @@ function submit(): void {
 		seeding: props.showSeeding && typeof weight === "number" && Number.isInteger(weight) ? weight : null,
 	});
 	reset();
+	// Not after a tap: it would open the keyboard on a phone.
+	if (fromKeyboard && props.submitOnEnter) {
+		focusLater("input[data-team-name]");
+	}
 }
 </script>
 
@@ -235,16 +285,55 @@ function submit(): void {
   padding-inline: 0.35rem;
 }
 
+.roster {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.roster-title {
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--app-text-muted);
+}
+
+.roster-list {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
 .chip {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: var(--app-space-sm);
   min-height: var(--app-touch-min);
   padding: 0 0.25rem 0 0.75rem;
-  border: 1px solid var(--app-border);
+  border: 1px solid var(--app-primary);
   border-radius: var(--app-radius-sm);
-  background: var(--app-surface-muted);
+  background: var(--app-primary-soft);
+  color: var(--app-primary-dark);
+  font-weight: 700;
+}
+
+.chip-check {
+  color: var(--app-primary);
+}
+
+.chip-name {
+  flex: 1;
+  min-width: 0;
+}
+
+.chip-enter-active {
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.chip-enter-from {
+  opacity: 0;
+  transform: scale(0.94);
 }
 
 .hint {

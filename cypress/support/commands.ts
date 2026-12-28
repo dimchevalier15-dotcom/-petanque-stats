@@ -64,6 +64,7 @@ Cypress.Commands.add('selectTournamentPlayerByLastName', (lastName: string) => {
 Cypress.Commands.add('createTournamentPlayerInWizard', (firstName: string, lastName: string) => {
   cy.intercept('POST', '**/api/players').as('createPlayer')
   cy.get('[data-cy="tournament-team-add-panel"]').within(() => {
+    cy.get('[data-cy="tournament-player-create-toggle"]').click()
     cy.get('[data-cy="tournament-player-create-first"] input').click({ force: true }).type(firstName, { force: true })
     cy.get('[data-cy="tournament-player-create-last"] input').click({ force: true }).type(lastName, { force: true })
     cy.get('[data-cy="tournament-player-create"] .create-btn').click()

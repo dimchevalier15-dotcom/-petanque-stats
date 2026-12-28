@@ -163,6 +163,7 @@
           :submit-label="t('tournaments.actions.save')"
           show-cancel
           :reset-key="createFormReset"
+          submit-on-enter
           :loading="createTeamBusy"
           @submit="createTeamFromForm"
           @cancel="cancelCreateTeam"
