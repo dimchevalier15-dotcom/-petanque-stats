@@ -2343,7 +2343,7 @@
         "swissRounds": "Anzahl der Swiss-Runden",
         "swissTieBreak": "Feinwertung",
         "tieBreaks": { "buchholz": "Buchholz / Feinbuchholz", "point_average": "Punktedifferenz" },
-        "tieBreakHints": { "buchholz": "Rangliste: Siege, dann Buchholz (Siege der Gegner), dann Feinbuchholz (Buchholz dieser Gegner).", "point_average": "Rangliste: Siege, dann Punktedifferenz (erzielte minus kassierte Punkte), dann erzielte Punkte. Ein Freilos zählt als 13-7-Sieg." },
+        "tieBreakHints": { "buchholz": "Rangliste: Siege, dann Buchholz (Siege der Gegner), dann Feinbuchholz, dann Punktedifferenz (erzielte minus kassierte Punkte), dann erzielte Punkte.", "point_average": "Rangliste: Siege, dann Punktedifferenz (erzielte minus kassierte Punkte), dann erzielte Punkte. Ein Freilos zählt als 13-7-Sieg." },
       "qualifiers": "Für die Play-offs qualifizierte Teams",
       "drawsForbidden": "Unentschieden sind nicht erlaubt.",
       "championshipQualifiers": "Die besten 8 Teams qualifizieren sich für die Play-offs.",

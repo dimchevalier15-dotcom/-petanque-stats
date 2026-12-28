@@ -14,12 +14,10 @@ import {
 } from "./tournamentPdfChrome";
 
 export interface TournamentRankingPdfRow {
-	seeding: string;
 	position: string;
 	name: string;
 	played: string;
 	wins: string;
-	losses: string;
 	points: string;
 	pointsFor: string;
 	pointsAgainst: string;
@@ -35,12 +33,10 @@ export interface TournamentRankingPdfGroup {
 }
 
 export interface TournamentRankingPdfColumns {
-	seeding: string;
 	position: string;
 	name: string;
 	played: string;
 	wins: string;
-	losses: string;
 	points: string;
 	pointsFor: string;
 	pointsAgainst: string;
@@ -49,21 +45,68 @@ export interface TournamentRankingPdfColumns {
 	fineBuchholz?: string;
 }
 
+export interface TournamentRankingPdfOptions {
+	swiss?: boolean;
+}
+
+function teamRankingPdfCells(
+	columns: TournamentRankingPdfColumns,
+	row: TournamentRankingPdfRow,
+	options: TournamentRankingPdfOptions,
+): string[] {
+	const buchholz = columns.buchholz !== undefined;
+	const cells = [
+		row.position,
+		row.name,
+		row.played,
+		...(options.swiss ? [] : [row.wins]),
+		row.points,
+	];
+	if (options.swiss && buchholz) {
+		cells.push(row.buchholz ?? "", row.fineBuchholz ?? "");
+	}
+	cells.push(row.pointsFor, row.pointsAgainst, row.difference);
+	if (!options.swiss && buchholz) {
+		cells.push(row.buchholz ?? "", row.fineBuchholz ?? "");
+	}
+	return cells;
+}
+
+function teamRankingPdfHead(
+	columns: TournamentRankingPdfColumns,
+	options: TournamentRankingPdfOptions,
+): string[] {
+	const buchholz = columns.buchholz !== undefined;
+	const head = [
+		columns.position,
+		columns.name,
+		columns.played,
+		...(options.swiss ? [] : [columns.wins]),
+		columns.points,
+	];
+	if (options.swiss && buchholz) {
+		head.push(columns.buchholz ?? "", columns.fineBuchholz ?? "");
+	}
+	head.push(columns.pointsFor, columns.pointsAgainst, columns.difference);
+	if (!options.swiss && buchholz) {
+		head.push(columns.buchholz ?? "", columns.fineBuchholz ?? "");
+	}
+	return head;
+}
+
 export function formatTournamentRankingPdfDiff(value: number): string {
 	return value > 0 ? `+${value}` : String(value);
 }
 
 export function tournamentRankingPdfRow(
 	row: TournamentStanding,
-	seeding: string,
+	name: string,
 ): TournamentRankingPdfRow {
 	return {
-		seeding,
 		position: String(row.position),
-		name: row.teamName,
+		name,
 		played: String(row.played),
 		wins: String(row.wins),
-		losses: String(row.losses),
 		points: String(row.points),
 		pointsFor: String(row.pointsFor),
 		pointsAgainst: String(row.pointsAgainst),
@@ -84,6 +127,7 @@ export async function buildTournamentRankingPdf(
 	columns: TournamentRankingPdfColumns,
 	groups: TournamentRankingPdfGroup[],
 	melee: boolean,
+	options: TournamentRankingPdfOptions = {},
 ) {
 	const [{ jsPDF }, { default: autoTable }, logo] = await Promise.all([
 		import("jspdf"),
@@ -99,27 +143,11 @@ export async function buildTournamentRankingPdf(
 				columns.name,
 				columns.played,
 				columns.wins,
-				columns.losses,
 				columns.pointsFor,
 				columns.pointsAgainst,
 				columns.difference,
 			]
-		: [
-				columns.seeding,
-				columns.position,
-				columns.name,
-				columns.played,
-				columns.wins,
-				columns.losses,
-				columns.points,
-				columns.pointsFor,
-				columns.pointsAgainst,
-				columns.difference,
-			];
-	const buchholz = columns.buchholz !== undefined;
-	if (buchholz) {
-		head.push(columns.buchholz ?? "", columns.fineBuchholz ?? "");
-	}
+		: teamRankingPdfHead(columns, options);
 	const body: (
 		| string[]
 		| { content: string; colSpan: number; styles: Record<string, unknown> }[]
@@ -150,30 +178,17 @@ export async function buildTournamentRankingPdf(
 							row.name,
 							row.played,
 							row.wins,
-							row.losses,
 							row.pointsFor,
 							row.pointsAgainst,
 							row.difference,
 						]
-					: [
-							row.seeding,
-							row.position,
-							row.name,
-							row.played,
-							row.wins,
-							row.losses,
-							row.points,
-							row.pointsFor,
-							row.pointsAgainst,
-							row.difference,
-							...(buchholz ? [row.buchholz ?? "", row.fineBuchholz ?? ""] : []),
-						],
+					: teamRankingPdfCells(columns, row, options),
 			);
 			bodyRows.push(row);
 		}
 	}
 
-	const nameIndex = melee ? 1 : 2;
+	const nameIndex = 1;
 	autoTable(doc, {
 		startY: headerHeight + 8,
 		margin: { top: headerHeight + 8, left: margin, right: margin, bottom: 14 },
@@ -197,16 +212,10 @@ export async function buildTournamentRankingPdf(
 			fontSize: 8,
 			halign: "center",
 		},
-		columnStyles: melee
-			? {
-					0: { cellWidth: 12 },
-					1: { halign: "left" },
-				}
-			: {
-					0: { cellWidth: 12 },
-					1: { cellWidth: 12 },
-					2: { halign: "left" },
-				},
+		columnStyles: {
+			0: { cellWidth: 12 },
+			1: { halign: "left" },
+		},
 		alternateRowStyles: { fillColor: TOURNAMENT_PDF_ROW_ALT },
 		didParseCell: (data) => {
 			if (data.section === "head" && data.column.index === nameIndex) {
@@ -237,6 +246,7 @@ export async function downloadTournamentRankingPdf(
 	columns: TournamentRankingPdfColumns,
 	groups: TournamentRankingPdfGroup[],
 	melee: boolean,
+	options?: TournamentRankingPdfOptions,
 ): Promise<void> {
 	const doc = await buildTournamentRankingPdf(
 		tournamentName,
@@ -244,6 +254,7 @@ export async function downloadTournamentRankingPdf(
 		columns,
 		groups,
 		melee,
+		options,
 	);
 	doc.save(`${sanitizeTournamentPdfFileName(fileBaseName, "classement")}.pdf`);
 }

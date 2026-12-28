@@ -4,7 +4,10 @@
     class="team"
     :class="{ 'team--right': align === 'right', 'team--compact': compact }"
   >
-    <span class="team-label">{{ label }}</span>
+    <span class="team-title">
+      <span class="team-label">{{ label }}</span>
+      <span v-if="seedingLabel" class="team-seeding">{{ seedingLabel }}</span>
+    </span>
     <span v-if="playerSubtitle" class="team-player">{{ playerSubtitle }}</span>
   </span>
   <RouterLink
@@ -14,7 +17,10 @@
     :to="{ name: 'playerRecord', params: { id: singlePlayer.id } }"
     @click.stop
   >
-    <span class="team-label">{{ label }}</span>
+    <span class="team-title">
+      <span class="team-label">{{ label }}</span>
+      <span v-if="seedingLabel" class="team-seeding">{{ seedingLabel }}</span>
+    </span>
     <span v-if="playerSubtitle" class="team-player">{{ playerSubtitle }}</span>
   </RouterLink>
   <button
@@ -34,7 +40,10 @@
     @mouseleave="onPointerLeave"
     @click="onTriggerClick"
   >
-    <span class="team-label">{{ label }}</span>
+    <span class="team-title">
+      <span class="team-label">{{ label }}</span>
+      <span v-if="seedingLabel" class="team-seeding">{{ seedingLabel }}</span>
+    </span>
     <span v-if="playerSubtitle" class="team-player">{{ playerSubtitle }}</span>
   </button>
   <Teleport to="body">
@@ -92,6 +101,7 @@ import { useI18n } from "vue-i18n";
 import { RouterLink, useRoute } from "vue-router";
 import type { TournamentTeamPlayer } from "../../models/TournamentTeam";
 import { formatTournamentPlayerName } from "../../utils/tournamentMatchSideName";
+import { formatTournamentSeeding } from "../../utils/tournamentSeeding";
 
 const HINT_EVENT = "tournament-team-composition-open";
 const VIEWPORT_GAP = 10;
@@ -104,13 +114,17 @@ const props = withDefaults(
 		playerSubtitle?: string;
 		align?: "left" | "right";
 		compact?: boolean;
+		seeding?: number | null;
 	}>(),
 	{
 		playerSubtitle: "",
 		align: "left",
 		compact: false,
+		seeding: null,
 	},
 );
+
+const seedingLabel = computed(() => formatTournamentSeeding(props.seeding));
 
 const { t } = useI18n();
 const route = useRoute();
@@ -313,9 +327,23 @@ onBeforeUnmount(() => {
   font-size: 0.9rem;
 }
 
+.team-title {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.15rem;
+  min-width: 0;
+  max-width: 100%;
+}
+
 .team-label {
   font-weight: 800;
   overflow-wrap: anywhere;
+}
+
+.team-seeding {
+  flex-shrink: 0;
+  font-weight: inherit;
+  color: var(--app-text-muted);
 }
 
 .team-player {
@@ -367,8 +395,13 @@ onBeforeUnmount(() => {
   font-weight: 700;
 }
 
-.team--compact .team-label {
+.team--compact .team-title {
   max-width: 100%;
+  overflow: hidden;
+}
+
+.team--compact .team-label {
+  min-width: 0;
   overflow: hidden;
   font-weight: 700;
   font-size: 0.6875rem;

@@ -2340,7 +2340,7 @@
         "swissRounds": "Nombre de tours Swiss",
         "swissTieBreak": "Départage",
         "tieBreaks": { "buchholz": "Buchholz / Buchholz fin", "point_average": "Point-average" },
-        "tieBreakHints": { "buchholz": "Classement : victoires, puis Buchholz (victoires des adversaires rencontrés), puis Buchholz fin (Buchholz de ces adversaires).", "point_average": "Classement : victoires, puis point-average (points marqués moins encaissés), puis points marqués. Un exempt compte comme une victoire 13-7." },
+        "tieBreakHints": { "buchholz": "Classement : victoires, puis Buchholz (victoires des adversaires rencontrés), puis Buchholz fin, puis point-average (points marqués moins encaissés), puis points marqués.", "point_average": "Classement : victoires, puis point-average (points marqués moins encaissés), puis points marqués. Un exempt compte comme une victoire 13-7." },
       "qualifiers": "Équipes qualifiées pour les play-offs",
       "drawsForbidden": "Les matchs nuls ne sont pas autorisés.",
       "championshipQualifiers": "Les 8 premières équipes sont qualifiées pour les play-offs.",

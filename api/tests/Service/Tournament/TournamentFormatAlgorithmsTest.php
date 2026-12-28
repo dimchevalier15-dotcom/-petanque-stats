@@ -209,6 +209,24 @@ final class TournamentFormatAlgorithmsTest extends TestCase
         self::assertFalse($standing->cutoffTied($rows, 2, SwissTieBreak::POINT_AVERAGE));
     }
 
+    public function testSwissBuchholzFallsBackToPointAverageThenPointsScored(): void
+    {
+        $standing = new SwissStanding();
+        $matches = [
+            [1, 2, 13, 8],
+            [3, 4, 13, 8],
+            [1, 3, 13, 10],
+            [2, 4, 13, 10],
+        ];
+        $rows = $standing->rank([1, 2, 3, 4], $matches, [], SwissTieBreak::BUCHHOLZ);
+
+        self::assertSame([1, 2, 3, 4], array_column($rows, 'teamId'));
+        self::assertSame([2, 1, 1, 0], array_column($rows, 'wins'));
+        self::assertSame([2, 2, 2, 2], array_column($rows, 'buchholz'));
+        self::assertSame([4, 4, 4, 4], array_column($rows, 'fineBuchholz'));
+        self::assertFalse($standing->cutoffTied($rows, 2, SwissTieBreak::BUCHHOLZ));
+    }
+
     public function testSwissByeScoresThirteenSevenWithoutBuchholz(): void
     {
         $rows = (new SwissStanding())->rank([1], [], [1], SwissTieBreak::POINT_AVERAGE);

@@ -55,25 +55,24 @@
     <div v-else-if="!bracketStage" class="table-wrap app-card">
       <table>
         <colgroup>
-          <col v-if="!melee" class="c-seed" />
           <col class="c-rank" />
           <col class="c-team" />
-          <col :span="(melee ? 6 : 7) + (buchholzColumns ? 2 : 0)" class="c-num" />
+          <col :span="numericColCount" class="c-num" />
         </colgroup>
         <thead>
           <tr>
-            <th v-if="!melee" class="col-seed">{{ t('tournaments.ranking.seeding') }}</th>
             <th class="col-rank">{{ t('tournaments.ranking.position') }}</th>
             <th class="col-team">{{ melee ? t('tournaments.ranking.player') : t('tournaments.ranking.team') }}</th>
             <th>{{ t('tournaments.ranking.played') }}</th>
-            <th>{{ t('tournaments.ranking.wins') }}</th>
-            <th>{{ t('tournaments.ranking.losses') }}</th>
+            <th v-if="showWinsColumn">{{ t('tournaments.ranking.wins') }}</th>
             <th v-if="!melee" class="col-pts">{{ t('tournaments.ranking.points') }}</th>
+            <th v-if="buchholzAfterPoints">{{ t('tournaments.ranking.buchholz') }}</th>
+            <th v-if="buchholzAfterPoints">{{ t('tournaments.ranking.fineBuchholz') }}</th>
             <th>{{ t('tournaments.ranking.for') }}</th>
             <th>{{ t('tournaments.ranking.against') }}</th>
             <th>{{ melee ? t('tournaments.ranking.average') : t('tournaments.ranking.diff') }}</th>
-            <th v-if="buchholzColumns">{{ t('tournaments.ranking.buchholz') }}</th>
-            <th v-if="buchholzColumns">{{ t('tournaments.ranking.fineBuchholz') }}</th>
+            <th v-if="buchholzAtEnd">{{ t('tournaments.ranking.buchholz') }}</th>
+            <th v-if="buchholzAtEnd">{{ t('tournaments.ranking.fineBuchholz') }}</th>
           </tr>
         </thead>
         <tbody>
@@ -82,7 +81,6 @@
             :key="row.teamId"
             :class="{ 'row--qualified': row.qualifiedForPlayoffs }"
           >
-            <td v-if="!melee" class="col-seed">{{ formatTournamentSeeding(rowSeeding(row)) }}</td>
             <td class="col-rank">
               <span class="rank" :class="rankTone(row.position)">{{ row.position }}</span>
             </td>
@@ -91,6 +89,7 @@
                 <TournamentTeamCompositionHint
                   compact
                   :label="row.teamName"
+                  :seeding="melee ? null : rowSeeding(row)"
                   :players="rowPlayers(row)"
                 />
                 <span
@@ -101,14 +100,15 @@
               </span>
             </td>
             <td>{{ row.played }}</td>
-            <td>{{ row.wins }}</td>
-            <td>{{ row.losses }}</td>
+            <td v-if="showWinsColumn">{{ row.wins }}</td>
             <td v-if="!melee" class="col-pts points">{{ row.points }}</td>
+            <td v-if="buchholzAfterPoints">{{ row.buchholz }}</td>
+            <td v-if="buchholzAfterPoints">{{ row.fineBuchholz }}</td>
             <td>{{ row.pointsFor }}</td>
             <td>{{ row.pointsAgainst }}</td>
             <td :class="diffClass(row.pointsDifference)">{{ formatDiff(row.pointsDifference) }}</td>
-            <td v-if="buchholzColumns">{{ row.buchholz }}</td>
-            <td v-if="buchholzColumns">{{ row.fineBuchholz }}</td>
+            <td v-if="buchholzAtEnd">{{ row.buchholz }}</td>
+            <td v-if="buchholzAtEnd">{{ row.fineBuchholz }}</td>
           </tr>
         </tbody>
       </table>
@@ -156,7 +156,7 @@ import {
 } from "../../utils/tournamentBracket";
 import { tournamentTeamPlayers } from "../../utils/tournamentMatchSideName";
 import {
-	formatTournamentSeeding,
+	teamNameWithSeeding,
 	tournamentTeamSeeding,
 } from "../../utils/tournamentSeeding";
 import TournamentBracket from "./TournamentBracket.vue";
@@ -203,9 +203,26 @@ const groupHint = computed(() =>
 		? t("tournaments.ranking.slovakHint")
 		: t("tournaments.ranking.mastersHint"),
 );
+const isSwiss = computed(() => format.value === "swiss");
 const buchholzColumns = computed(() =>
 	ranking.value.rows.some((row) => row.buchholz != null),
 );
+const showWinsColumn = computed(() => melee.value || !isSwiss.value);
+const buchholzAfterPoints = computed(() => isSwiss.value && buchholzColumns.value);
+const buchholzAtEnd = computed(() => !isSwiss.value && buchholzColumns.value);
+const numericColCount = computed(() => {
+	if (melee.value) {
+		return 5;
+	}
+	let count = 5;
+	if (!isSwiss.value) {
+		count += 1;
+	}
+	if (buchholzColumns.value) {
+		count += 2;
+	}
+	return count;
+});
 const swissHint = computed(() => {
 	if (format.value !== "swiss") {
 		return "";
@@ -325,7 +342,12 @@ const pdfSubtitle = computed(() => {
 
 function rankingPdfGroups() {
 	const toRow = (row: TournamentStanding) =>
-		tournamentRankingPdfRow(row, formatTournamentSeeding(rowSeeding(row)));
+		tournamentRankingPdfRow(
+			row,
+			melee.value
+				? row.teamName
+				: teamNameWithSeeding(row.teamName, rowSeeding(row)),
+		);
 	if (ranking.value.groups.length > 0) {
 		return ranking.value.groups.map((group) => ({
 			title: t("tournaments.ranking.group", { number: group.number }),
@@ -385,14 +407,12 @@ async function exportPdf(): Promise<void> {
 		props.tournamentName,
 		pdfSubtitle.value,
 		{
-			seeding: t("tournaments.ranking.seeding"),
 			position: t("tournaments.ranking.position"),
 			name: melee.value
 				? t("tournaments.ranking.player")
 				: t("tournaments.ranking.team"),
 			played: t("tournaments.ranking.played"),
 			wins: t("tournaments.ranking.wins"),
-			losses: t("tournaments.ranking.losses"),
 			points: t("tournaments.ranking.points"),
 			pointsFor: t("tournaments.ranking.for"),
 			pointsAgainst: t("tournaments.ranking.against"),
@@ -408,6 +428,7 @@ async function exportPdf(): Promise<void> {
 		},
 		rankingPdfGroups(),
 		melee.value,
+		{ swiss: isSwiss.value },
 	);
 }
 </script>
@@ -515,16 +536,12 @@ table {
   background: var(--app-surface);
 }
 
-.c-seed {
-  width: 8%;
-}
-
 .c-rank {
   width: 5%;
 }
 
 .c-team {
-  width: 26%;
+  width: 34%;
 }
 
 .c-num {
@@ -582,12 +599,6 @@ tbody td:first-child {
   padding-left: var(--app-space-sm);
 }
 
-.col-seed {
-  text-align: left;
-  font-variant-numeric: tabular-nums;
-  color: var(--app-text-muted);
-}
-
 thead th:last-child,
 tbody td:last-child {
   padding-right: var(--app-space-sm);
@@ -595,8 +606,7 @@ tbody td:last-child {
 
 .col-rank,
 .col-team,
-thead .col-team,
-thead .col-seed {
+thead .col-team {
   text-align: left;
 }
 

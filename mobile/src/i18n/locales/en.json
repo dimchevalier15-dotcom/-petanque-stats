@@ -2315,7 +2315,7 @@
         "swissRounds": "Number of Swiss rounds",
         "swissTieBreak": "Tie-break",
         "tieBreaks": { "buchholz": "Buchholz / fine Buchholz", "point_average": "Point difference" },
-        "tieBreakHints": { "buchholz": "Ranking: wins, then Buchholz (wins of the opponents met), then fine Buchholz (Buchholz of those opponents).", "point_average": "Ranking: wins, then point difference (scored minus conceded), then points scored. A bye counts as a 13-7 win." },
+        "tieBreakHints": { "buchholz": "Ranking: wins, then Buchholz (wins of the opponents met), then fine Buchholz, then point difference (scored minus conceded), then points scored.", "point_average": "Ranking: wins, then point difference (scored minus conceded), then points scored. A bye counts as a 13-7 win." },
       "qualifiers": "Teams qualified for the play-offs",
       "drawsForbidden": "Draws are not allowed.",
       "championshipQualifiers": "The top 8 teams qualify for the play-offs.",

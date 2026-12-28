@@ -26,13 +26,11 @@ const standing: TournamentStanding = {
 
 describe("tournamentRankingPdfRow", () => {
 	it("formats ranking values for the PDF table", () => {
-		expect(tournamentRankingPdfRow(standing, "(1)")).toEqual({
-			seeding: "(1)",
+		expect(tournamentRankingPdfRow(standing, "Les Boulistes (1)")).toEqual({
 			position: "1",
-			name: "Les Boulistes",
+			name: "Les Boulistes (1)",
 			played: "3",
 			wins: "2",
-			losses: "1",
 			points: "4",
 			pointsFor: "39",
 			pointsAgainst: "28",

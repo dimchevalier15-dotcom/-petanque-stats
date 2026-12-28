@@ -13,8 +13,8 @@ final class SwissStanding
     private const BYE_POINTS_AGAINST = 7;
 
     /**
-     * Buchholz is the sum of the wins of the opponents met, fine Buchholz the sum of their Buchholz.
-     * A bye has no opponent, so it adds nothing to either.
+     * Buchholz is the sum of the wins of the opponents met, fine Buchholz the sum of their Buchholz,
+     * then point-average and points scored when still tied. A bye has no opponent, so it adds nothing to Buchholz.
      *
      * @param list<int> $teamIds
      * @param list<array{0: int, 1: int, 2: int, 3: int}> $scoredMatches
@@ -152,9 +152,11 @@ final class SwissStanding
      */
     private function criteria(array $row, SwissTieBreak $tieBreak): array
     {
+        $pointAverage = $row['pointsFor'] - $row['pointsAgainst'];
+
         return match ($tieBreak) {
-            SwissTieBreak::BUCHHOLZ => [$row['wins'], $row['buchholz'], $row['fineBuchholz']],
-            SwissTieBreak::POINT_AVERAGE => [$row['wins'], $row['pointsFor'] - $row['pointsAgainst'], $row['pointsFor']],
+            SwissTieBreak::BUCHHOLZ => [$row['wins'], $row['buchholz'], $row['fineBuchholz'], $pointAverage, $row['pointsFor']],
+            SwissTieBreak::POINT_AVERAGE => [$row['wins'], $pointAverage, $row['pointsFor']],
         };
     }
 

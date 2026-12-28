@@ -2281,7 +2281,7 @@
         "swissRounds": "Počet švajčiarskych kôl",
         "swissTieBreak": "Rozhodovacie kritérium",
         "tieBreaks": { "buchholz": "Buchholz / jemný Buchholz", "point_average": "Rozdiel bodov" },
-        "tieBreakHints": { "buchholz": "Poradie: výhry, potom Buchholz (výhry súperov), potom jemný Buchholz (Buchholz týchto súperov).", "point_average": "Poradie: výhry, potom rozdiel bodov (dosiahnuté mínus obdržané), potom dosiahnuté body. Voľný žreb sa počíta ako výhra 13-7." },
+        "tieBreakHints": { "buchholz": "Poradie: výhry, potom Buchholz (výhry súperov), potom jemný Buchholz, potom rozdiel bodov (dosiahnuté mínus obdržané), potom dosiahnuté body.", "point_average": "Poradie: výhry, potom rozdiel bodov (dosiahnuté mínus obdržané), potom dosiahnuté body. Voľný žreb sa počíta ako výhra 13-7." },
       "qualifiers": "Tímy postupujúce do play-off",
       "drawsForbidden": "Remízy nie sú povolené.",
       "championshipQualifiers": "Najlepších 8 tímov postupuje do play-off.",

@@ -2343,7 +2343,7 @@
         "swissRounds": "Počet švýcarských kol",
         "swissTieBreak": "Rozhodovací kritérium",
         "tieBreaks": { "buchholz": "Buchholz / jemný Buchholz", "point_average": "Rozdíl bodů" },
-        "tieBreakHints": { "buchholz": "Pořadí: výhry, poté Buchholz (výhry soupeřů), poté jemný Buchholz (Buchholz těchto soupeřů).", "point_average": "Pořadí: výhry, poté rozdíl bodů (dané minus obdržené), poté dané body. Volný los se počítá jako výhra 13-7." },
+        "tieBreakHints": { "buchholz": "Pořadí: výhry, poté Buchholz (výhry soupeřů), poté jemný Buchholz, poté rozdíl bodů (dané minus obdržené), poté dané body.", "point_average": "Pořadí: výhry, poté rozdíl bodů (dané minus obdržené), poté dané body. Volný los se počítá jako výhra 13-7." },
       "qualifiers": "Týmy postupující do play-off",
       "drawsForbidden": "Remízy nejsou povoleny.",
       "championshipQualifiers": "Nejlepších 8 týmů postupuje do play-off.",

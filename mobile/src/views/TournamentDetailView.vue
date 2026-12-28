@@ -6,19 +6,6 @@
     <Message v-if="error" severity="error">{{ error }}</Message>
 
     <template v-if="detail">
-      <p v-if="detail.viewerParticipationCounted !== null" class="participation">
-        <template v-if="detail.viewerParticipationCounted">
-          <button type="button" class="participation-link" :disabled="participationBusy" data-cy="tournament-not-played" @click="setParticipation(false)">
-            {{ t('tournaments.participation.notPlayed') }}
-          </button>
-        </template>
-        <template v-else>
-          <span>{{ t('tournaments.participation.excluded') }}</span>
-          <button type="button" class="participation-link" :disabled="participationBusy" data-cy="tournament-played" @click="setParticipation(true)">
-            {{ t('tournaments.participation.played') }}
-          </button>
-        </template>
-      </p>
       <div v-if="tabs.length > 1" class="type-picker" :style="{ '--tab-count': String(tabs.length) }">
         <SelectButton
           v-model="tab"
@@ -70,14 +57,28 @@
         @show-matches="tab = 'matches'"
         @failed="error = $event"
       />
-      <TournamentOverview
-        v-else-if="tab === 'details'"
-        :format="detail.format"
-        :description="detail.description"
-        :rules="detail.rules"
-        :stages="detail.stages"
-        :country-name="detail.country?.name ?? null"
-      />
+      <template v-else-if="tab === 'details'">
+        <TournamentOverview
+          :format="detail.format"
+          :description="detail.description"
+          :rules="detail.rules"
+          :stages="detail.stages"
+          :country-name="detail.country?.name ?? null"
+        />
+        <p v-if="detail.viewerParticipationCounted !== null" class="participation">
+          <template v-if="detail.viewerParticipationCounted">
+            <button type="button" class="participation-link" :disabled="participationBusy" data-cy="tournament-not-played" @click="setParticipation(false)">
+              {{ t('tournaments.participation.notPlayed') }}
+            </button>
+          </template>
+          <template v-else>
+            <span>{{ t('tournaments.participation.excluded') }}</span>
+            <button type="button" class="participation-link" :disabled="participationBusy" data-cy="tournament-played" @click="setParticipation(true)">
+              {{ t('tournaments.participation.played') }}
+            </button>
+          </template>
+        </p>
+      </template>
     </template>
   </AppPage>
 </template>
@@ -328,7 +329,7 @@ async function deleteMatch(matchId: number): Promise<boolean> {
   display: flex;
   flex-wrap: wrap;
   gap: 0.4rem;
-  margin: 0;
+  margin: 0.75rem 0 0;
   font-size: 0.75rem;
   color: var(--app-text-muted);
 }
