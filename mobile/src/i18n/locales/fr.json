@@ -2306,6 +2306,14 @@
     },
     "empty": "Vous ne participez à aucun tournoi pour le moment.",
     "loading": "Chargement…",
+    "sections": {
+      "inProgress": "En cours",
+      "upcoming": "À venir",
+      "finished": "Terminés"
+    },
+    "createdOn": "Créé le {date}",
+    "retry": "Réessayer",
+    "emptyHint": "Créez votre premier tournoi ou demandez à un organisateur de vous inscrire.",
     "formatLabel": "Championnat aller simple, les 8 premiers se qualifient pour les play-offs.",
     "createFlow": {
       "progress": "Étape {current} sur {total}",

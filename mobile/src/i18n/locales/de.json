@@ -2309,6 +2309,14 @@
     },
     "empty": "Sie sind noch kein Mitglied eines Turniers.",
     "loading": "Laden…",
+    "sections": {
+      "inProgress": "Laufend",
+      "upcoming": "Demnächst",
+      "finished": "Beendet"
+    },
+    "createdOn": "Erstellt am {date}",
+    "retry": "Erneut versuchen",
+    "emptyHint": "Erstellen Sie Ihr erstes Turnier oder bitten Sie einen Veranstalter, Sie hinzuzufügen.",
     "formatLabel": "Meisterschaft im Einzelspiel. Die besten 8 qualifizieren sich für die Play-offs.",
     "createFlow": {
       "progress": "Schritt {current} von {total}",

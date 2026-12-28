@@ -2309,6 +2309,14 @@
     },
     "empty": "Zatím nejste členem žádného turnaje.",
     "loading": "Načítání…",
+    "sections": {
+      "inProgress": "Probíhající",
+      "upcoming": "Nadcházející",
+      "finished": "Dokončené"
+    },
+    "createdOn": "Vytvořeno {date}",
+    "retry": "Zkusit znovu",
+    "emptyHint": "Vytvořte svůj první turnaj nebo požádejte pořadatele, aby vás přidal.",
     "formatLabel": "Mistrovství jedné nohy. 8 nejlepších se kvalifikuje do play-off.",
     "createFlow": {
       "progress": "Krok {current} z {total}",

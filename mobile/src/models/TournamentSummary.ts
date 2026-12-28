@@ -6,4 +6,5 @@ export interface TournamentSummary {
 	format: string;
 	startsAt: string | null;
 	endsAt: string | null;
+	createdAt: string;
 }

@@ -2247,6 +2247,14 @@
     },
     "empty": "Zatiaľ nie ste členom žiadneho turnaja.",
     "loading": "Načítava sa…",
+    "sections": {
+      "inProgress": "Prebiehajúce",
+      "upcoming": "Pripravované",
+      "finished": "Dokončené"
+    },
+    "createdOn": "Vytvorené {date}",
+    "retry": "Skúsiť znova",
+    "emptyHint": "Vytvorte svoj prvý turnaj alebo požiadajte organizátora, aby vás pridal.",
     "formatLabel": "Jednokolový šampionát. Najlepších 8 postupuje do play-off.",
     "createFlow": {
       "progress": "Krok {current} z {total}",

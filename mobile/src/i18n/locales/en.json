@@ -2281,6 +2281,14 @@
     },
     "empty": "You are not a member of any tournament yet.",
     "loading": "Loading…",
+    "sections": {
+      "inProgress": "In progress",
+      "upcoming": "Upcoming",
+      "finished": "Finished"
+    },
+    "createdOn": "Created {date}",
+    "retry": "Retry",
+    "emptyHint": "Create your first tournament or ask an organiser to add you.",
     "formatLabel": "Single-leg championship. The top 8 qualify for the play-offs.",
     "createFlow": {
       "progress": "Step {current} of {total}",

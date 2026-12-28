@@ -60,6 +60,7 @@ final class TournamentHttpTest extends WebDatabaseTestCase
         self::assertSame('Coupe club', $created['name']);
         self::assertSame($this->anyCountryId(), $created['country']['id']);
         self::assertSame('swiss', $created['format']);
+        self::assertNotEmpty($created['createdAt']);
         self::assertCount(2, $created['stages']);
         $tournamentId = $created['id'];
 

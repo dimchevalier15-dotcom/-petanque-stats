@@ -70,6 +70,7 @@ final class TournamentViewFactory
             $first?->getSystem()->value ?? '',
             $tournament->getStartsAt()?->format('Y-m-d'),
             $tournament->getEndsAt()?->format('Y-m-d'),
+            $tournament->getCreatedAt()->format(DATE_ATOM),
         );
     }
 
@@ -137,6 +138,7 @@ final class TournamentViewFactory
             $tournament->getRegistration()->value,
             $viewerParticipationCounted,
             $this->countryItem($tournament),
+            $summary->createdAt,
         );
     }
 

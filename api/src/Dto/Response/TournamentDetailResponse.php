@@ -45,6 +45,7 @@ final class TournamentDetailResponse
         /** Whether the viewer counts this tournament in their record; null when they do not play it. */
         public ?bool $viewerParticipationCounted = null,
         public ?CountryItem $country = null,
+        public string $createdAt = '',
     ) {
     }
 }

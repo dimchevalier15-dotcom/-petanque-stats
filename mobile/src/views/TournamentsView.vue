@@ -3,54 +3,106 @@
     <PageHeader :title="t('tournaments.title')" :subtitle="t('tournaments.subtitle')" :show-back="false" />
 
     <Button
-      class="create-tournament-btn w-full"
+      class="w-full"
+      icon="pi pi-plus"
+      :label="t('tournaments.create')"
       data-cy="tournament-create-open"
       @click="router.push({ name: 'tournamentCreate' })"
-    >
-      <i class="pi pi-plus create-tournament-btn-icon" aria-hidden="true" />
-      <span class="create-tournament-btn-text">{{ t('tournaments.create') }}</span>
-    </Button>
+    />
 
-    <p v-if="loading" class="app-section-subtitle">{{ t('tournaments.loading') }}</p>
-    <Message v-else-if="error" severity="error">{{ error }}</Message>
-    <p v-else-if="tournaments.length === 0" class="empty app-card">{{ t('tournaments.empty') }}</p>
+    <div v-if="loading" class="tournament-skeletons" role="status" :aria-label="t('tournaments.loading')">
+      <Skeleton v-for="index in 4" :key="index" height="4.5rem" border-radius="var(--app-radius)" />
+    </div>
 
-    <button
-      v-for="tournament in tournaments"
-      :key="tournament.id"
-      type="button"
-      class="tournament-card app-card"
-      @click="router.push({ name: 'tournamentDetail', params: { id: tournament.id } })"
-    >
-      <span class="tournament-name">{{ tournament.name }}</span>
-      <span class="tournament-meta">
-        <span class="status">{{ t(`tournaments.status.${tournament.status}`) }}</span>
-        <span v-if="period(tournament)">{{ period(tournament) }}</span>
-      </span>
-      <i class="pi pi-chevron-right" aria-hidden="true" />
-    </button>
+    <template v-else-if="error">
+      <Message severity="error">{{ error }}</Message>
+      <Button icon="pi pi-refresh" :label="t('tournaments.retry')" outlined @click="load" />
+    </template>
+
+    <EmptyState
+      v-else-if="tournaments.length === 0"
+      icon="pi pi-trophy"
+      :title="t('tournaments.empty')"
+      :hint="t('tournaments.emptyHint')"
+    />
+
+    <div v-else class="tournament-sections">
+      <section
+        v-for="section in sections"
+        :key="section.status"
+        class="tournament-section"
+        :class="`tournament-section--${section.status}`"
+        :data-cy="`tournament-section-${section.status}`"
+      >
+        <h2 class="tournament-section-header">
+          <span class="section-dot" aria-hidden="true" />
+          {{ t(sectionLabels[section.status]) }}
+          <span class="section-count">{{ section.tournaments.length }}</span>
+        </h2>
+        <button
+          v-for="tournament in section.tournaments"
+          :key="tournament.id"
+          type="button"
+          class="tournament-card app-card"
+          @click="router.push({ name: 'tournamentDetail', params: { id: tournament.id } })"
+        >
+          <span class="tournament-icon" aria-hidden="true">
+            <i :class="sectionIcons[section.status]" />
+          </span>
+          <span class="tournament-body">
+            <span class="tournament-name">{{ tournament.name }}</span>
+            <span v-if="tournament.description" class="tournament-description">{{ tournament.description }}</span>
+            <span class="tournament-meta">
+              <span v-if="formatName(tournament)" class="tournament-format">{{ formatName(tournament) }}</span>
+              <span>{{ dateLabel(tournament) }}</span>
+            </span>
+          </span>
+          <i class="pi pi-chevron-right tournament-chevron" aria-hidden="true" />
+        </button>
+      </section>
+    </div>
   </AppPage>
 </template>
 
 <script setup lang="ts">
 import Button from "primevue/button";
 import Message from "primevue/message";
-import { onMounted, ref } from "vue";
+import Skeleton from "primevue/skeleton";
+import { computed, onMounted, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRouter } from "vue-router";
 import AppPage from "../components/layout/AppPage.vue";
+import EmptyState from "../components/layout/EmptyState.vue";
 import PageHeader from "../components/layout/PageHeader.vue";
 import type { TournamentSummary } from "../models/TournamentSummary";
 import { tournamentsService } from "../services/tournaments";
 import { tournamentErrorMessage } from "../utils/tournamentError";
+import { groupTournamentsForList } from "../utils/tournamentList";
 
-const { t, te } = useI18n();
+const sectionLabels: Record<TournamentSummary["status"], string> = {
+	in_progress: "tournaments.sections.inProgress",
+	upcoming: "tournaments.sections.upcoming",
+	finished: "tournaments.sections.finished",
+};
+
+const sectionIcons: Record<TournamentSummary["status"], string> = {
+	in_progress: "pi pi-play",
+	upcoming: "pi pi-calendar",
+	finished: "pi pi-trophy",
+};
+
+const { t, te, locale } = useI18n();
 const router = useRouter();
 const tournaments = ref<TournamentSummary[]>([]);
 const loading = ref(true);
 const error = ref("");
+const sections = computed(() => groupTournamentsForList(tournaments.value));
 
-onMounted(async () => {
+onMounted(load);
+
+async function load(): Promise<void> {
+	loading.value = true;
+	error.value = "";
 	try {
 		tournaments.value = await tournamentsService.list();
 	} catch (caught) {
@@ -58,69 +110,179 @@ onMounted(async () => {
 	} finally {
 		loading.value = false;
 	}
-});
+}
 
-function period(tournament: TournamentSummary): string {
-	if (tournament.startsAt && tournament.endsAt) {
-		return `${tournament.startsAt} – ${tournament.endsAt}`;
+function formatName(tournament: TournamentSummary): string {
+	const key = `tournaments.formats.${tournament.format}.name`;
+	return te(key) ? t(key) : "";
+}
+
+function formatDate(value: string): string {
+	// A date without time would otherwise be read as UTC and could show the day before.
+	const date = new Date(value.includes("T") ? value : `${value}T00:00:00`);
+	if (Number.isNaN(date.getTime())) {
+		return "";
 	}
-	return tournament.startsAt ?? tournament.endsAt ?? "";
+	return new Intl.DateTimeFormat(locale.value, { dateStyle: "medium" }).format(
+		date,
+	);
+}
+
+function dateLabel(tournament: TournamentSummary): string {
+	const { startsAt, endsAt, createdAt } = tournament;
+	if (startsAt && endsAt && startsAt !== endsAt) {
+		return `${formatDate(startsAt)} – ${formatDate(endsAt)}`;
+	}
+	const day = startsAt ?? endsAt;
+	if (day) {
+		return formatDate(day);
+	}
+	const created = formatDate(createdAt);
+	return created ? t("tournaments.createdOn", { date: created }) : "";
 }
 </script>
 
 <style scoped>
-.create-tournament-btn:deep(.p-button) {
-  text-decoration: none;
+/* Flex, not grid: a sticky item cannot leave its own grid cell. */
+.tournament-skeletons,
+.tournament-sections,
+.tournament-section {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
 }
 
-.create-tournament-btn-icon {
-  text-decoration: none;
+.tournament-sections {
+  gap: var(--app-space-lg);
 }
 
-.create-tournament-btn-text {
-  text-decoration: underline;
-  text-underline-offset: 0.15em;
+.tournament-skeletons,
+.tournament-section {
+  gap: var(--app-space-sm);
 }
 
-.empty {
+.tournament-section {
+  --section-color: var(--app-primary);
+  --section-soft: var(--app-primary-soft);
+}
+
+.tournament-section--in_progress {
+  --section-color: var(--app-success-text);
+  --section-soft: var(--app-success-badge-bg);
+}
+
+.tournament-section--finished {
+  --section-color: var(--app-text-muted);
+  --section-soft: var(--app-surface-muted);
+}
+
+.tournament-section-header {
+  position: sticky;
+  top: var(--app-page-header-offset, 0px);
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: var(--app-space-sm);
   margin: 0;
-  padding: var(--app-space-md);
+  padding: 0.625rem 0.25rem;
+  border-bottom: 1px solid var(--app-border);
+  background: var(--app-bg);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.section-dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--section-color);
+}
+
+.section-count {
+  margin-left: auto;
+  min-width: 1.5rem;
+  padding: 0.125rem 0.5rem;
+  border-radius: 999px;
+  background: var(--section-soft);
+  color: var(--section-color);
+  text-align: center;
+  letter-spacing: 0;
 }
 
 .tournament-card {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  grid-template-areas: 'name chevron' 'meta chevron';
-  gap: 0.25rem var(--app-space-sm);
+  display: flex;
   align-items: center;
+  gap: var(--app-space-md);
   width: 100%;
+  min-height: var(--app-touch-min);
   padding: var(--app-space-md);
+  font: inherit;
   text-align: left;
   color: inherit;
   cursor: pointer;
+  transition: border-color 0.15s, transform 0.1s;
+}
+
+.tournament-card:hover,
+.tournament-card:focus-visible {
+  border-color: var(--app-border-strong);
+}
+
+.tournament-card:active {
+  transform: scale(0.99);
+}
+
+.tournament-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--app-radius-sm);
+  background: var(--section-soft);
+  color: var(--section-color);
+}
+
+.tournament-body {
+  display: grid;
+  flex: 1;
+  gap: 0.25rem;
+  min-width: 0;
 }
 
 .tournament-name {
-  grid-area: name;
   font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.tournament-description {
+  overflow: hidden;
+  color: var(--app-text-muted);
+  font-size: 0.8125rem;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 .tournament-meta {
-  grid-area: meta;
   display: flex;
   flex-wrap: wrap;
-  gap: var(--app-space-sm);
+  align-items: center;
+  gap: 0.25rem var(--app-space-sm);
   color: var(--app-text-muted);
-  font-size: 0.8125rem;
+  font-size: 0.75rem;
 }
 
-.status {
-  color: var(--app-primary);
+.tournament-format {
+  padding: 0.0625rem 0.5rem;
+  border: 1px solid var(--app-border-strong);
+  border-radius: 999px;
   font-weight: 700;
 }
 
-.tournament-card i {
-  grid-area: chevron;
+.tournament-chevron {
+  flex: none;
   color: var(--app-text-subtle);
 }
 </style>

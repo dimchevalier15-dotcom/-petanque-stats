@@ -14,6 +14,7 @@ final class TournamentSummaryResponse
         public string $format,
         public ?string $startsAt,
         public ?string $endsAt,
+        public string $createdAt,
     ) {
     }
 }

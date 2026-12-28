@@ -24,6 +24,7 @@ function toSummary(dto: TournamentSummaryResponse): TournamentSummary {
 		format: dto.format,
 		startsAt: dto.startsAt,
 		endsAt: dto.endsAt,
+		createdAt: dto.createdAt ?? "",
 	};
 }
 
