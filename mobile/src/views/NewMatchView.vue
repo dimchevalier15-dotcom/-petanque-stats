@@ -7,6 +7,10 @@
 
   <section class="new-match" :class="{ 'new-match--guest': guest.isGuestSession }">
     <form class="setup-form" @submit.prevent="submit">
+      <p v-if="prefillError" class="form-banner" role="alert">{{ prefillError }}</p>
+      <p v-else-if="tournamentPrefill" class="tournament-banner" data-cy="new-match-tournament">
+        {{ t('tournaments.matchActions.banner', { name: tournamentPrefill.tournamentName, lane: tournamentPrefill.laneNumber }) }}
+      </p>
       <section class="type-bar" :aria-label="t('matches.create.typeSection')">
         <SelectButton
           v-model="type"
@@ -96,7 +100,7 @@
           :label="t('matches.actions.start')"
           icon="pi pi-play"
           :loading="submitting"
-          :disabled="submitting || !canStart"
+          :disabled="submitting || !canStart || (fromTournament && !tournamentPrefill)"
           data-cy="new-match-start"
         />
       </div>
@@ -158,6 +162,9 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useRoute } from 'vue-router'
+import { tournamentStatsService } from '../services/tournamentStats'
+import { tournamentErrorMessage } from '../utils/tournamentError'
 import InputText from 'primevue/inputtext'
 import Button from 'primevue/button'
 import Dialog from 'primevue/dialog'
@@ -166,24 +173,58 @@ import PageHeader from '../components/layout/PageHeader.vue'
 import MatchTeamPanel from '../components/match/MatchTeamPanel.vue'
 import NotationHelpButton from '../components/match/NotationHelpButton.vue'
 import NotationHelpDialog from '../components/match/NotationHelpDialog.vue'
+import { DEFAULT_TARGET_SCORE } from '../models/Match'
 import { draftScore, useMatchDraftResume } from '../composables/useMatchDraftResume'
 import { useNewMatchSetup } from '../composables/useNewMatchSetup'
+import { patchDraftOpeningForTournamentMatch } from '../services/matchDraftStorage'
 import { useGuestStore } from '../stores/guest'
 import { useAuthStore } from '../stores/auth'
+import { normalizeOpeningScore } from '../utils/matchScore'
 
-const { t } = useI18n()
+const { t, te } = useI18n()
 const guest = useGuestStore()
 const auth = useAuthStore()
-const { draft, resume, abandon } = useMatchDraftResume()
+const { draft, resume, abandon, refresh: refreshDraft } = useMatchDraftResume()
 
-const backTo = computed(() =>
-  guest.isGuestSession ? { name: 'login' } : { name: 'home' },
-)
+const route = useRoute()
+const tournamentId = Number(route.query.tournament ?? 0)
+const tournamentMatchId = Number(route.query.tournamentMatch ?? 0)
+const fromTournament = tournamentId > 0 && tournamentMatchId > 0
+const prefillError = ref('')
+
+const backTo = computed(() => {
+  if (fromTournament) return { name: 'tournamentDetail', params: { id: tournamentId } }
+  return guest.isGuestSession ? { name: 'login' } : { name: 'home' }
+})
+
+/** Without the tournament data the match would not be linked: starting stays blocked. */
+async function loadTournamentMatch(): Promise<void> {
+  try {
+    const prefill = await tournamentStatsService.getPrefill(tournamentId, tournamentMatchId)
+    applyTournamentPrefill(prefill)
+    const openingA = normalizeOpeningScore(prefill.openingScoreA ?? 0, DEFAULT_TARGET_SCORE)
+    const openingB = normalizeOpeningScore(prefill.openingScoreB ?? 0, DEFAULT_TARGET_SCORE)
+    if (
+      patchDraftOpeningForTournamentMatch(
+        auth.user?.id ?? null,
+        prefill.matchId,
+        openingA,
+        openingB,
+      )
+    ) {
+      refreshDraft()
+    }
+  } catch (caught) {
+    prefillError.value = tournamentErrorMessage(caught, t, te)
+  }
+}
 
 const setup = useNewMatchSetup()
 const {
   type,
   statisticsMode,
+  tournamentPrefill,
+  applyTournamentPrefill,
   typeOptions,
   modeOptions,
   canStart,
@@ -236,6 +277,9 @@ function confirmAbandon(): void {
 onMounted(() => {
   if (!auth.isAuthenticated) {
     guest.enterGuestMode()
+  }
+  if (fromTournament) {
+    void loadTournamentMatch()
   }
 })
 </script>
@@ -310,6 +354,16 @@ onMounted(() => {
   font-weight: 800;
   letter-spacing: 0.12em;
   color: var(--app-text-subtle);
+}
+
+.tournament-banner {
+  margin: 0;
+  padding: var(--app-space-sm) var(--app-space-md);
+  border-radius: var(--app-radius-sm);
+  background: var(--app-primary-soft);
+  color: var(--app-primary-dark);
+  font-size: 0.8125rem;
+  font-weight: 600;
 }
 
 .form-banner {

@@ -1,5 +1,6 @@
 import type { MatchType, PlayerRole, ShotType, StatisticsMode } from './Match'
 import type { EndRecord, TeamSubstitution } from './MatchPlay'
+import type { TournamentMatchRef } from './TournamentStats'
 
 /**
  * A match participant, identified across the whole play engine by its id.
@@ -36,6 +37,8 @@ export interface MatchSetup {
   defaultShotTypes?: Record<number, ShotType>
   startingRoles: Record<number, PlayerRole>
   participants: MatchParticipant[]
+  /** Set when the match was started from a tournament. Team A is its first team. */
+  tournamentMatch?: TournamentMatchRef
   /** ISO date-time the match was started, sent as the match date. */
   startedAt: string
 }

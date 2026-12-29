@@ -238,6 +238,37 @@ export function hasMatchDraft(
 }
 
 /** Converts a finished guest draft into a user-owned draft ready for server save. */
+/**
+ * Aligns the local draft with the tournament score when returning from a tournament match.
+ * Returns true when the stored draft was updated.
+ */
+export function patchDraftOpeningForTournamentMatch(
+  expectedUserId: number | null,
+  tournamentMatchId: number,
+  openingScoreA: number,
+  openingScoreB: number,
+): boolean {
+  try {
+    const draft = loadMatchDraft(expectedUserId)
+    if (draft === null || draft.tournamentMatch?.matchId !== tournamentMatchId) {
+      return false
+    }
+    if (draft.openingScoreA === openingScoreA && draft.openingScoreB === openingScoreB) {
+      return false
+    }
+    const updated: MatchDraft = {
+      ...draft,
+      openingScoreA,
+      openingScoreB,
+      savedAt: new Date().toISOString(),
+    }
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(updated))
+    return true
+  } catch {
+    return false
+  }
+}
+
 export function transferGuestDraftToUser(userId: number, draft: MatchDraft): void {
   try {
     const transferred: MatchDraft = {

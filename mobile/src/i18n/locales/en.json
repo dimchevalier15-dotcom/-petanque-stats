@@ -2285,6 +2285,16 @@
   }
 ,
   "tournaments": {
+    "matchActions": {
+      "menu": "Match actions",
+      "track": "Track ball by ball",
+      "resume": "Resume tracking",
+      "viewStats": "View statistics",
+      "unlinkStats": "Unlink statistics",
+      "unlinkConfirm": "Unlink the statistics from this tournament match? The tracked match and the score are kept.",
+      "openTournament": "Open tournament {name}",
+      "banner": "Match of the tournament “{name}”, lane {lane}. The score will be reported to the tournament."
+    },
     "title": "Tournaments",
     "subtitle": "Tournaments you belong to",
     "create": "Create a tournament",

@@ -63,6 +63,10 @@ final class CreateMatchRequest
      * Ignored when null or unparsable.
      */
     public ?string $playedAt = null;
+
+    /** Tournament match being tracked. The match is saved without the link when it cannot be made. */
+    #[Assert\Positive]
+    public ?int $tournamentMatchId = null;
 }
 
 final class CreateMatchStartingRole

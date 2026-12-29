@@ -2313,6 +2313,16 @@
     }
   },
   "tournaments": {
+    "matchActions": {
+      "menu": "Spielaktionen",
+      "track": "Kugel für Kugel erfassen",
+      "resume": "Erfassung fortsetzen",
+      "viewStats": "Statistiken ansehen",
+      "unlinkStats": "Statistiken trennen",
+      "unlinkConfirm": "Statistiken von diesem Turnierspiel trennen? Das erfasste Spiel und der Spielstand bleiben erhalten.",
+      "openTournament": "Turnier {name} öffnen",
+      "banner": "Spiel des Turniers „{name}“, Bahn {lane}. Der Spielstand wird ins Turnier übernommen."
+    },
     "title": "Turniere",
     "subtitle": "Turniere, denen Sie angehören",
     "create": "Erstellen Sie ein Turnier",

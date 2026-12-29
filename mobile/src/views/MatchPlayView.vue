@@ -603,6 +603,7 @@ import type { MatchDraft, MatchParticipant, MatchPlayState, MatchSetup } from '.
 import type { LiveMatchData } from '../models/LiveMatch'
 import { loadMatchDraft, saveMatchDraft } from '../services/matchDraftStorage'
 import { useLiveMatchSync } from '../composables/useLiveMatchSync'
+import { useTournamentLiveScore } from '../composables/useTournamentLiveScore'
 import { buildLiveMatchOverlayUrl } from '../services/liveMatchStorage'
 import { liveMatchesService } from '../services/liveMatches'
 import { openingScoresForTarget } from '../utils/matchScore'
@@ -629,6 +630,7 @@ function setupFromDraft(draft: MatchDraft): MatchSetup {
     defaultShotTypes: draft.defaultShotTypes ?? {},
     startingRoles: draft.startingRoles,
     participants: draft.participants,
+    ...(draft.tournamentMatch ? { tournamentMatch: draft.tournamentMatch } : {}),
     startedAt: draft.startedAt,
   }
 }
@@ -745,6 +747,8 @@ const {
   skipToScore,
   minSkipTargetScore,
 } = useMatchPlay(setup, initialPlayState, persistPlayState)
+
+useTournamentLiveScore(setup.tournamentMatch, scoreA, scoreB)
 
 const {
   display: timerDisplay,

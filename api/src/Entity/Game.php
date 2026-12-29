@@ -72,6 +72,11 @@ class Game
     #[ORM\Column(name: 'share_uuid', type: 'string', length: 36, nullable: true, unique: true)]
     private ?string $shareUuid = null;
 
+    /** The tournament match these statistics belong to. */
+    #[ORM\OneToOne(targetEntity: TournamentMatch::class)]
+    #[ORM\JoinColumn(name: 'tournament_match_id', referencedColumnName: 'id', unique: true, nullable: true, onDelete: 'SET NULL')]
+    private ?TournamentMatch $tournamentMatch = null;
+
     public function __construct(GameType $type, int $targetScore = 13, string $statisticsMode = 'standard')
     {
         $this->type = $type;
@@ -134,6 +139,16 @@ class Game
     public function setOpeningScoreB(int $openingScoreB): void
     {
         $this->openingScoreB = max(0, $openingScoreB);
+    }
+
+    public function getTournamentMatch(): ?TournamentMatch
+    {
+        return $this->tournamentMatch;
+    }
+
+    public function setTournamentMatch(?TournamentMatch $tournamentMatch): void
+    {
+        $this->tournamentMatch = $tournamentMatch;
     }
 
     public function getShareUuid(): ?string

@@ -116,6 +116,16 @@
 
       <div class="app-actions">
         <Button
+          v-if="tournamentLink?.canOpen"
+          icon="pi pi-trophy"
+          :label="t('tournaments.matchActions.openTournament', { name: tournamentLink.tournamentName })"
+          severity="secondary"
+          outlined
+          class="w-full"
+          data-cy="summary-open-tournament"
+          @click="openTournament"
+        />
+        <Button
           :label="contextActionLabel"
           severity="secondary"
           outlined
@@ -138,6 +148,8 @@ import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import Button from 'primevue/button'
+import type { MatchTournamentLink } from '../models/TournamentStats'
+import { tournamentStatsService } from '../services/tournamentStats'
 import Chart from 'primevue/chart'
 import AppPage from '../components/layout/AppPage.vue'
 import PageHeader from '../components/layout/PageHeader.vue'
@@ -169,6 +181,7 @@ const auth = useAuthStore()
 
 const matchId = Number(route.params.id)
 const activeTab = ref<MatchSummaryTab>('overview')
+const tournamentLink = ref<MatchTournamentLink | null>(null)
 const summary = ref<MatchSummary>({ matchId, scoreA: 0, scoreB: 0, winner: 'A', ends: 0, players: [] })
 const insights = ref<MatchInsights | null>(null)
 const context = ref<MatchContext | null>(null)
@@ -240,6 +253,19 @@ const winnerClass = computed(() => (summary.value.winner === 'A' ? 'hero-a' : 'h
 const canManageValidation = computed(() => myMatchPlayerId.value !== null)
 const shareUuid = computed(() => summary.value.shareUuid ?? null)
 
+function openTournament() {
+  if (!tournamentLink.value) return
+  router.push({ name: 'tournamentDetail', params: { id: tournamentLink.value.tournamentId } })
+}
+
+async function loadTournamentLink() {
+  try {
+    tournamentLink.value = await tournamentStatsService.getMatchLink(matchId)
+  } catch {
+    // The summary stands on its own.
+  }
+}
+
 async function load() {
   if (!matchId) {
     router.replace({ name: 'home' })
@@ -291,6 +317,7 @@ function goHome() {
 }
 
 onMounted(load)
+onMounted(loadTournamentLink)
 </script>
 
 <style scoped>

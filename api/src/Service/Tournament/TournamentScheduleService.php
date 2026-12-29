@@ -289,7 +289,7 @@ final class TournamentScheduleService
         return $moved;
     }
 
-    private function assertCanScore(User $user, Tournament $tournament, TournamentMatch $match): void
+    public function assertCanScore(User $user, Tournament $tournament, TournamentMatch $match): void
     {
         if ($match->getPhase() === TournamentMatchPhase::SUPER_MELEE) {
             if ($this->context->viewerIsAdmin($user, $tournament)) {

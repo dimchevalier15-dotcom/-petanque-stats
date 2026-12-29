@@ -21,6 +21,7 @@ use App\Repository\GameParticipantRepository;
 use App\Repository\GameRepository;
 use App\Repository\GameTrackedRepository;
 use App\Repository\PlayerRepository;
+use App\Service\Tournament\TournamentStatsLinkService;
 use Doctrine\ORM\EntityManagerInterface;
 
 final class MatchRecordingService
@@ -34,6 +35,7 @@ final class MatchRecordingService
         private EntityManagerInterface $em,
         private GameParticipantValidationResolver $validationResolver,
         private MatchShareService $share,
+        private TournamentStatsLinkService $tournamentLink,
     ) {
     }
 
@@ -100,6 +102,8 @@ final class MatchRecordingService
         });
 
         $shareUuid = $this->share->ensureShareUuid($game);
+        // Last step: a refused tournament score must never fail the save of the statistics.
+        $this->tournamentLink->reportScore($game);
 
         return new CompleteMatchResponse((int) $game->getId(), $shareUuid);
     }

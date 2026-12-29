@@ -51,6 +51,7 @@ export function buildCreateMatchRequest(setup: MatchSetup): CreateMatchRequestDt
     defaultShotTypes: defaultShotTypeDtos,
     startingRoles: startingRoleDtos,
     playedAt: setup.startedAt,
+    ...(setup.tournamentMatch ? { tournamentMatchId: setup.tournamentMatch.matchId } : {}),
   }
 }
 

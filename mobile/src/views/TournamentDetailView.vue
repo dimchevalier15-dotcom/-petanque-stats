@@ -89,6 +89,7 @@ import SelectButton from "primevue/selectbutton";
 import { computed, onMounted, onUnmounted, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRoute } from "vue-router";
+import { provideTournamentStatsLinks } from "../composables/useTournamentStatsLinks";
 import AppPage from "../components/layout/AppPage.vue";
 import PageHeader from "../components/layout/PageHeader.vue";
 import TournamentAdminPanel from "../components/tournament/TournamentAdminPanel.vue";
@@ -109,6 +110,9 @@ const error = ref("");
 const tab = ref("matches");
 const revision = ref(0);
 const participationBusy = ref(false);
+const statsLinks = provideTournamentStatsLinks(Number(route.params.id), (caught) => {
+	error.value = tournamentErrorMessage(caught, t, te);
+});
 
 async function setParticipation(counted: boolean): Promise<void> {
 	if (!detail.value) {
@@ -194,6 +198,7 @@ async function refresh(): Promise<void> {
 		return;
 	}
 	const savesBefore = saveCount;
+	void statsLinks.reload();
 	try {
 		const next = await tournamentsService.get(current.id);
 		if (savesBefore === saveCount && detail.value?.id === next.id) {

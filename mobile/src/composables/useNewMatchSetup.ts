@@ -5,6 +5,7 @@ import { saveMatchDraft } from '../services/matchDraftStorage'
 import { useAuthStore } from '../stores/auth'
 import { useGuestStore } from '../stores/guest'
 import type { MatchParticipant, MatchSetup } from '../models/MatchDraft'
+import type { TournamentStatsPrefill } from '../models/TournamentStats'
 import {
   DEFAULT_TARGET_SCORE,
   type MatchType,
@@ -62,6 +63,8 @@ export interface UseNewMatchSetupReturn {
   openingScoreA: Ref<number>
   openingScoreB: Ref<number>
   openingScoreError: Ref<string>
+  tournamentPrefill: Ref<TournamentStatsPrefill | null>
+  applyTournamentPrefill: (prefill: TournamentStatsPrefill) => void
   submit: () => void
 }
 
@@ -88,6 +91,7 @@ export function useNewMatchSetup(): UseNewMatchSetupReturn {
   const submitting = ref(false)
   const attemptedSubmit = ref(false)
   const formError = ref('')
+  const tournamentPrefill = ref<TournamentStatsPrefill | null>(null)
 
   const teamARoles = reactive<PlayerRole[]>(['pointeur', 'tireur', 'tireur'])
   const teamBRoles = reactive<PlayerRole[]>(['pointeur', 'tireur', 'tireur'])
@@ -336,6 +340,23 @@ export function useNewMatchSetup(): UseNewMatchSetupReturn {
     else teamBRoles[slot - 1] = role
   }
 
+  /** A substitute registered in only one team does not change the match type. */
+  function applyTournamentPrefill(prefill: TournamentStatsPrefill): void {
+    const sides = [prefill.teamA, prefill.teamB]
+    const size = Math.min(3, Math.max(1, Math.min(...sides.map((side) => side.players.length))))
+    type.value = size === 1 ? 'tete_a_tete' : size === 2 ? 'doublette' : 'triplette'
+    for (const [team, side] of [['A', prefill.teamA], ['B', prefill.teamB]] as const) {
+      side.players.slice(0, size).forEach((player, slot) => {
+        selectionsOf(team)[slot] = participantFromPlayer({ ...player, clubId: null, clubName: null })
+      })
+    }
+    teamAName.value = prefill.teamA.name ?? ''
+    teamBName.value = prefill.teamB.name ?? ''
+    openingScoreA.value = normalizeOpeningScore(prefill.openingScoreA ?? 0, DEFAULT_TARGET_SCORE)
+    openingScoreB.value = normalizeOpeningScore(prefill.openingScoreB ?? 0, DEFAULT_TARGET_SCORE)
+    tournamentPrefill.value = prefill
+  }
+
   function fillEmptySlotsWithDefaults(): void {
     const pending = emptySlotsToFill(
       teamASlots.value,
@@ -387,6 +408,14 @@ export function useNewMatchSetup(): UseNewMatchSetupReturn {
       defaultShotTypes,
       startingRoles,
       participants: [...teamA, ...teamB],
+      ...(tournamentPrefill.value
+        ? {
+            tournamentMatch: {
+              tournamentId: tournamentPrefill.value.tournamentId,
+              matchId: tournamentPrefill.value.matchId,
+            },
+          }
+        : {}),
       startedAt: new Date().toISOString(),
     }
   }
@@ -479,6 +508,8 @@ export function useNewMatchSetup(): UseNewMatchSetupReturn {
     openingScoreA,
     openingScoreB,
     openingScoreError,
+    tournamentPrefill,
+    applyTournamentPrefill,
     submit,
   }
 }

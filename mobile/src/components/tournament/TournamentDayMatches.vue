@@ -134,6 +134,7 @@
             {{ t(`tournaments.matches.${match.status}`) }}
           </span>
           <span v-if="match.fictional">{{ t('tournaments.matches.fictional') }}</span>
+          <TournamentMatchMenu :match="match" />
         </div>
         <div v-if="canEditTeams(match)" class="edit-row">
           <select
@@ -237,6 +238,7 @@ import {
 	teamNameWithSeeding,
 	tournamentTeamSeeding,
 } from "../../utils/tournamentSeeding";
+import TournamentMatchMenu from "./TournamentMatchMenu.vue";
 import TournamentTeamCompositionHint from "./TournamentTeamCompositionHint.vue";
 
 type EditKind = "score";

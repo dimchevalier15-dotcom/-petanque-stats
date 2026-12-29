@@ -14,6 +14,7 @@ use App\Entity\User;
 use App\Enum\GameType;
 use App\Enum\PlayerRole;
 use App\Repository\PlayerRepository;
+use App\Service\Tournament\TournamentStatsLinkService;
 use Doctrine\ORM\EntityManagerInterface;
 
 final class MatchService
@@ -22,6 +23,7 @@ final class MatchService
         private PlayerRepository $players,
         private EntityManagerInterface $em,
         private GameParticipantValidationResolver $validationResolver,
+        private TournamentStatsLinkService $tournamentLink,
     ) {}
 
     /**
@@ -86,6 +88,7 @@ final class MatchService
         if ($playedAt !== null) {
             $game->setPlayedAt($playedAt);
         }
+        $this->tournamentLink->attach($game, $req->tournamentMatchId, $createdBy);
         $this->em->persist($game);
 
         $defaults = [];

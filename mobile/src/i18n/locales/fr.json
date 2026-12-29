@@ -2310,6 +2310,16 @@
   }
 ,
   "tournaments": {
+    "matchActions": {
+      "menu": "Actions du match",
+      "track": "Suivre boule par boule",
+      "resume": "Reprendre la saisie",
+      "viewStats": "Voir les statistiques",
+      "unlinkStats": "Détacher les statistiques",
+      "unlinkConfirm": "Détacher les statistiques de ce match du tournoi ? Le match suivi et le score sont conservés.",
+      "openTournament": "Voir le tournoi {name}",
+      "banner": "Match du tournoi « {name} », terrain {lane}. Le score sera reporté dans le tournoi."
+    },
     "title": "Tournois",
     "subtitle": "Les tournois dont vous êtes membre",
     "create": "Créer un tournoi",

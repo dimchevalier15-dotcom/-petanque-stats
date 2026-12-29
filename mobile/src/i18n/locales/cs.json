@@ -2313,6 +2313,16 @@
     }
   },
   "tournaments": {
+    "matchActions": {
+      "menu": "Akce zápasu",
+      "track": "Sledovat kouli po kouli",
+      "resume": "Pokračovat v záznamu",
+      "viewStats": "Zobrazit statistiky",
+      "unlinkStats": "Odpojit statistiky",
+      "unlinkConfirm": "Odpojit statistiky od tohoto turnajového zápasu? Sledovaný zápas i skóre zůstanou.",
+      "openTournament": "Otevřít turnaj {name}",
+      "banner": "Zápas turnaje „{name}“, hřiště {lane}. Skóre se zapíše do turnaje."
+    },
     "title": "Turnaje",
     "subtitle": "Turnaje, do kterých patříte",
     "create": "Vytvořte turnaj",
