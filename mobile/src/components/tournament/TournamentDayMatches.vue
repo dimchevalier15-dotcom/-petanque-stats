@@ -238,6 +238,8 @@ import {
 	teamNameWithSeeding,
 	tournamentTeamSeeding,
 } from "../../utils/tournamentSeeding";
+import { useAuthStore } from "../../stores/auth";
+import { syncTournamentLiveOverlayScore } from "../../services/tournamentLiveOverlay";
 import TournamentMatchMenu from "./TournamentMatchMenu.vue";
 import TournamentTeamCompositionHint from "./TournamentTeamCompositionHint.vue";
 
@@ -277,6 +279,7 @@ const props = defineProps<{
 }>();
 
 const { t } = useI18n();
+const auth = useAuthStore();
 const deletingMatchId = ref<number | null>(null);
 const drafts = reactive<
 	Record<
@@ -557,12 +560,15 @@ function saveLive(match: TournamentMatch): void {
 		return;
 	}
 	const draft = drafts[match.id];
+	const score1 = draftScore(draft.score1);
+	const score2 = draftScore(draft.score2);
 	void props.saveScore({
 		matchId: match.id,
-		score1: draftScore(draft.score1),
-		score2: draftScore(draft.score2),
+		score1,
+		score2,
 		live: true,
 	});
+	void syncTournamentLiveOverlayScore(match, score1, score2, t, auth.user?.id ?? null);
 }
 
 function cancelScoreEdit(match: TournamentMatch): void {

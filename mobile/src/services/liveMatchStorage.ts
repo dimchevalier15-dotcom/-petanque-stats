@@ -47,3 +47,8 @@ export function buildLiveMatchUrl(uuid: string): string {
 export function buildLiveMatchOverlayUrl(uuid: string): string {
   return `${getPublicAppBaseUrl()}/live/${uuid}/overlay`
 }
+
+/** Negative key: one live overlay per tournament match, shared with ball-by-ball tracking. */
+export function tournamentLiveStorageKey(tournamentMatchId: number): number {
+  return -tournamentMatchId
+}

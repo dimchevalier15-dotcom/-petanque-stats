@@ -604,7 +604,7 @@ import type { LiveMatchData } from '../models/LiveMatch'
 import { loadMatchDraft, saveMatchDraft } from '../services/matchDraftStorage'
 import { useLiveMatchSync } from '../composables/useLiveMatchSync'
 import { useTournamentLiveScore } from '../composables/useTournamentLiveScore'
-import { buildLiveMatchOverlayUrl } from '../services/liveMatchStorage'
+import { buildLiveMatchOverlayUrl, tournamentLiveStorageKey } from '../services/liveMatchStorage'
 import { liveMatchesService } from '../services/liveMatches'
 import { openingScoresForTarget } from '../utils/matchScore'
 
@@ -639,6 +639,11 @@ const storedDraft = guest.isGuestSession
   ? loadMatchDraft(null, { guest: true })
   : loadMatchDraft(auth.user?.id ?? null)
 const draftForMatch = storedDraft !== null && storedDraft.id === draftId ? storedDraft : null
+
+const liveStorageKey =
+  draftForMatch?.tournamentMatch?.matchId != null
+    ? tournamentLiveStorageKey(draftForMatch.tournamentMatch.matchId)
+    : draftId
 
 function resolvePlaySession(): { setup: MatchSetup; initial: MatchPlayState } | null {
   if (!draftId || !draftForMatch) return null
@@ -1253,7 +1258,7 @@ const {
   sync: syncLiveMatch,
   finishLive: finishLiveMatch,
   verifyRemoteStatus: verifyLiveMatchStatus,
-} = useLiveMatchSync(draftId, () => {
+} = useLiveMatchSync(liveStorageKey, () => {
   const state = latestPlayState.value ?? {
     currentEndIndex: currentEndIndex.value,
     ends,

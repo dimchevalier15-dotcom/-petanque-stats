@@ -25,9 +25,11 @@ function match(overrides: Partial<TournamentMatch> = {}): TournamentMatch {
   }
 }
 
+const liveActions = ['followLive', 'liveOverlay'] as const
+
 describe('tournamentMatchActions', () => {
   it('offers tracking to who may enter the score of an open match', () => {
-    expect(tournamentMatchActions(match(), undefined, false)).toEqual(['track'])
+    expect(tournamentMatchActions(match(), undefined, false)).toEqual(['track', ...liveActions])
   })
 
   it('offers nothing on a match that cannot be tracked', () => {
@@ -38,12 +40,12 @@ describe('tournamentMatchActions', () => {
   })
 
   it('resumes the match tracked on this device', () => {
-    expect(tournamentMatchActions(match(), undefined, true)).toEqual(['resume'])
+    expect(tournamentMatchActions(match(), undefined, true)).toEqual(['resume', ...liveActions])
   })
 
   it('opens and unlinks saved statistics according to the rights', () => {
     const link = { matchId: 1, gameId: 9, canUnlink: true }
-    expect(tournamentMatchActions(match(), link, true)).toEqual(['viewStats', 'unlinkStats'])
-    expect(tournamentMatchActions(match(), { ...link, gameId: null, canUnlink: false }, false)).toEqual([])
+    expect(tournamentMatchActions(match(), link, true)).toEqual(['viewStats', 'unlinkStats', ...liveActions])
+    expect(tournamentMatchActions(match(), { ...link, gameId: null, canUnlink: false }, false)).toEqual([...liveActions])
   })
 })

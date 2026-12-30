@@ -97,6 +97,8 @@ import TournamentMatchesPanel from "../components/tournament/TournamentMatchesPa
 import TournamentOverview from "../components/tournament/TournamentOverview.vue";
 import TournamentRankingPanel from "../components/tournament/TournamentRankingPanel.vue";
 import type { TournamentDetail } from "../models/TournamentDetail";
+import type { TournamentMatch } from "../models/TournamentDay";
+import { finishTournamentLiveForMatch } from "../services/tournamentLiveOverlay";
 import { formatHasRanking } from "../models/TournamentFormat";
 import { tournamentsService } from "../services/tournaments";
 import { tournamentErrorMessage } from "../utils/tournamentError";
@@ -158,7 +160,9 @@ async function load(): Promise<void> {
 	loading.value = true;
 	error.value = "";
 	try {
-		detail.value = await tournamentsService.get(Number(route.params.id));
+		const loaded = await tournamentsService.get(Number(route.params.id));
+		detail.value = loaded;
+		closeStaleTournamentLives(loaded);
 	} catch (caught) {
 		error.value = tournamentErrorMessage(caught, t, te);
 	} finally {
@@ -215,6 +219,26 @@ onMounted(() => {
 });
 onUnmounted(() => window.clearInterval(refreshTimer));
 
+function closeStaleTournamentLives(source: TournamentDetail): void {
+	for (const day of source.days) {
+		for (const match of day.matches) {
+			if (match.status === "finished") {
+				void finishTournamentLiveForMatch(match, t);
+			}
+		}
+	}
+}
+
+function tournamentMatchById(source: TournamentDetail, matchId: number): TournamentMatch | undefined {
+	for (const day of source.days) {
+		const found = day.matches.find((match) => match.id === matchId);
+		if (found) {
+			return found;
+		}
+	}
+	return undefined;
+}
+
 async function sendScore(
 	payload:
 		| {
@@ -237,14 +261,18 @@ async function sendScore(
 						score2: payload.score2,
 						live: payload.live === true,
 					};
-		apply(
-			await tournamentsService.updateScore(
-				detail.value.id,
-				payload.matchId,
-				body,
-			),
-			{ remount: false },
+		const next = await tournamentsService.updateScore(
+			detail.value.id,
+			payload.matchId,
+			body,
 		);
+		apply(next, { remount: false });
+		if (!("clear" in payload) && payload.live !== true) {
+			const saved = tournamentMatchById(next, payload.matchId);
+			if (saved?.status === "finished") {
+				void finishTournamentLiveForMatch(saved, t);
+			}
+		}
 		return true;
 	} catch (caught) {
 		error.value = tournamentErrorMessage(caught, t, te);

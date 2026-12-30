@@ -3,8 +3,8 @@
     <header class="live-header">
       <div class="live-header-main">
         <h1>{{ pageTitle }}</h1>
-        <p v-if="isLiveActive && lastUpdatedLabel" class="live-updated">{{ lastUpdatedLabel }}</p>
-        <p v-else-if="isFinished" class="live-finished-badge">{{ t('live.view.finished') }}</p>
+        <p v-if="!isTournamentScoreLive && isLiveActive && lastUpdatedLabel" class="live-updated">{{ lastUpdatedLabel }}</p>
+        <p v-else-if="!isTournamentScoreLive && isFinished" class="live-finished-badge">{{ t('live.view.finished') }}</p>
       </div>
       <LanguageSwitcher class="live-lang-switcher" />
     </header>
@@ -18,7 +18,7 @@
     </div>
 
     <template v-else-if="matchData">
-      <section v-if="isFinished" class="recap-banner">
+      <section v-if="isFinished && !isTournamentScoreLive" class="recap-banner">
         <p v-if="winnerLabel" class="recap-winner">{{ winnerLabel }}</p>
         <div class="recap-score">
           <span class="recap-team">{{ teamALabel }}</span>
@@ -31,7 +31,7 @@
         </div>
       </section>
 
-      <template v-if="isFinished">
+      <template v-if="isFinished && !isTournamentScoreLive">
         <div class="teams teams--recap">
           <section class="team team--a">
             <h3 class="team-title" :title="teamALabel">{{ teamALabel }}</h3>
@@ -78,7 +78,55 @@
       </template>
 
       <template v-else>
-      <header class="scoreboard">
+      <header
+        v-if="isTournamentScoreLive"
+        class="scoreboard scoreboard--score-only"
+        :class="{ 'scoreboard--score-only-finished': isFinished }"
+      >
+        <div class="score-only-status">
+          <span
+            v-if="isLiveActive"
+            class="live-status-pill live-status-pill--active"
+            role="status"
+          >
+            <span class="live-status-dot" aria-hidden="true" />
+            {{ t('live.view.inProgress') }}
+          </span>
+          <span
+            v-else-if="isFinished"
+            class="live-status-pill live-status-pill--finished"
+            role="status"
+          >
+            <i class="pi pi-flag-fill" aria-hidden="true" />
+            {{ t('live.view.finished') }}
+          </span>
+          <span v-if="isLiveActive && lastUpdatedLabel" class="score-only-updated">{{ lastUpdatedLabel }}</span>
+        </div>
+        <p v-if="isFinished && winnerLabel" class="score-only-winner">{{ winnerLabel }}</p>
+        <div class="score-only-bar">
+          <div class="score-only-side score-only-side--a">
+            <span class="score-only-team score-only-team--a" :title="teamALabel">{{ teamALabel }}</span>
+          </div>
+          <div class="score-only-center" :aria-label="t('play.score')">
+            <strong
+              class="score-value score-value--a score-value--hero"
+              :class="{ 'score-value--winner': isFinished && winnerSide === 'A' }"
+            >{{ scoreA }}</strong>
+            <span class="score-sep score-sep--hero">–</span>
+            <strong
+              class="score-value score-value--b score-value--hero"
+              :class="{ 'score-value--winner': isFinished && winnerSide === 'B' }"
+            >{{ scoreB }}</strong>
+          </div>
+          <div class="score-only-side score-only-side--b">
+            <span class="score-only-team score-only-team--b" :title="teamBLabel">{{ teamBLabel }}</span>
+          </div>
+        </div>
+        <p v-if="isLiveActive" class="score-only-hint">{{ t('live.view.scoreOnlyHint') }}</p>
+        <p v-else-if="isFinished" class="score-only-hint">{{ t('live.view.scoreOnlyFinished') }}</p>
+      </header>
+
+      <header v-else class="scoreboard">
         <Button
           class="scoreboard-nav"
           icon="pi pi-chevron-left"
@@ -115,9 +163,9 @@
         </div>
       </header>
 
-      <p v-if="currentEnd.canceled" class="end-canceled">{{ t('play.endCanceled') }}</p>
+      <p v-if="!isTournamentScoreLive && currentEnd.canceled" class="end-canceled">{{ t('play.endCanceled') }}</p>
 
-      <div class="teams">
+      <div v-if="!isTournamentScoreLive" class="teams">
         <section class="team team--a">
           <h3 class="team-title" :title="teamALabel">{{ teamALabel }}</h3>
           <template v-for="slot in teamASlots" :key="`slot-a-${slot.originalPlayerId}`">
@@ -333,9 +381,22 @@ const lastUpdatedAt = ref<string | null>(null)
 const viewEndIndex = ref(0)
 let pollTimer: ReturnType<typeof setInterval> | null = null
 
-const isLiveActive = computed(() => matchStatus.value === 'active')
-const isFinished = computed(() => matchStatus.value === 'finished')
+const isTournamentMatchFinished = computed(
+  () => matchData.value?.tournamentMatchStatus === 'finished',
+)
+const isFinished = computed(
+  () => matchStatus.value === 'finished' || isTournamentMatchFinished.value,
+)
+const isLiveActive = computed(
+  () => matchStatus.value === 'active' && !isTournamentMatchFinished.value,
+)
 const pageTitle = computed(() => (isFinished.value ? t('live.view.recapTitle') : t('live.view.title')))
+
+const isTournamentScoreLive = computed(() => {
+  const data = matchData.value
+  if (!data || data.statisticsMode !== 'simple') return false
+  return (data.ends ?? []).every((end) => (end.shots?.length ?? 0) === 0)
+})
 
 const substitutions = computed(() => matchData.value?.substitutions ?? [])
 const showRoles = computed(() => matchData.value?.type === 'triplette' || matchData.value?.type === 'doublette')
@@ -591,7 +652,9 @@ async function fetchLiveMatch(): Promise<void> {
     lastUpdatedAt.value = response.updatedAt
     notFound.value = false
 
-    if (response.status === 'finished') {
+    const tournamentScoreFinished =
+      response.data.statisticsMode === 'simple' && response.data.tournamentMatchStatus === 'finished'
+    if (response.status === 'finished' || tournamentScoreFinished) {
       stopPolling()
     }
   } catch (error) {
@@ -730,6 +793,73 @@ onUnmounted(() => {
   font-variant-numeric: tabular-nums;
 }
 
+
+.score-only-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: clamp(0.5rem, 3vw, 1.25rem);
+  width: 100%;
+}
+
+.score-only-side {
+  min-width: 0;
+}
+
+.score-only-side--a {
+  justify-self: start;
+  text-align: left;
+}
+
+.score-only-side--b {
+  justify-self: end;
+  text-align: right;
+}
+
+.score-only-team {
+  display: block;
+  font-size: clamp(0.8rem, 3.2vw, 1rem);
+  font-weight: 800;
+  line-height: 1.25;
+  overflow-wrap: break-word;
+}
+
+.score-only-team--a {
+  color: var(--play-team-a, #15803d);
+}
+
+.score-only-team--b {
+  color: var(--play-team-b, #1d4ed8);
+}
+
+.score-only-center {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.45rem;
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.score-value--hero {
+  font-size: clamp(2rem, 10vw, 2.75rem);
+  line-height: 1;
+}
+
+.score-sep--hero {
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--app-text-subtle);
+}
+
+.score-only-hint {
+  margin: 0;
+  font-size: 0.75rem;
+  line-height: 1.35;
+  color: var(--app-text-muted);
+  text-align: center;
+}
+
 .scoreboard {
   display: grid;
   grid-template-columns: 2.5rem 1fr 2.5rem;
@@ -740,6 +870,92 @@ onUnmounted(() => {
   background: var(--app-surface);
   border: 1px solid var(--app-border);
   box-shadow: var(--app-shadow-sm);
+}
+
+.scoreboard.scoreboard--score-only {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.75rem;
+  padding: var(--app-space-md) var(--app-space-sm);
+}
+
+.scoreboard.scoreboard--score-only-finished {
+  background: linear-gradient(180deg, var(--app-primary-soft) 0%, var(--app-surface) 55%);
+  border-color: color-mix(in srgb, var(--app-primary) 22%, var(--app-border));
+}
+
+.score-only-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem 0.75rem;
+}
+
+.live-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.6875rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.live-status-pill--active {
+  background: color-mix(in srgb, #15803d 14%, transparent);
+  color: #15803d;
+}
+
+.live-status-pill--finished {
+  background: var(--app-primary-soft);
+  color: var(--app-primary-dark);
+}
+
+.live-status-pill--finished .pi {
+  font-size: 0.65rem;
+}
+
+.live-status-dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: currentColor;
+  animation: live-status-pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes live-status-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.82);
+  }
+}
+
+.score-only-updated {
+  font-size: 0.75rem;
+  color: var(--app-text-muted);
+}
+
+.score-only-winner {
+  margin: 0;
+  text-align: center;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--app-primary-dark);
+}
+
+.score-value--hero.score-value--winner {
+  text-decoration: underline;
+  text-decoration-thickness: 0.12rem;
+  text-underline-offset: 0.2rem;
 }
 
 .scoreboard-nav {

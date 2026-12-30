@@ -38,8 +38,15 @@ export function useLiveMatchPolling(uuid: string, pollIntervalMs = DEFAULT_POLL_
   const timerRunningSince = ref<string | null>(null)
   let pollTimer: ReturnType<typeof setInterval> | null = null
 
-  const isLiveActive = computed(() => matchStatus.value === 'active')
-  const isFinished = computed(() => matchStatus.value === 'finished')
+  const isTournamentMatchFinished = computed(
+    () => matchData.value?.tournamentMatchStatus === 'finished',
+  )
+  const isFinished = computed(
+    () => matchStatus.value === 'finished' || isTournamentMatchFinished.value,
+  )
+  const isLiveActive = computed(
+    () => matchStatus.value === 'active' && !isTournamentMatchFinished.value,
+  )
   const ballsPerPlayer = computed(() => (matchData.value?.type === 'triplette' ? 2 : 3))
   const substitutions = computed(() => matchData.value?.substitutions ?? [])
 
@@ -127,7 +134,9 @@ export function useLiveMatchPolling(uuid: string, pollIntervalMs = DEFAULT_POLL_
       finishedAt.value = response.finishedAt
       notFound.value = false
 
-      if (response.status === 'finished') {
+      const tournamentScoreFinished =
+        response.data.statisticsMode === 'simple' && response.data.tournamentMatchStatus === 'finished'
+      if (response.status === 'finished' || tournamentScoreFinished) {
         stopPolling()
       }
     } catch (error) {

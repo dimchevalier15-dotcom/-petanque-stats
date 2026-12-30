@@ -21,4 +21,6 @@ export interface LiveMatchData {
   shortPlayerNames: Record<number, string>
   teamALabel?: string
   teamBLabel?: string
+  /** Score-only tournament live: mirror of the tournament match status for viewers. */
+  tournamentMatchStatus?: 'scheduled' | 'in_progress' | 'finished'
 }
