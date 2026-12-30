@@ -83,6 +83,15 @@ final class PlayerTournamentDayHttpTest extends WebDatabaseTestCase
             self::assertIsInt($day['laneNumber']);
             self::assertNotEmpty($day['scout']);
             self::assertSame([], $day['scout'][0]['againstMe']);
+            self::assertArrayHasKey('currentDay', $day);
+            self::assertIsArray($day['currentDay']);
+            self::assertCount(1, $day['currentDay']['matches']);
+            self::assertTrue($day['currentDay']['matches'][0]['viewerCanEditScore']);
+            self::assertIsInt($day['currentDay']['matches'][0]['team1']['teamId']);
+            self::assertIsInt($day['currentDay']['matches'][0]['team2']['teamId']);
+            self::assertNotEmpty($day['teams']);
+            self::assertNotEmpty($day['teams'][0]['players']);
+            self::assertArrayHasKey('id', $day['teams'][0]['players'][0]);
         }
 
         foreach ($generated['days'][0]['matches'] as $match) {

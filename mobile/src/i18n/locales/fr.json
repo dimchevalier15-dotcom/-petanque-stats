@@ -280,6 +280,7 @@
     "vs": "VS",
     "outcome": { "won": "Victoire", "lost": "Défaite" },
     "rank": "Classement",
+    "openRanking": "Voir le classement du tournoi",
     "wins": "Victoires",
     "headToHead": "Face à face dans ce tournoi",
     "history": "Mes matchs",

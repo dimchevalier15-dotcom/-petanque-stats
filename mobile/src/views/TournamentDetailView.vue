@@ -1,6 +1,6 @@
 <template>
   <AppPage compact>
-    <PageHeader :title="detail?.name ?? t('tournaments.loading')" :subtitle="detail ? t(`tournaments.status.${detail.status}`) : ''" :back-to="route.query.from === 'record' ? undefined : { name: 'tournaments' }" />
+    <PageHeader :title="detail?.name ?? t('tournaments.loading')" :subtitle="detail ? t(`tournaments.status.${detail.status}`) : ''" :back-to="detailBackTo" />
 
     <p v-if="loading" class="app-section-subtitle">{{ t('tournaments.loading') }}</p>
     <Message v-if="error" severity="error">{{ error }}</Message>
@@ -109,7 +109,16 @@ const route = useRoute();
 const detail = ref<TournamentDetail | null>(null);
 const loading = ref(true);
 const error = ref("");
-const tab = ref("matches");
+const tab = ref(requestedTab());
+const detailBackTo = computed(() => {
+	if (route.query.from === "record") {
+		return undefined;
+	}
+	if (route.query.from === "playerDay") {
+		return { name: "tournamentPlayerDay", params: { id: route.params.id } };
+	}
+	return { name: "tournaments" };
+});
 const revision = ref(0);
 const participationBusy = ref(false);
 const statsLinks = provideTournamentStatsLinks(Number(route.params.id), (caught) => {
@@ -148,11 +157,21 @@ const tabs = computed(() => {
 	return items;
 });
 
-watch([tabs, tab], ([items, current]) => {
+watch([tabs, tab, detail], ([items, current, loaded]) => {
+	if (!loaded) {
+		return;
+	}
 	if (!items.some((item) => item.value === current)) {
 		tab.value = "matches";
 	}
 });
+
+watch(
+	() => route.query.tab,
+	() => {
+		applyRequestedTab();
+	},
+);
 
 onMounted(load);
 
@@ -162,11 +181,26 @@ async function load(): Promise<void> {
 	try {
 		const loaded = await tournamentsService.get(Number(route.params.id));
 		detail.value = loaded;
+		applyRequestedTab();
 		closeStaleTournamentLives(loaded);
 	} catch (caught) {
 		error.value = tournamentErrorMessage(caught, t, te);
 	} finally {
 		loading.value = false;
+	}
+}
+
+function requestedTab(): string {
+	const value = route.query.tab;
+	return value === "ranking" || value === "admin" || value === "details"
+		? value
+		: "matches";
+}
+
+function applyRequestedTab(): void {
+	const wanted = requestedTab();
+	if (tabs.value.some((item) => item.value === wanted)) {
+		tab.value = wanted;
 	}
 }
 

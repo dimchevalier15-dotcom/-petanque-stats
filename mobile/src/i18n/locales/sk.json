@@ -293,6 +293,7 @@
     "vs": "VS",
     "outcome": { "won": "Výhra", "lost": "Prehra" },
     "rank": "Poradie",
+    "openRanking": "Zobraziť poradie turnaja",
     "wins": "Výhry",
     "headToHead": "Vzájomné zápasy v tomto turnaji",
     "history": "Moje zápasy",

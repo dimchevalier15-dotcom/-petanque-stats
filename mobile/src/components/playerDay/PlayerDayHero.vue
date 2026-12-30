@@ -18,32 +18,6 @@
       <p>{{ t(`playerDay.restHint.${day.state}`) }}</p>
     </div>
   </section>
-
-  <section v-if="day.laneNumber !== null" class="versus app-card">
-    <div class="side side--mine">
-      <span class="side-label">{{ t('playerDay.myTeam') }}</span>
-      <span class="name name--me">{{ t('playerDay.me') }}</span>
-      <span v-for="partner in day.partners" :key="partner" class="name">{{ partner }}</span>
-    </div>
-
-    <div class="middle">
-      <span v-if="hasScore" class="score" data-cy="player-day-score">
-        <strong>{{ day.scoreFor }}</strong>
-        <span aria-hidden="true">–</span>
-        <strong>{{ day.scoreAgainst }}</strong>
-      </span>
-      <span v-else class="vs">{{ t('playerDay.vs') }}</span>
-      <span v-if="outcome" class="outcome" :class="`outcome--${outcome}`">
-        {{ t(`playerDay.outcome.${outcome}`) }}
-      </span>
-    </div>
-
-    <div class="side side--theirs">
-      <span class="side-label">{{ t('playerDay.opponents') }}</span>
-      <span v-for="opponent in day.opponents" :key="opponent" class="name">{{ opponent }}</span>
-      <span v-if="day.opponents.length === 0" class="name">–</span>
-    </div>
-  </section>
 </template>
 
 <script setup lang="ts">
@@ -69,14 +43,6 @@ const phaseLabel = computed(() => {
   if (props.day.playoffRound) return t(`tournaments.matches.rounds.${props.day.playoffRound}`)
   if (props.day.dayNumber !== null) return t('tournaments.matches.day', { number: props.day.dayNumber })
   return ''
-})
-
-const hasScore = computed(() => props.day.scoreFor !== null && props.day.scoreAgainst !== null)
-
-const outcome = computed(() => {
-  const { state, scoreFor, scoreAgainst } = props.day
-  if (state !== 'finished' || scoreFor === null || scoreAgainst === null || scoreFor === scoreAgainst) return null
-  return scoreFor > scoreAgainst ? 'won' : 'lost'
 })
 </script>
 
@@ -172,91 +138,5 @@ const outcome = computed(() => {
   margin: 0;
   max-width: 22rem;
   font-weight: 600;
-}
-
-.versus {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  align-items: center;
-  gap: var(--app-space-sm);
-  padding: var(--app-space-lg) var(--app-space-md);
-}
-
-.side {
-  display: grid;
-  gap: 0.3rem;
-  min-width: 0;
-}
-
-.side--theirs {
-  text-align: right;
-}
-
-.side-label {
-  font-size: 0.6875rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--app-text-subtle);
-}
-
-.name {
-  font-size: 0.875rem;
-  font-weight: 700;
-  line-height: 1.25;
-  overflow-wrap: anywhere;
-}
-
-.name--me {
-  color: var(--app-primary);
-}
-
-.middle {
-  display: grid;
-  justify-items: center;
-  gap: 0.4rem;
-}
-
-.score {
-  display: flex;
-  align-items: baseline;
-  gap: 0.35rem;
-  white-space: nowrap;
-}
-
-.score strong {
-  font-size: 2rem;
-  font-weight: 800;
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
-}
-
-.vs {
-  display: grid;
-  place-items: center;
-  width: 2.5rem;
-  height: 2.5rem;
-  border: 2px solid var(--app-border-strong);
-  border-radius: 50%;
-  font-size: 0.75rem;
-  font-weight: 800;
-  color: var(--app-text-muted);
-}
-
-.outcome {
-  padding: 0.1rem 0.6rem;
-  border-radius: 999px;
-  font-size: 0.6875rem;
-  font-weight: 800;
-}
-
-.outcome--won {
-  background: var(--app-success-badge-bg);
-  color: var(--app-success-text);
-}
-
-.outcome--lost {
-  background: var(--app-danger-bg);
-  color: var(--app-danger-text);
 }
 </style>

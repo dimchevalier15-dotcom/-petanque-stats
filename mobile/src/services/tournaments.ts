@@ -352,6 +352,29 @@ export const tournamentsService = {
 		const { data } = await api.get<PlayerTournamentDay>(
 			`/tournaments/${tournamentId}/player-day`,
 		);
-		return data;
+		return {
+			...data,
+			currentDay: data.currentDay
+				? {
+						...data.currentDay,
+						excludedLaneNumbers: [...data.currentDay.excludedLaneNumbers],
+						usableLaneNumbers: [...data.currentDay.usableLaneNumbers],
+						byeTeamIds: [...(data.currentDay.byeTeamIds ?? [])],
+						exemptTeamIds: [...(data.currentDay.exemptTeamIds ?? [])],
+						bracketKey: data.currentDay.bracketKey ?? null,
+						matches: data.currentDay.matches.map((match) => ({
+							...match,
+							wave: match.wave ?? 1,
+							team1: { ...match.team1 },
+							team2: { ...match.team2 },
+						})),
+					}
+				: null,
+			teams: (data.teams ?? []).map((team) => ({
+				...team,
+				players: team.players.map((player) => ({ ...player })),
+			})),
+			meleePlayers: (data.meleePlayers ?? []).map((player) => ({ ...player })),
+		};
 	},
 };

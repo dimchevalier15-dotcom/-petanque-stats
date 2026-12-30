@@ -29,6 +29,7 @@ final class PlayerTournamentDayPicture
         private TournamentMeleeAssignmentRepository $meleeAssignments,
         private SuperMeleePlayerLabel $labels,
         private PlayerTournamentDayHistory $history,
+        private PlayerTournamentDayVersusBuilder $versus,
     ) {
     }
 
@@ -59,6 +60,36 @@ final class PlayerTournamentDayPicture
             $match === null ? null : $this->headToHead($detail, $player, $match),
             $this->history->played($detail, $tournament, $player),
             $this->history->scout($detail, $tournament, $player, $match, $viewer),
+            $this->currentDay($day, $match),
+            $this->versus->teams($detail, $day?->stageId),
+            $detail->meleePlayers,
+            $detail->viewerTeamId,
+        );
+    }
+
+    private function currentDay(?TournamentDayResponse $day, ?TournamentMatchResponse $match): ?TournamentDayResponse
+    {
+        if ($day === null || $match === null || $match->laneNumber === null) {
+            return null;
+        }
+
+        return new TournamentDayResponse(
+            $day->id,
+            $day->number,
+            $day->phase,
+            $day->status,
+            $day->playoffRound,
+            $day->closedAt,
+            $day->excludedLaneNumbers,
+            $day->usableLaneNumbers,
+            $day->readyToClose,
+            $day->deletable,
+            [$match],
+            [],
+            [],
+            $day->bracketKey,
+            $day->stageId,
+            $day->drawOrder,
         );
     }
 

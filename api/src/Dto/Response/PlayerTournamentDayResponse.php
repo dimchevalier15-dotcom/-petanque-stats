@@ -11,6 +11,8 @@ final class PlayerTournamentDayResponse
      * @param list<string> $opponents
      * @param list<PlayerTournamentMatchResponse> $matches
      * @param list<PlayerTournamentDayScoutResponse> $scout
+     * @param list<TournamentTeamResponse> $teams
+     * @param list<TournamentTeamPlayerResponse> $meleePlayers
      */
     public function __construct(
         public int $tournamentId,
@@ -29,6 +31,10 @@ final class PlayerTournamentDayResponse
         public ?PlayerTournamentDayHeadToHeadResponse $headToHead,
         public array $matches = [],
         public array $scout = [],
+        public ?TournamentDayResponse $currentDay = null,
+        public array $teams = [],
+        public array $meleePlayers = [],
+        public ?int $viewerTeamId = null,
     ) {
     }
 }
