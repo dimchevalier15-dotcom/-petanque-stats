@@ -261,7 +261,52 @@
       "coach": "Coach space",
       "logout": "Logout",
       "shooting": "Precision shooting",
-      "training": "Training"
+      "training": "Training",
+      "playerDay": "My tournament today"
+    },
+    "playerDayMany": "{count} tournaments today"
+  },
+  "playerDay": {
+    "title": "Match day",
+    "chooseTitle": "Which tournament?",
+    "chooseHint": "You are playing several tournaments today.",
+    "none": "No tournament to play today.",
+    "partners": "Partners",
+    "opponents": "Opponents",
+    "viewTournament": "View the tournament",
+    "lane": "Lane",
+    "myTeam": "My team",
+    "me": "Me",
+    "vs": "VS",
+    "outcome": { "won": "Win", "lost": "Loss" },
+    "rank": "Ranking",
+    "wins": "Wins",
+    "headToHead": "Head-to-head in this tournament",
+    "history": "My matches",
+    "historyEmpty": "No match played yet.",
+    "scoutTitle": "Before the match",
+    "scoutResults": "Their results",
+    "scoutAgainst": "Against me",
+    "scoutForm": "{won} W · {lost} L in this tournament",
+    "scoutNoResults": "No finished match yet.",
+    "scoutNoAgainst": "Not faced yet.",
+    "bye": "Bye",
+    "byeShort": "B",
+    "restHint": {
+      "waiting": "The draw hasn't happened yet. This page updates on its own.",
+      "bye": "No match for you this round.",
+      "exempt": "Qualified automatically: enjoy the break.",
+      "scheduled": "The draw hasn't happened yet. This page updates on its own.",
+      "in_progress": "The draw hasn't happened yet. This page updates on its own.",
+      "finished": "The draw hasn't happened yet. This page updates on its own."
+    },
+    "state": {
+      "waiting": "Waiting for the draw",
+      "scheduled": "Match to play",
+      "in_progress": "Match in progress",
+      "finished": "Last match finished",
+      "bye": "Bye this round",
+      "exempt": "Qualified automatically"
     }
   },
   "placeholders": {

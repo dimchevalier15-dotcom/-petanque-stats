@@ -46,6 +46,7 @@ final class PlayerTournamentRecordService
         private TournamentOutcomeCalculator $outcomes,
         private TournamentParticipationService $participation,
         private TournamentContext $context,
+        private PlayerTournamentMatchStatsReader $matchStats,
     ) {
     }
 
@@ -71,6 +72,7 @@ final class PlayerTournamentRecordService
             static fn (PlayerTournamentEntryResponse $left, PlayerTournamentEntryResponse $right): int
                 => [$right->date, $right->tournamentId] <=> [$left->date, $left->tournamentId],
         );
+        $this->attachMatchStats($entries, (int) $player->getId());
 
         return new PlayerTournamentRecordResponse($this->playerItems->map($player), $entries);
     }
@@ -211,6 +213,31 @@ final class PlayerTournamentRecordService
             $registration,
             $participationCounted,
         );
+    }
+
+    /**
+     * @param list<PlayerTournamentEntryResponse> $entries
+     */
+    private function attachMatchStats(array $entries, int $playerId): void
+    {
+        $matchIds = [];
+        foreach ($entries as $entry) {
+            foreach ($entry->matches as $match) {
+                $matchIds[] = $match->id;
+            }
+        }
+        $stats = $this->matchStats->forViewer($matchIds, $playerId);
+        foreach ($entries as $entry) {
+            foreach ($entry->matches as $match) {
+                $row = $stats[$match->id] ?? null;
+                if ($row === null) {
+                    continue;
+                }
+                $match->statsGameId = $row['gameId'];
+                $match->shootingRate = $row['shootingRate'];
+                $match->pointingRate = $row['pointingRate'];
+            }
+        }
     }
 
     /**

@@ -1,17 +1,26 @@
 <template>
   <li class="row">
-    <span class="outcome" :class="`outcome--${outcome}`">{{ t(`playerRecord.outcome.${outcome}`) }}</span>
-    <span class="main">
-      <small class="context">{{ context }}</small>
-      <span class="opponents">{{ opponents }}</span>
-    </span>
-    <span class="score">{{ match.scoreFor }} – {{ match.scoreAgainst }}</span>
+    <component
+      :is="match.statsGameId ? RouterLink : 'div'"
+      class="line"
+      :class="{ 'line--link': Boolean(match.statsGameId) }"
+      v-bind="match.statsGameId ? { to: { name: 'matchSummary', params: { id: match.statsGameId } } } : {}"
+    >
+      <span class="outcome" :class="`outcome--${outcome}`">{{ outcomeLabel }}</span>
+      <span class="main">
+        <small class="context">{{ context }}</small>
+        <span class="opponents">{{ opponents }}</span>
+        <small v-if="rates" class="rates">{{ rates }}</small>
+      </span>
+      <span class="score">{{ match.bye ? '—' : `${match.scoreFor} – ${match.scoreAgainst}` }}</span>
+    </component>
   </li>
 </template>
 
 <script setup lang="ts">
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
+import { RouterLink } from "vue-router";
 import type { PlayerTournamentMatch } from "../../models/PlayerTournamentRecord";
 import { formatTournamentPlayerName } from "../../utils/tournamentMatchSideName";
 import { matchOutcome } from "../../utils/tournamentRecord";
@@ -22,35 +31,70 @@ const props = defineProps<{
 	tournamentName?: string;
 }>();
 
+const shownTournament = computed(() => props.tournamentName ?? props.match.tournamentName ?? undefined);
+
 const { t } = useI18n();
 
 const context = computed(() => {
 	const { playoffRound, system, round } = props.match;
 	if (playoffRound) {
 		const label = t(`tournaments.matches.rounds.${playoffRound}`);
-		return props.tournamentName ? `${props.tournamentName} · ${label}` : label;
+		return shownTournament.value ? `${shownTournament.value} · ${label}` : label;
 	}
-	if (!props.tournamentName) {
+	if (!shownTournament.value) {
 		return t("playerRecord.round", { number: round });
 	}
-	return `${props.tournamentName} · ${t(`tournaments.formats.${system}.name`)} · ${t("playerRecord.round", { number: round })}`;
+	return `${shownTournament.value} · ${t(`tournaments.formats.${system}.name`)} · ${t("playerRecord.round", { number: round })}`;
 });
 
-const opponents = computed(
-	() =>
-		props.match.opponents.map(formatTournamentPlayerName).join(" / ") ||
-		t("playerRecord.noOpponent"),
+const opponents = computed(() => {
+	if (props.match.bye) {
+		return t("playerDay.bye");
+	}
+	const names = props.match.opponents.map(formatTournamentPlayerName).filter((name) => name !== "");
+	if (names.length > 0) {
+		return names.join(" / ");
+	}
+	return props.match.opponentName?.trim() || t("playerRecord.noOpponent");
+});
+
+const outcome = computed(() => (props.match.bye ? "bye" : matchOutcome(props.match)));
+
+const outcomeLabel = computed(() =>
+	props.match.bye ? t("playerDay.byeShort") : t(`playerRecord.outcome.${outcome.value}`),
 );
 
-const outcome = computed(() => matchOutcome(props.match));
+const rates = computed(() => {
+	const parts = [];
+	if (props.match.shootingRate != null) {
+		parts.push(t("playerRecord.matchStats.shooting", { rate: props.match.shootingRate }));
+	}
+	if (props.match.pointingRate != null) {
+		parts.push(t("playerRecord.matchStats.pointing", { rate: props.match.pointingRate }));
+	}
+	if (parts.length === 0 && props.match.statsGameId) {
+		return t("playerRecord.matchStats.open");
+	}
+	return parts.join(" · ");
+});
 </script>
 
 <style scoped>
 .row {
+  min-width: 0;
+}
+
+.line {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: var(--app-space-sm);
+  color: inherit;
+  text-decoration: none;
+}
+
+.line--link {
+  cursor: pointer;
 }
 
 .outcome {
@@ -74,6 +118,11 @@ const outcome = computed(() => matchOutcome(props.match));
   color: var(--app-danger-text);
 }
 
+.outcome--bye {
+  background: var(--app-surface-muted);
+  color: var(--app-text-muted);
+}
+
 .main {
   display: flex;
   flex-wrap: wrap;
@@ -82,9 +131,14 @@ const outcome = computed(() => matchOutcome(props.match));
   min-width: 0;
 }
 
-.context {
+.context,
+.rates {
   font-size: 0.6875rem;
   color: var(--app-text-muted);
+}
+
+.rates {
+  flex-basis: 100%;
 }
 
 .opponents {

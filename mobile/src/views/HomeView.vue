@@ -67,6 +67,23 @@
     <AppUpdateRecommendedBanner />
 
     <section class="primary-actions">
+      <button
+        v-if="todayTournaments.length > 0"
+        type="button"
+        class="player-day-cta"
+        data-cy="home-player-day"
+        @click="goPlayerDay"
+      >
+        <span class="player-day-cta-icon" aria-hidden="true">
+          <i class="pi pi-flag" />
+          <span class="player-day-badge">{{ todayTournaments.length > 1 ? todayTournaments.length : '!' }}</span>
+        </span>
+        <span class="player-day-cta-text">
+          <strong>{{ t('home.actions.playerDay') }}</strong>
+          <small>{{ playerDayHint }}</small>
+        </span>
+        <i class="pi pi-chevron-right player-day-cta-arrow" aria-hidden="true" />
+      </button>
       <button type="button" class="new-match-cta" data-cy="home-new-match" @click="goNewMatch">
         <span class="new-match-cta-icon" aria-hidden="true">
           <i class="pi pi-plus" />
@@ -160,6 +177,8 @@ import { useIsAdmin } from '../composables/useIsAdmin'
 import { useOwnPlayerId } from '../composables/useOwnPlayerId'
 import { useAuthStore } from '../stores/auth'
 import { matchesService } from '../services/matches'
+import { tournamentsService } from '../services/tournaments'
+import type { PlayerTournamentDaySummary } from '../dto/tournament/PlayerTournamentDayResponse'
 
 const { t } = useI18n()
 const { currentLanguage, languageItems } = useLocaleSwitcher()
@@ -173,6 +192,13 @@ const verifyNoticeSeverity = ref<'success' | 'error'>('success')
 const abandonDialog = ref(false)
 
 const pendingValidationCount = computed(() => auth.user?.pendingValidationCount ?? 0)
+const todayTournaments = ref<PlayerTournamentDaySummary[]>([])
+const playerDayHint = computed(() => {
+  if (todayTournaments.value.length === 1) {
+    return todayTournaments.value[0].name
+  }
+  return t('home.playerDayMany', { count: todayTournaments.value.length })
+})
 
 const currentScore = computed(() => {
   if (!draft.value) return { scoreA: 0, scoreB: 0 }
@@ -205,6 +231,13 @@ function goAdmin(): void {
 }
 function goNewMatch(): void {
   router.push({ name: 'newMatch' })
+}
+function goPlayerDay(): void {
+  if (todayTournaments.value.length === 1) {
+    router.push({ name: 'tournamentPlayerDay', params: { id: todayTournaments.value[0].id } })
+    return
+  }
+  router.push({ name: 'tournamentDayChoice' })
 }
 function goGuidelines(): void {
   router.push({ name: 'guidelines' })
@@ -247,7 +280,18 @@ async function refreshPendingCount(): Promise<void> {
   }
 }
 
-onMounted(refreshPendingCount)
+async function refreshTodayTournaments(): Promise<void> {
+  try {
+    todayTournaments.value = await tournamentsService.listToday()
+  } catch {
+    todayTournaments.value = []
+  }
+}
+
+onMounted(() => {
+  void refreshPendingCount()
+  void refreshTodayTournaments()
+})
 </script>
 
 <style scoped>
@@ -291,6 +335,101 @@ onMounted(refreshPendingCount)
 
 .primary-actions {
   margin-bottom: var(--app-space-md);
+  display: grid;
+  gap: var(--app-space-sm);
+}
+
+.player-day-cta {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: var(--app-space-md);
+  padding: var(--app-space-md) var(--app-space-lg);
+  border: none;
+  border-radius: var(--app-radius);
+  background: linear-gradient(160deg, #c2410c, #9a3412);
+  color: #fff;
+  box-shadow: var(--app-shadow-md);
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.player-day-cta:active {
+  transform: scale(0.99);
+}
+
+.player-day-cta-icon {
+  position: relative;
+  width: 2.75rem;
+  height: 2.75rem;
+  flex: 0 0 2.75rem;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.player-day-cta-icon i {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.player-day-badge {
+  position: absolute;
+  top: -0.3rem;
+  right: -0.35rem;
+  min-width: 1.2rem;
+  height: 1.2rem;
+  padding: 0 0.28rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: #dc2626;
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 800;
+  line-height: 1;
+  box-shadow: 0 0 0 2px #9a3412;
+  animation: player-day-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes player-day-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.12);
+  }
+}
+
+.player-day-cta-text {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 0.125rem;
+}
+
+.player-day-cta-text strong {
+  font-size: 1.0625rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.player-day-cta-text small {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  opacity: 0.92;
+  line-height: 1.3;
+}
+
+.player-day-cta-arrow {
+  flex: 0 0 auto;
+  font-size: 0.875rem;
+  opacity: 0.85;
 }
 
 .new-match-cta {

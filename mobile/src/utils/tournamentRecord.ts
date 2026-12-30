@@ -63,9 +63,10 @@ export function filterEntries(
 }
 
 export function matchBalance(matches: PlayerTournamentMatch[]): MatchBalance {
+	const played = matches.filter((match) => !match.bye);
 	return {
-		won: matches.filter((match) => match.scoreFor > match.scoreAgainst).length,
-		lost: matches.filter((match) => match.scoreFor < match.scoreAgainst).length,
+		won: played.filter((match) => match.scoreFor > match.scoreAgainst).length,
+		lost: played.filter((match) => match.scoreFor < match.scoreAgainst).length,
 	};
 }
 

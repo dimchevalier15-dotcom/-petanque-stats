@@ -26,6 +26,13 @@ export interface PlayerTournamentMatch {
 	scoreAgainst: number;
 	partners: TournamentTeamPlayer[];
 	opponents: TournamentTeamPlayer[];
+	/** Set only when the viewer may open the linked tracked match. */
+	statsGameId?: number | null;
+	shootingRate?: number | null;
+	pointingRate?: number | null;
+	bye?: boolean;
+	tournamentName?: string | null;
+	opponentName?: string | null;
 }
 
 export interface PlayerTournamentEntry {

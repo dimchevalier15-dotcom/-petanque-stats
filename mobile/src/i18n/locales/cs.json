@@ -265,7 +265,52 @@
       "coach": "Prostor pro trenéry",
       "logout": "Odhlášení",
       "shooting": "Přesná střelba",
-      "training": "Výcvik"
+      "training": "Výcvik",
+      "playerDay": "Můj dnešní turnaj"
+    },
+    "playerDayMany": "{count} turnaje dnes"
+  },
+  "playerDay": {
+    "title": "Den zápasu",
+    "chooseTitle": "Který turnaj?",
+    "chooseHint": "Dnes hrajete více turnajů.",
+    "none": "Dnes nehrajete žádný turnaj.",
+    "partners": "Spoluhráči",
+    "opponents": "Soupeři",
+    "viewTournament": "Zobrazit turnaj",
+    "lane": "Hřiště",
+    "myTeam": "Můj tým",
+    "me": "Já",
+    "vs": "VS",
+    "outcome": { "won": "Výhra", "lost": "Prohra" },
+    "rank": "Pořadí",
+    "wins": "Výhry",
+    "headToHead": "Vzájemné zápasy v tomto turnaji",
+    "history": "Moje zápasy",
+    "historyEmpty": "Zatím žádný odehraný zápas.",
+    "scoutTitle": "Před zápasem",
+    "scoutResults": "Jejich výsledky",
+    "scoutAgainst": "Proti mně",
+    "scoutForm": "{won} V · {lost} P v tomto turnaji",
+    "scoutNoResults": "Zatím žádný dokončený zápas.",
+    "scoutNoAgainst": "Ještě jste se neutkali.",
+    "bye": "Volný los",
+    "byeShort": "V",
+    "restHint": {
+      "waiting": "Losování ještě neproběhlo. Stránka se aktualizuje sama.",
+      "bye": "V tomto kole nemáte zápas.",
+      "exempt": "Postup bez boje: užijte si pauzu.",
+      "scheduled": "Losování ještě neproběhlo. Stránka se aktualizuje sama.",
+      "in_progress": "Losování ještě neproběhlo. Stránka se aktualizuje sama.",
+      "finished": "Losování ještě neproběhlo. Stránka se aktualizuje sama."
+    },
+    "state": {
+      "waiting": "Čeká se na losování",
+      "scheduled": "Zápas k odehrání",
+      "in_progress": "Zápas probíhá",
+      "finished": "Poslední zápas skončil",
+      "bye": "Volný los v tomto kole",
+      "exempt": "Postup bez boje"
     }
   },
   "placeholders": {

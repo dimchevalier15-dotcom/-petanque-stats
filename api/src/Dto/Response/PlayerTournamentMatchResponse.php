@@ -19,6 +19,13 @@ final class PlayerTournamentMatchResponse
         public int $scoreAgainst,
         public array $partners,
         public array $opponents,
+        /** Set only when the viewer may open the linked tracked match. */
+        public ?int $statsGameId = null,
+        public ?float $shootingRate = null,
+        public ?float $pointingRate = null,
+        public bool $bye = false,
+        public ?string $tournamentName = null,
+        public ?string $opponentName = null,
     ) {
     }
 }

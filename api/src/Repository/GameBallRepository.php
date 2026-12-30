@@ -669,6 +669,48 @@ final class GameBallRepository extends ServiceEntityRepository
     }
 
     /**
+     * Note counts of one player, split by game and by shot type. Cochonnet shots stay out.
+     *
+     * @param list<int> $gameIds
+     * @return array<int, array<string, array{p2: int, p1: int, p0: int, m1: int, m2: int}>>
+     */
+    public function aggregateShotNotesByPlayerPerGame(int $playerId, array $gameIds): array
+    {
+        if ($gameIds === []) {
+            return [];
+        }
+
+        $rows = $this->createQueryBuilder('b')
+            ->select('IDENTITY(e.game) as gid, b.shotType as st, b.note as n, COUNT(b.id) as c')
+            ->join('b.end', 'e')
+            ->where('b.player = :pid')
+            ->andWhere('b.isCochonnet = false')
+            ->setParameter('pid', $playerId)
+            ->groupBy('gid, st, n');
+        $this->applyGameIdsFilter($rows, $gameIds);
+
+        $notes = [];
+        foreach ($rows->getQuery()->getArrayResult() as $row) {
+            $gameId = (int) $row['gid'];
+            $shotType = (string) $row['st'];
+            $notes[$gameId][$shotType] ??= ['p2' => 0, 'p1' => 0, 'p0' => 0, 'm1' => 0, 'm2' => 0];
+            $key = match ((int) $row['n']) {
+                2 => 'p2',
+                1 => 'p1',
+                0 => 'p0',
+                -1 => 'm1',
+                -2 => 'm2',
+                default => null,
+            };
+            if ($key !== null) {
+                $notes[$gameId][$shotType][$key] = (int) $row['c'];
+            }
+        }
+
+        return $notes;
+    }
+
+    /**
      * @param list<int>|null $gameIds
      */
     private function applyGameIdsFilter(QueryBuilder $qb, ?array $gameIds): void

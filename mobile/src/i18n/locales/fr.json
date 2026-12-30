@@ -261,7 +261,52 @@
       "coach": "Espace coach",
       "logout": "Déconnexion",
       "shooting": "Tir de précision",
-      "training": "Entraînement"
+      "training": "Entraînement",
+      "playerDay": "Mon tournoi aujourd'hui"
+    },
+    "playerDayMany": "{count} tournois aujourd'hui"
+  },
+  "playerDay": {
+    "title": "Jour J",
+    "chooseTitle": "Quel tournoi ?",
+    "chooseHint": "Vous jouez plusieurs tournois aujourd'hui.",
+    "none": "Aucun tournoi à jouer aujourd'hui.",
+    "partners": "Partenaires",
+    "opponents": "Adversaires",
+    "viewTournament": "Voir le tournoi",
+    "lane": "Terrain",
+    "myTeam": "Mon équipe",
+    "me": "Moi",
+    "vs": "VS",
+    "outcome": { "won": "Victoire", "lost": "Défaite" },
+    "rank": "Classement",
+    "wins": "Victoires",
+    "headToHead": "Face à face dans ce tournoi",
+    "history": "Mes matchs",
+    "historyEmpty": "Aucun match joué pour l'instant.",
+    "scoutTitle": "Avant le match",
+    "scoutResults": "Leurs résultats",
+    "scoutAgainst": "Contre moi",
+    "scoutForm": "{won} V · {lost} D dans ce tournoi",
+    "scoutNoResults": "Pas encore de match terminé.",
+    "scoutNoAgainst": "Pas encore affrontés.",
+    "bye": "Exempt",
+    "byeShort": "E",
+    "restHint": {
+      "waiting": "Le tirage n'a pas encore eu lieu. La page se met à jour toute seule.",
+      "bye": "Pas de match pour vous sur ce tour.",
+      "exempt": "Qualifié d'office : profitez de la pause.",
+      "scheduled": "Le tirage n'a pas encore eu lieu. La page se met à jour toute seule.",
+      "in_progress": "Le tirage n'a pas encore eu lieu. La page se met à jour toute seule.",
+      "finished": "Le tirage n'a pas encore eu lieu. La page se met à jour toute seule."
+    },
+    "state": {
+      "waiting": "En attente du tirage",
+      "scheduled": "Match à jouer",
+      "in_progress": "Match en cours",
+      "finished": "Dernier match terminé",
+      "bye": "Exempt sur ce tour",
+      "exempt": "Qualifié d'office"
     }
   },
   "placeholders": {

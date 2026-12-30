@@ -265,7 +265,52 @@
       "coach": "Busraum",
       "logout": "Abmelden",
       "shooting": "Präzisionsschießen",
-      "training": "Ausbildung"
+      "training": "Ausbildung",
+      "playerDay": "Mein Turnier heute"
+    },
+    "playerDayMany": "{count} Turniere heute"
+  },
+  "playerDay": {
+    "title": "Spieltag",
+    "chooseTitle": "Welches Turnier?",
+    "chooseHint": "Sie spielen heute mehrere Turniere.",
+    "none": "Heute steht kein Turnier an.",
+    "partners": "Partner",
+    "opponents": "Gegner",
+    "viewTournament": "Turnier ansehen",
+    "lane": "Bahn",
+    "myTeam": "Mein Team",
+    "me": "Ich",
+    "vs": "VS",
+    "outcome": { "won": "Sieg", "lost": "Niederlage" },
+    "rank": "Rangliste",
+    "wins": "Siege",
+    "headToHead": "Direktvergleich in diesem Turnier",
+    "history": "Meine Spiele",
+    "historyEmpty": "Noch kein Spiel gespielt.",
+    "scoutTitle": "Vor dem Spiel",
+    "scoutResults": "Ihre Ergebnisse",
+    "scoutAgainst": "Gegen mich",
+    "scoutForm": "{won} S · {lost} N in diesem Turnier",
+    "scoutNoResults": "Noch kein beendetes Spiel.",
+    "scoutNoAgainst": "Noch nicht getroffen.",
+    "bye": "Freilos",
+    "byeShort": "F",
+    "restHint": {
+      "waiting": "Die Auslosung steht noch aus. Die Seite aktualisiert sich von selbst.",
+      "bye": "Für Sie gibt es in dieser Runde kein Spiel.",
+      "exempt": "Automatisch qualifiziert: Genießen Sie die Pause.",
+      "scheduled": "Die Auslosung steht noch aus. Die Seite aktualisiert sich von selbst.",
+      "in_progress": "Die Auslosung steht noch aus. Die Seite aktualisiert sich von selbst.",
+      "finished": "Die Auslosung steht noch aus. Die Seite aktualisiert sich von selbst."
+    },
+    "state": {
+      "waiting": "Warten auf die Auslosung",
+      "scheduled": "Spiel steht an",
+      "in_progress": "Spiel läuft",
+      "finished": "Letztes Spiel beendet",
+      "bye": "Freilos in dieser Runde",
+      "exempt": "Automatisch qualifiziert"
     }
   },
   "placeholders": {

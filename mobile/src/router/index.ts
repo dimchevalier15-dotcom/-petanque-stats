@@ -304,6 +304,18 @@ const routes: RouteRecordRaw[] = [
 		meta: { layout: "focus" },
 	},
 	{
+		path: "/tournament-days",
+		name: "tournamentDayChoice",
+		component: () => import("../views/TournamentDayChoiceView.vue"),
+		meta: { layout: "main" },
+	},
+	{
+		path: "/tournaments/:id/day",
+		name: "tournamentPlayerDay",
+		component: () => import("../views/TournamentPlayerDayView.vue"),
+		meta: { layout: "main" },
+	},
+	{
 		path: "/tournaments/:id",
 		name: "tournamentDetail",
 		component: () => import("../views/TournamentDetailView.vue"),

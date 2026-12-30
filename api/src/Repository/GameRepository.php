@@ -28,6 +28,27 @@ final class GameRepository extends ServiceEntityRepository
     }
 
     /**
+     * @param list<int> $matchIds
+     * @return list<Game>
+     */
+    public function findLinkedToTournamentMatches(array $matchIds): array
+    {
+        if ($matchIds === []) {
+            return [];
+        }
+
+        /** @var list<Game> $games */
+        $games = $this->createQueryBuilder('g')
+            ->join('g.tournamentMatch', 'm')->addSelect('m')
+            ->where('m.id IN (:ids)')
+            ->setParameter('ids', $matchIds)
+            ->getQuery()
+            ->getResult();
+
+        return $games;
+    }
+
+    /**
      * Returns total count and paginated completed games for an account:
      * matches the linked player participated in, or matches created by the user.
      *

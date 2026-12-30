@@ -31,17 +31,27 @@ final class TournamentRepository extends ServiceEntityRepository
      */
     public function findStartedForPlayer(Player $player): array
     {
-        /** @var list<Tournament> $tournaments */
-        $tournaments = $this->createQueryBuilder('t')
+        return $this->findForPlayer($player, true);
+    }
+
+    /**
+     * Tournaments where the player is in a team or in the mêlée roster.
+     *
+     * @return list<Tournament>
+     */
+    public function findForPlayer(Player $player, bool $startedOnly = false): array
+    {
+        $query = $this->createQueryBuilder('t')
             ->leftJoin(TournamentTeamPlayer::class, 'roster', 'WITH', 'roster.tournament = t AND roster.player = :player')
             ->leftJoin(TournamentMeleeEntry::class, 'melee', 'WITH', 'melee.tournament = t AND melee.player = :player')
             ->andWhere('roster.id IS NOT NULL OR melee.id IS NOT NULL')
-            ->andWhere('t.status != :upcoming')
             ->setParameter('player', $player)
-            ->setParameter('upcoming', TournamentStatus::UPCOMING)
-            ->distinct()
-            ->getQuery()
-            ->getResult();
+            ->distinct();
+        if ($startedOnly) {
+            $query->andWhere('t.status != :upcoming')->setParameter('upcoming', TournamentStatus::UPCOMING);
+        }
+        /** @var list<Tournament> $tournaments */
+        $tournaments = $query->getQuery()->getResult();
 
         return $tournaments;
     }

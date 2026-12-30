@@ -11,7 +11,9 @@ Consulter les résultats d'un joueur en tournoi : les siens, ou ceux d'un joueur
 - En tête-à-tête (équipe d'un seul joueur), clic direct sur le nom dans les matchs, le classement et le tableau, sans bulle (pas sur la vue publique).
 - Fiche joueur de l'espace coach.
 
-La page est visible par tout utilisateur connecté. Elle ne montre aucune statistique de tir, de point, d'exercice ou de match suivi.
+La page est visible par tout utilisateur connecté. Elle ne montre aucune statistique d'exercice.
+
+Quand un match de tournoi est lié à un match suivi que l'utilisateur peut ouvrir, la ligne du match mène à la feuille de ce match. Si le joueur y a des boules de tir ou de point, son taux de réussite sur ce match est affiché. Un autre utilisateur, qui ne peut pas ouvrir le match suivi, voit seulement le score.
 
 ## Résultat d'un tournoi
 
@@ -66,6 +68,6 @@ Elle apparaît dans l'historique avec la mention « Hors stats » et n'entre dan
 
 ## Technique
 
-`GET /api/players/{id}/tournament-record`, en lecture seule. Tout est calculé à la demande, rien n'est stocké.
+`GET /api/players/{id}/tournament-record`, en lecture seule. Tout est calculé à la demande, rien n'est stocké. Chaque match peut porter `statsGameId`, `shootingRate` et `pointingRate` lorsque le lecteur peut ouvrir le match suivi lié.
 
 `PUT /api/tournaments/{id}/participation` avec `{ "counted": false }` ou `{ "counted": true }`. Seul le compte lié au joueur inscrit peut l'appeler.

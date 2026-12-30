@@ -1,6 +1,10 @@
 import type { CreateTournamentRequest } from "../dto/tournament/CreateTournamentRequest";
 import type { UpdateTournamentRequest } from "../dto/tournament/UpdateTournamentRequest";
 import type { TournamentDetailResponse } from "../dto/tournament/TournamentDetailResponse";
+import type {
+	PlayerTournamentDay,
+	PlayerTournamentDaySummary,
+} from "../dto/tournament/PlayerTournamentDayResponse";
 import type { TournamentSummaryResponse } from "../dto/tournament/TournamentSummaryResponse";
 import type { TournamentUserSearchResponse } from "../dto/tournament/TournamentUserSearchResponse";
 import type { TournamentDetail } from "../models/TournamentDetail";
@@ -337,5 +341,17 @@ export const tournamentsService = {
 			`/tournaments/${tournamentId}/playoffs`,
 		);
 		return toDetail(data);
+	},
+	async listToday(): Promise<PlayerTournamentDaySummary[]> {
+		const { data } = await api.get<PlayerTournamentDaySummary[]>(
+			"/me/tournament-days",
+		);
+		return data;
+	},
+	async getPlayerDay(tournamentId: number): Promise<PlayerTournamentDay> {
+		const { data } = await api.get<PlayerTournamentDay>(
+			`/tournaments/${tournamentId}/player-day`,
+		);
+		return data;
 	},
 };

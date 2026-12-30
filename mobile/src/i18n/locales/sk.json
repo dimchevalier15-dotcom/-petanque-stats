@@ -274,7 +274,52 @@
       "coach": "Tréner",
       "logout": "Odhlásiť sa",
       "shooting": "Presná streľba",
-      "training": "Tréning"
+      "training": "Tréning",
+      "playerDay": "Môj dnešný turnaj"
+    },
+    "playerDayMany": "{count} turnaje dnes"
+  },
+  "playerDay": {
+    "title": "Deň zápasu",
+    "chooseTitle": "Ktorý turnaj?",
+    "chooseHint": "Dnes hráte viac turnajov.",
+    "none": "Dnes nehráte žiadny turnaj.",
+    "partners": "Spoluhráči",
+    "opponents": "Súperi",
+    "viewTournament": "Zobraziť turnaj",
+    "lane": "Ihrisko",
+    "myTeam": "Môj tím",
+    "me": "Ja",
+    "vs": "VS",
+    "outcome": { "won": "Výhra", "lost": "Prehra" },
+    "rank": "Poradie",
+    "wins": "Výhry",
+    "headToHead": "Vzájomné zápasy v tomto turnaji",
+    "history": "Moje zápasy",
+    "historyEmpty": "Zatiaľ žiadny odohraný zápas.",
+    "scoutTitle": "Pred zápasom",
+    "scoutResults": "Ich výsledky",
+    "scoutAgainst": "Proti mne",
+    "scoutForm": "{won} V · {lost} P v tomto turnaji",
+    "scoutNoResults": "Zatiaľ žiadny dokončený zápas.",
+    "scoutNoAgainst": "Ešte ste sa nestretli.",
+    "bye": "Voľný žreb",
+    "byeShort": "V",
+    "restHint": {
+      "waiting": "Žrebovanie ešte neprebehlo. Stránka sa aktualizuje sama.",
+      "bye": "V tomto kole nemáte zápas.",
+      "exempt": "Postup bez boja: užite si prestávku.",
+      "scheduled": "Žrebovanie ešte neprebehlo. Stránka sa aktualizuje sama.",
+      "in_progress": "Žrebovanie ešte neprebehlo. Stránka sa aktualizuje sama.",
+      "finished": "Žrebovanie ešte neprebehlo. Stránka sa aktualizuje sama."
+    },
+    "state": {
+      "waiting": "Čaká sa na žrebovanie",
+      "scheduled": "Zápas na odohranie",
+      "in_progress": "Zápas prebieha",
+      "finished": "Posledný zápas skončil",
+      "bye": "Voľný žreb v tomto kole",
+      "exempt": "Postup bez boja"
     }
   },
   "placeholders": {
