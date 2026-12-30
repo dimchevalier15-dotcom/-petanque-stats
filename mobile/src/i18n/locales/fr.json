@@ -2797,8 +2797,30 @@
       "allSeasons": "Toutes les saisons",
       "teamSize": "Type d'équipe",
       "allSizes": "Toutes les équipes",
-      "showUnrecorded": "Non enregistrés",
-      "showRefused": "Où je n'ai pas joué"
+      "showRefused": "Où je n'ai pas joué",
+      "registration": "Type de tournoi",
+      "registrations": {
+        "official": "Officiel",
+        "unofficial": "Non officiel",
+        "unrecorded": "Test"
+      }
+    },
+    "tabs": {
+      "record": "Palmarès",
+      "players": "Joueurs"
+    },
+    "players": {
+      "loading": "Chargement des interactions…",
+      "error": "Les interactions n'ont pas pu être chargées.",
+      "rivals": "Adversaires",
+      "nemesis": "Bête noire",
+      "victim": "Victime préférée",
+      "noRival": "Pas encore assez de matchs contre un même adversaire.",
+      "bestPartners": "Meilleurs partenaires",
+      "bestDoublette": "Meilleure doublette",
+      "bestTriplette": "Meilleure triplette",
+      "bestWinRate": "Meilleur taux",
+      "noBestPartner": "Pas encore assez de matchs avec un même partenaire."
     },
     "sizes": {
       "1": "Tête-à-tête",

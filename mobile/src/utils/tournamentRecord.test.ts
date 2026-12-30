@@ -98,22 +98,23 @@ describe("tournamentRecord", () => {
 	it("filters by season and team size", () => {
 		const entries = [entry(null), entry(null, { date: "2025-05-01", teamSize: 3 })];
 
-		expect(filterEntries(entries, { season: 2025, teamSize: null, showUnrecorded: false, showRefused: false })).toEqual([entries[1]]);
-		expect(filterEntries(entries, { season: null, teamSize: 2, showUnrecorded: false, showRefused: false })).toEqual([entries[0]]);
-		expect(filterEntries(entries, { season: null, teamSize: null, showUnrecorded: false, showRefused: false })).toEqual(entries);
+		const registrations = ["official", "unofficial"];
+		expect(filterEntries(entries, { season: 2025, teamSize: null, registrations, showRefused: false })).toEqual([entries[1]]);
+		expect(filterEntries(entries, { season: null, teamSize: 2, registrations, showRefused: false })).toEqual([entries[0]]);
+		expect(filterEntries(entries, { season: null, teamSize: null, registrations, showRefused: false })).toEqual(entries);
 	});
 
 	it("hides unrecorded tournaments unless asked", () => {
 		const entries = [entry(null), entry(null, { registration: "unrecorded" })];
 		const filters = { season: null, teamSize: null, showRefused: false };
 
-		expect(filterEntries(entries, { ...filters, showUnrecorded: false })).toEqual([entries[0]]);
-		expect(filterEntries(entries, { ...filters, showUnrecorded: true })).toEqual(entries);
+		expect(filterEntries(entries, { ...filters, registrations: ["official", "unofficial"] })).toEqual([entries[0]]);
+		expect(filterEntries(entries, { ...filters, registrations: ["official", "unofficial", "unrecorded"] })).toEqual(entries);
 	});
 
 	it("hides tournaments the player says they did not play unless asked", () => {
 		const entries = [entry(null), entry(null, { participationCounted: false, countsInStats: false })];
-		const filters = { season: null, teamSize: null, showUnrecorded: false };
+		const filters = { season: null, teamSize: null, registrations: ["official", "unofficial"] };
 
 		expect(filterEntries(entries, { ...filters, showRefused: false })).toEqual([entries[0]]);
 		expect(filterEntries(entries, { ...filters, showRefused: true })).toEqual(entries);
@@ -145,6 +146,12 @@ describe("tournamentRecord", () => {
 			[pool.system, 2],
 			[null, 1],
 		]);
+	});
+
+	it("counts unrecorded tournaments once they pass the filter", () => {
+		expect(
+			summarize([entry("winner", { registration: "unrecorded", countsInStats: false, matches: [match(13, 4)] })]),
+		).toMatchObject({ tournaments: 1, wins: 1, won: 1 });
 	});
 
 	it("lists the three most frequent chosen partners", () => {

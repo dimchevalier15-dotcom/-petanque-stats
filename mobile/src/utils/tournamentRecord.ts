@@ -7,9 +7,11 @@ import type { TournamentTeamPlayer } from "../models/TournamentTeam";
 export interface RecordFilters {
 	season: number | null;
 	teamSize: number | null;
-	showUnrecorded: boolean;
+	registrations: readonly string[];
 	showRefused: boolean;
 }
+
+export const DEFAULT_RECORD_REGISTRATIONS = ["official", "unofficial"] as const;
 
 export interface MatchBalance {
 	won: number;
@@ -55,7 +57,7 @@ export function filterEntries(
 		(entry) =>
 			(filters.season === null || seasonOf(entry) === filters.season) &&
 			(filters.teamSize === null || entry.teamSize === filters.teamSize) &&
-			(filters.showUnrecorded || entry.registration !== "unrecorded") &&
+			filters.registrations.includes(entry.registration) &&
 			(filters.showRefused || entry.participationCounted),
 	);
 }
@@ -103,9 +105,12 @@ export function winRate({ won, lost }: MatchBalance): number | null {
 	return played === 0 ? null : Math.round((won / played) * 100);
 }
 
-/** Super mêlée stays in the history but never feeds a figure. */
+/** Super mêlée stays in the history but never feeds a figure. Unrecorded ones count once the filter includes them. */
 function counted(entries: PlayerTournamentEntry[]): PlayerTournamentEntry[] {
-	return entries.filter((entry) => entry.countsInStats);
+	return entries.filter(
+		(entry) =>
+			entry.participationCounted && !(entry.teamSize === null && entry.randomTeams),
+	);
 }
 
 export function summarize(entries: PlayerTournamentEntry[]): RecordSummary {

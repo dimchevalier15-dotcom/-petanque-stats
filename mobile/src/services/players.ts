@@ -5,6 +5,10 @@ import type { PlayerItemDto } from '../dto/player/PlayerItem'
 import type { PlayerTournamentRecordResponseDto } from '../dto/player/PlayerTournamentRecordResponse'
 import type { Player } from '../models/Player'
 import type { PlayerTournamentRecord } from '../models/PlayerTournamentRecord'
+import type {
+  PlayerTournamentInteractions,
+  PlayerTournamentInteractionsQuery,
+} from '../models/PlayerTournamentInteractions'
 
 function toModel(dto: PlayerItemDto): Player {
   return {
@@ -35,6 +39,20 @@ export const playersService = {
   async getTournamentRecord(id: number): Promise<PlayerTournamentRecord> {
     const { data } = await api.get<PlayerTournamentRecordResponseDto>(`/players/${id}/tournament-record`)
     return { player: toModel(data.player), tournaments: data.tournaments }
+  },
+  async getTournamentInteractions(
+    id: number,
+    query: PlayerTournamentInteractionsQuery,
+  ): Promise<PlayerTournamentInteractions> {
+    const { data } = await api.get<PlayerTournamentInteractions>(`/players/${id}/tournament-record/players`, {
+      params: {
+        season: query.season ?? undefined,
+        teamSize: query.teamSize ?? undefined,
+        registrations: query.registrations.join(','),
+        showRefused: query.showRefused ? true : undefined,
+      },
+    })
+    return data
   },
   async placeholderPlayerIds(): Promise<number[]> {
     const { data } = await api.get<{ playerIds: number[] }>('/players/placeholders')

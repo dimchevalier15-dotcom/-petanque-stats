@@ -2800,8 +2800,30 @@
       "allSeasons": "Všechny sezóny",
       "teamSize": "Typ týmu",
       "allSizes": "Všechny týmy",
-      "showUnrecorded": "Nezaznamenané",
-      "showRefused": "Kde jsem nehrál(a)"
+      "showRefused": "Kde jsem nehrál(a)",
+      "registration": "Typ turnaje",
+      "registrations": {
+        "official": "Oficiální",
+        "unofficial": "Neoficiální",
+        "unrecorded": "Test"
+      }
+    },
+    "tabs": {
+      "record": "Bilance",
+      "players": "Hráči"
+    },
+    "players": {
+      "loading": "Načítání interakcí…",
+      "error": "Interakce se nepodařilo načíst.",
+      "rivals": "Soupeři",
+      "nemesis": "Černá bestie",
+      "victim": "Oblíbená oběť",
+      "noRival": "Zatím málo zápasů proti stejnému soupeři.",
+      "bestPartners": "Nejlepší spoluhráči",
+      "bestDoublette": "Nejlepší dvojice",
+      "bestTriplette": "Nejlepší trojice",
+      "bestWinRate": "Nejlepší úspěšnost",
+      "noBestPartner": "Zatím málo zápasů se stejným spoluhráčem."
     },
     "sizes": {
       "1": "Jednotlivci",

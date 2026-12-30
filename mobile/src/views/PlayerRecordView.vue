@@ -18,13 +18,18 @@
           <option :value="null">{{ t('playerRecord.filters.allSizes') }}</option>
           <option v-for="size in teamSizes" :key="size" :value="size">{{ sizeLabel(size) }}</option>
         </select>
-        <div v-if="hasUnrecorded || hasRefused" class="chips">
-          <label v-if="hasUnrecorded" class="chip" :class="{ 'chip--on': showUnrecorded }">
-            <input v-model="showUnrecorded" type="checkbox" class="chip-input" data-cy="record-show-unrecorded" />
-            <i class="pi" :class="showUnrecorded ? 'pi-eye' : 'pi-eye-slash'" aria-hidden="true" />
-            <span>{{ t('playerRecord.filters.showUnrecorded') }}</span>
-          </label>
-          <label v-if="hasRefused" class="chip" :class="{ 'chip--on': showRefused }">
+        <MultiSelect
+          v-model="registrations"
+          :options="registrationOptions"
+          option-label="label"
+          option-value="value"
+          display="chip"
+          class="filter filter--wide"
+          :aria-label="t('playerRecord.filters.registration')"
+          data-cy="record-registrations"
+        />
+        <div v-if="hasRefused" class="chips">
+          <label class="chip" :class="{ 'chip--on': showRefused }">
             <input v-model="showRefused" type="checkbox" class="chip-input" data-cy="record-show-refused" />
             <i class="pi" :class="showRefused ? 'pi-eye' : 'pi-eye-slash'" aria-hidden="true" />
             <span>{{ t('playerRecord.filters.showRefused') }}</span>
@@ -32,6 +37,28 @@
         </div>
       </div>
 
+      <div class="type-picker" :style="{ '--tab-count': '2' }">
+        <SelectButton
+          v-model="tab"
+          :options="tabs"
+          option-label="label"
+          option-value="value"
+          :allow-empty="false"
+        >
+          <template #option="{ option }">
+            <span :data-cy="`record-tab-${option.value}`">{{ option.label }}</span>
+          </template>
+        </SelectButton>
+      </div>
+
+      <RecordPlayersPanel
+        v-if="tab === 'players'"
+        :loading="interactionsLoading"
+        :failed="interactionsFailed"
+        :interactions="interactions"
+      />
+
+      <template v-else>
       <RecordSummaryTiles :summary="summary" />
 
       <section v-if="duel" class="block app-card">
@@ -58,20 +85,18 @@
         </template>
       </section>
 
-      <section v-if="partners.length > 0" class="block app-card">
-        <h3 class="block-title">{{ t('playerRecord.partners.title') }}</h3>
-        <RecordPartnerRow v-for="partner in partners" :key="partner.player.id" :partner="partner" />
-      </section>
-
       <h3 class="block-title">{{ t('playerRecord.history') }}</h3>
       <RecordTournamentCard v-for="entry in entries" :key="`${playerId}-${entry.tournamentId}`" :entry="entry" />
       <p v-if="entries.length === 0" class="muted">{{ t('playerRecord.noTournament') }}</p>
+      </template>
     </template>
   </AppPage>
 </template>
 
 <script setup lang="ts">
 import Message from "primevue/message";
+import MultiSelect from "primevue/multiselect";
+import SelectButton from "primevue/selectbutton";
 import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRoute } from "vue-router";
@@ -79,15 +104,17 @@ import AppPage from "../components/layout/AppPage.vue";
 import PageHeader from "../components/layout/PageHeader.vue";
 import RecordBalance from "../components/record/RecordBalance.vue";
 import RecordMatchRow from "../components/record/RecordMatchRow.vue";
-import RecordPartnerRow from "../components/record/RecordPartnerRow.vue";
+import RecordPlayersPanel from "../components/record/RecordPlayersPanel.vue";
 import RecordSummaryTiles from "../components/record/RecordSummaryTiles.vue";
 import RecordTournamentCard from "../components/record/RecordTournamentCard.vue";
 import { useOwnPlayerId } from "../composables/useOwnPlayerId";
+import type { PlayerTournamentInteractions } from "../models/PlayerTournamentInteractions";
 import type { PlayerTournamentRecord } from "../models/PlayerTournamentRecord";
+import { TOURNAMENT_REGISTRATIONS } from "../models/TournamentRegistration";
 import { playersService } from "../services/players";
 import {
+	DEFAULT_RECORD_REGISTRATIONS,
 	filterEntries,
-	frequentPartners,
 	headToHead,
 	seasonOf,
 	summarize,
@@ -102,9 +129,14 @@ const loading = ref(true);
 const failed = ref(false);
 const season = ref<number | null>(null);
 const teamSize = ref<number | null>(null);
-const showUnrecorded = ref(false);
+const registrations = ref<string[]>([...DEFAULT_RECORD_REGISTRATIONS]);
 const showRefused = ref(false);
 const openSide = ref<"against" | "together" | null>(null);
+const tab = ref<"record" | "players">("record");
+const interactions = ref<PlayerTournamentInteractions | null>(null);
+const interactionsLoading = ref(false);
+const interactionsFailed = ref(false);
+let interactionsKey = "";
 
 const playerId = computed(() => Number(route.params.id));
 const isSelf = computed(() => ownPlayerId.value === playerId.value);
@@ -131,18 +163,27 @@ const entries = computed(() =>
 	filterEntries(all.value, {
 		season: season.value,
 		teamSize: teamSize.value,
-		showUnrecorded: showUnrecorded.value,
+		registrations: registrations.value,
 		showRefused: showRefused.value,
 	}),
 );
-const hasUnrecorded = computed(() => all.value.some((entry) => entry.registration === "unrecorded"));
 const hasRefused = computed(() => all.value.some((entry) => !entry.participationCounted));
+const registrationOptions = computed(() =>
+	TOURNAMENT_REGISTRATIONS.map((value) => ({
+		value,
+		label: t(`playerRecord.filters.registrations.${value}`),
+	})),
+);
+const tabs = computed(() => [
+	{ value: "record", label: t("playerRecord.tabs.record") },
+	{ value: "players", label: t("playerRecord.tabs.players") },
+]);
 // Season and team size choices follow the tournaments the hidden-tournament filters let through.
 const shown = computed(() =>
 	filterEntries(all.value, {
 		season: null,
 		teamSize: null,
-		showUnrecorded: showUnrecorded.value,
+		registrations: registrations.value,
 		showRefused: showRefused.value,
 	}),
 );
@@ -153,7 +194,6 @@ const teamSizes = computed(() =>
 	),
 );
 const summary = computed(() => summarize(entries.value));
-const partners = computed(() => frequentPartners(entries.value));
 
 const duel = computed(() =>
 	ownPlayerId.value === null || isSelf.value ? null : headToHead(entries.value, ownPlayerId.value),
@@ -178,9 +218,13 @@ async function load(id: number): Promise<void> {
 	record.value = null;
 	season.value = null;
 	teamSize.value = null;
-	showUnrecorded.value = false;
+	registrations.value = [...DEFAULT_RECORD_REGISTRATIONS];
 	showRefused.value = false;
 	openSide.value = null;
+	tab.value = "record";
+	interactions.value = null;
+	interactionsFailed.value = false;
+	interactionsKey = "";
 	try {
 		const loaded = await playersService.getTournamentRecord(id);
 		if (id === playerId.value) {
@@ -202,6 +246,47 @@ watch(
 	},
 	{ immediate: true },
 );
+
+watch(
+	[tab, playerId, season, teamSize, registrations, showRefused],
+	() => {
+		if (tab.value === "players") {
+			void loadInteractions();
+		}
+	},
+);
+
+async function loadInteractions(): Promise<void> {
+	const key = JSON.stringify({
+		id: playerId.value,
+		season: season.value,
+		teamSize: teamSize.value,
+		registrations: registrations.value,
+		showRefused: showRefused.value,
+	});
+	if (key === interactionsKey && interactions.value !== null) {
+		return;
+	}
+	interactionsLoading.value = true;
+	interactionsFailed.value = false;
+	try {
+		const loaded = await playersService.getTournamentInteractions(playerId.value, {
+			season: season.value,
+			teamSize: teamSize.value,
+			registrations: registrations.value,
+			showRefused: showRefused.value,
+		});
+		if (tab.value === "players") {
+			interactions.value = loaded;
+			interactionsKey = key;
+		}
+	} catch {
+		interactionsFailed.value = true;
+		interactions.value = null;
+	} finally {
+		interactionsLoading.value = false;
+	}
+}
 </script>
 
 <style scoped>
@@ -257,6 +342,31 @@ watch(
   background: var(--app-surface);
   color: var(--app-text);
   font: inherit;
+}
+
+.filter--wide {
+  grid-column: 1 / -1;
+  width: 100%;
+}
+
+.type-picker {
+  width: 100%;
+}
+
+.type-picker :deep(.p-selectbutton) {
+  display: grid;
+  grid-template-columns: repeat(var(--tab-count), minmax(0, 1fr));
+  width: 100%;
+}
+
+.type-picker :deep(.p-togglebutton) {
+  justify-content: center;
+  min-height: var(--app-touch-min);
+  padding: 0.5rem 0.375rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: normal;
 }
 
 .muted {

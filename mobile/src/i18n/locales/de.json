@@ -2800,8 +2800,30 @@
       "allSeasons": "Alle Saisons",
       "teamSize": "Teamart",
       "allSizes": "Alle Teams",
-      "showUnrecorded": "Nicht erfasst",
-      "showRefused": "Nicht von mir gespielt"
+      "showRefused": "Nicht von mir gespielt",
+      "registration": "Turniertyp",
+      "registrations": {
+        "official": "Offiziell",
+        "unofficial": "Inoffiziell",
+        "unrecorded": "Test"
+      }
+    },
+    "tabs": {
+      "record": "Bilanz",
+      "players": "Spieler"
+    },
+    "players": {
+      "loading": "Interaktionen werden geladen…",
+      "error": "Die Interaktionen konnten nicht geladen werden.",
+      "rivals": "Gegner",
+      "nemesis": "Angstgegner",
+      "victim": "Lieblingsgegner",
+      "noRival": "Noch nicht genug Spiele gegen denselben Gegner.",
+      "bestPartners": "Beste Partner",
+      "bestDoublette": "Bester Doublette-Partner",
+      "bestTriplette": "Bester Triplette-Partner",
+      "bestWinRate": "Beste Siegquote",
+      "noBestPartner": "Noch nicht genug Spiele mit demselben Partner."
     },
     "sizes": {
       "1": "Tête-à-tête",

@@ -2772,8 +2772,30 @@
       "allSeasons": "All seasons",
       "teamSize": "Team type",
       "allSizes": "All teams",
-      "showUnrecorded": "Unrecorded",
-      "showRefused": "Not played by me"
+      "showRefused": "Not played by me",
+      "registration": "Tournament type",
+      "registrations": {
+        "official": "Official",
+        "unofficial": "Unofficial",
+        "unrecorded": "Test"
+      }
+    },
+    "tabs": {
+      "record": "Record",
+      "players": "Players"
+    },
+    "players": {
+      "loading": "Loading interactions…",
+      "error": "The interactions could not be loaded.",
+      "rivals": "Opponents",
+      "nemesis": "Nemesis",
+      "victim": "Favourite opponent",
+      "noRival": "Not enough matches against the same opponent yet.",
+      "bestPartners": "Best partners",
+      "bestDoublette": "Best doubles partner",
+      "bestTriplette": "Best triples partner",
+      "bestWinRate": "Best win rate",
+      "noBestPartner": "Not enough matches with the same partner yet."
     },
     "sizes": {
       "1": "Singles",

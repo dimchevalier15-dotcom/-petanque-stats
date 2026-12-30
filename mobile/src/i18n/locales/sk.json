@@ -2738,8 +2738,30 @@
       "allSeasons": "Všetky sezóny",
       "teamSize": "Typ tímu",
       "allSizes": "Všetky tímy",
-      "showUnrecorded": "Nezaznamenané",
-      "showRefused": "Kde som nehral(a)"
+      "showRefused": "Kde som nehral(a)",
+      "registration": "Typ turnaja",
+      "registrations": {
+        "official": "Oficiálny",
+        "unofficial": "Neoficiálny",
+        "unrecorded": "Test"
+      }
+    },
+    "tabs": {
+      "record": "Bilancia",
+      "players": "Hráči"
+    },
+    "players": {
+      "loading": "Načítavanie interakcií…",
+      "error": "Interakcie sa nepodarilo načítať.",
+      "rivals": "Súperi",
+      "nemesis": "Čierna beštia",
+      "victim": "Obľúbená obeť",
+      "noRival": "Zatiaľ málo zápasov proti rovnakému súperovi.",
+      "bestPartners": "Najlepší spoluhráči",
+      "bestDoublette": "Najlepšia dvojica",
+      "bestTriplette": "Najlepšia trojica",
+      "bestWinRate": "Najlepšia úspešnosť",
+      "noBestPartner": "Zatiaľ málo zápasov s rovnakým spoluhráčom."
     },
     "sizes": {
       "1": "Jednotlivci",
