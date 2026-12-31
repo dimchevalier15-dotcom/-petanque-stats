@@ -528,28 +528,29 @@ async function exportPdf(): Promise<void> {
 .table-wrap {
   padding: 0;
   min-width: 0;
-  overflow: hidden;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 table {
   width: 100%;
-  table-layout: fixed;
+  min-width: 100%;
+  table-layout: auto;
   border-collapse: separate;
   border-spacing: 0;
   font-size: 0.625rem;
   background: var(--app-surface);
 }
 
-.c-rank {
-  width: 5%;
+/* Shrink the rank column to its digits; the team column keeps the flexible width. */
+.c-rank,
+.c-num {
+  width: 1px;
 }
 
 .c-team {
-  width: 34%;
-}
-
-.c-num {
-  width: 8.5%;
+  width: auto;
+  min-width: 7rem;
 }
 
 thead th {
@@ -612,6 +613,15 @@ tbody td:last-child {
 .col-team,
 thead .col-team {
   text-align: left;
+}
+
+thead th.col-rank,
+tbody td.col-rank {
+  width: 1px;
+  white-space: nowrap;
+  overflow: visible;
+  text-overflow: clip;
+  padding-right: 0.35rem;
 }
 
 .col-team {
