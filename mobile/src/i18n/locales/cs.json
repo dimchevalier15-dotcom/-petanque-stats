@@ -720,7 +720,24 @@
       "clubs": "Kluby",
       "coach": "Trenéři",
       "selectionGlobale": "Globální výběry",
-      "mergePlayers": "Sloučit hráče"
+      "mergePlayers": "Sloučit hráče",
+      "tournamentAdmins": "Správci turnajů"
+    },
+    "tournamentAdmins": {
+      "title": "Administrátoři turnaje",
+      "hint": "Přiřaďte práva správce turnaje uživatelskému účtu. Pouze pro master účty.",
+      "fields": {
+        "tournament": "Turnaj",
+        "user": "Uživatelský účet"
+      },
+      "placeholders": {
+        "tournament": "Hledat podle názvu turnaje"
+      },
+      "emptyTournament": "Žádný turnaj neodpovídá.",
+      "actions": {
+        "grant": "Jmenovat správcem"
+      },
+      "success": "{email} je správcem turnaje „{tournament}“."
     },
     "impersonate": {
       "title": "Režim zosobnění",

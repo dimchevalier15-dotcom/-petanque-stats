@@ -714,7 +714,24 @@
       "clubs": "Clubs",
       "coach": "Coaches",
       "selectionGlobale": "Sélections globales",
-      "mergePlayers": "Fusionner des joueurs"
+      "mergePlayers": "Fusionner des joueurs",
+      "tournamentAdmins": "Admins tournoi"
+    },
+    "tournamentAdmins": {
+      "title": "Administrateurs de tournoi",
+      "hint": "Attribuez les droits d'administration d'un tournoi à un compte utilisateur. Réservé aux comptes master.",
+      "fields": {
+        "tournament": "Tournoi",
+        "user": "Compte utilisateur"
+      },
+      "placeholders": {
+        "tournament": "Rechercher un nom de tournoi"
+      },
+      "emptyTournament": "Aucun tournoi ne correspond.",
+      "actions": {
+        "grant": "Nommer administrateur"
+      },
+      "success": "{email} est administrateur de « {tournament} »."
     },
     "impersonate": {
       "title": "Mode impersonate",

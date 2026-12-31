@@ -726,7 +726,24 @@
       "competitions": "Súťaže",
       "clubs": "Kluby",
       "coach": "Tréneri",
-      "mergePlayers": "Zlúčiť hráčov"
+      "mergePlayers": "Zlúčiť hráčov",
+      "tournamentAdmins": "Správcovia turnajov"
+    },
+    "tournamentAdmins": {
+      "title": "Správcovia turnaja",
+      "hint": "Prideľte práva správcu turnaja používateľskému účtu. Len pre master účty.",
+      "fields": {
+        "tournament": "Turnaj",
+        "user": "Používateľský účet"
+      },
+      "placeholders": {
+        "tournament": "Hľadať podľa názvu turnaja"
+      },
+      "emptyTournament": "Žiadny turnaj nezodpovedá.",
+      "actions": {
+        "grant": "Určiť za správcu"
+      },
+      "success": "{email} je správcom turnaja „{tournament}“."
     },
     "impersonate": {
       "title": "Režim impersonate",

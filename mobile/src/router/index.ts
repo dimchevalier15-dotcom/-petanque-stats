@@ -136,6 +136,12 @@ const routes: RouteRecordRaw[] = [
 		meta: { layout: "main", requiresAdmin: true },
 	},
 	{
+		path: "/admin/tournament-admins",
+		name: "adminTournamentAdmins",
+		component: () => import("../views/AdminTournamentAdminsView.vue"),
+		meta: { layout: "main", requiresAdmin: true },
+	},
+	{
 		path: "/coach",
 		name: "coachPlayers",
 		component: () => import("../views/CoachPlayersView.vue"),

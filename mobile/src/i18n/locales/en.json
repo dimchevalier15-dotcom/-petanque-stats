@@ -714,7 +714,24 @@
       "clubs": "Clubs",
       "coach": "Coaches",
       "selectionGlobale": "Global selections",
-      "mergePlayers": "Merge players"
+      "mergePlayers": "Merge players",
+      "tournamentAdmins": "Tournament admins"
+    },
+    "tournamentAdmins": {
+      "title": "Tournament administrators",
+      "hint": "Grant tournament administration rights to a user account. Master accounts only.",
+      "fields": {
+        "tournament": "Tournament",
+        "user": "User account"
+      },
+      "placeholders": {
+        "tournament": "Search by tournament name"
+      },
+      "emptyTournament": "No tournament matches.",
+      "actions": {
+        "grant": "Grant administrator"
+      },
+      "success": "{email} is an administrator of “{tournament}”."
     },
     "impersonate": {
       "title": "Impersonate mode",

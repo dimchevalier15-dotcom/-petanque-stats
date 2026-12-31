@@ -61,6 +61,23 @@ final class TournamentRepository extends ServiceEntityRepository
         return $this->findOneBy(['publicUuid' => $publicUuid]);
     }
 
+    /**
+     * @return list<Tournament>
+     */
+    public function searchByNamePrefix(string $prefix, int $limit = 8): array
+    {
+        /** @var list<Tournament> $tournaments */
+        $tournaments = $this->createQueryBuilder('t')
+            ->andWhere('LOWER(t.name) LIKE :prefix')
+            ->setParameter('prefix', mb_strtolower($prefix).'%')
+            ->orderBy('t.name', 'ASC')
+            ->setMaxResults($limit)
+            ->getQuery()
+            ->getResult();
+
+        return $tournaments;
+    }
+
     public function lockById(int $id): void
     {
         $this->getEntityManager()->getConnection()->executeStatement(

@@ -720,7 +720,24 @@
       "clubs": "Vereine",
       "coach": "Trainerinnen",
       "selectionGlobale": "Globale Auswahl",
-      "mergePlayers": "Spieler zusammenführen"
+      "mergePlayers": "Spieler zusammenführen",
+      "tournamentAdmins": "Turnier-Admins"
+    },
+    "tournamentAdmins": {
+      "title": "Turnier-Administratoren",
+      "hint": "Turnier-Administrationsrechte einem Benutzerkonto zuweisen. Nur für Master-Konten.",
+      "fields": {
+        "tournament": "Turnier",
+        "user": "Benutzerkonto"
+      },
+      "placeholders": {
+        "tournament": "Nach Turniernamen suchen"
+      },
+      "emptyTournament": "Kein Turnier passt.",
+      "actions": {
+        "grant": "Als Administrator eintragen"
+      },
+      "success": "{email} ist Administrator von „{tournament}“."
     },
     "impersonate": {
       "title": "Imitieren-Modus",

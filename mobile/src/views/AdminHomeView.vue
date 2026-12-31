@@ -27,6 +27,10 @@
         <i class="pi pi-clone" aria-hidden="true" />
         <span>{{ t('admin.home.mergePlayers') }}</span>
       </button>
+      <button type="button" class="quick-item app-card" @click="goTournamentAdmins">
+        <i class="pi pi-shield" aria-hidden="true" />
+        <span>{{ t('admin.home.tournamentAdmins') }}</span>
+      </button>
     </div>
   </AppPage>
 </template>
@@ -62,6 +66,10 @@ function goSelectionGlobalesAdmin(): void {
 
 function goMergePlayers(): void {
   router.push({ name: 'adminMergePlayers' })
+}
+
+function goTournamentAdmins(): void {
+  router.push({ name: 'adminTournamentAdmins' })
 }
 </script>
 
