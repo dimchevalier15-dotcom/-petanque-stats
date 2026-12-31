@@ -4,6 +4,7 @@
     <PlayerSearchSelect
       :model-value="null"
       :placeholder="placeholder"
+      :disabled-player-ids="excludeIds"
       clear-on-select
       @update:model-value="onExistingSelected"
     />

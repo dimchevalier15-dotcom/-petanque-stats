@@ -2,7 +2,8 @@
   "playerSearch": {
     "searching": "Vyhledávání…",
     "minChars": "Pro hledání zadejte alespoň {count} znaky",
-    "remainingChars": "Zbývající znaky do vyhledávání: {count}"
+    "remainingChars": "Zbývající znaky do vyhledávání: {count}",
+    "alreadyInTournament": "už přihlášen"
   },
   "teamEntry": {
     "roster": "Hráči v týmu: {count} / {max}",

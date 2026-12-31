@@ -1,6 +1,35 @@
 import type { TournamentDetail } from "../models/TournamentDetail";
 import type { TournamentTeam } from "../models/TournamentTeam";
 
+type TournamentStage = TournamentDetail["stages"][number];
+
+/** Classement de l’étape précédente (ex. place au Swiss), pas le seed d’inscription. */
+function inheritedRankByTeamId(
+	stages: TournamentDetail["stages"],
+	stage: TournamentStage,
+): Map<number, number> {
+	const ranks = new Map<number, number>();
+	const previous = stages.find((item) => item.position === stage.position - 1);
+	if (previous) {
+		for (const row of previous.ranking?.rows ?? []) {
+			ranks.set(row.teamId, row.position);
+		}
+	}
+	for (const entry of stage.seeds ?? []) {
+		if (!ranks.has(entry.teamId)) {
+			ranks.set(entry.teamId, entry.seed);
+		}
+	}
+	if (ranks.size === 0 && previous) {
+		for (const group of previous.ranking?.groups ?? []) {
+			for (const row of group.rows) {
+				ranks.set(row.teamId, row.position);
+			}
+		}
+	}
+	return ranks;
+}
+
 /** From the second stage on, a team is seeded by the rank it inherits from the previous one. */
 export function stageTeams(
 	teams: TournamentTeam[],
@@ -11,10 +40,11 @@ export function stageTeams(
 	if (!stage || stage.position <= 1) {
 		return teams;
 	}
-	const seeds = new Map(
-		(stage.seeds ?? []).map((entry) => [entry.teamId, entry.seed]),
-	);
-	return teams.map((team) => ({ ...team, seeding: seeds.get(team.id) ?? null }));
+	const ranks = inheritedRankByTeamId(stages, stage);
+	return teams.map((team) => ({
+		...team,
+		seeding: ranks.get(team.id) ?? null,
+	}));
 }
 
 export function formatTournamentSeeding(

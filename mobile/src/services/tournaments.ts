@@ -49,6 +49,7 @@ function toDetail(dto: TournamentDetailResponse): TournamentDetail {
 			...stage,
 			settings: { ...stage.settings },
 			ranking: mapTournamentRanking(stage.ranking),
+			seeds: [...(stage.seeds ?? [])],
 		})),
 		meleePlayers: (dto.meleePlayers ?? []).map((player) => ({ ...player })),
 		seedingLocked: dto.seedingLocked === true,

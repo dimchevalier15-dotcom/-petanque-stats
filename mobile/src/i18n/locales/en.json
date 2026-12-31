@@ -2,7 +2,8 @@
   "playerSearch": {
     "searching": "Searching…",
     "minChars": "Type at least {count} characters to search",
-    "remainingChars": "Characters left before searching: {count}"
+    "remainingChars": "Characters left before searching: {count}",
+    "alreadyInTournament": "already registered"
   },
   "teamEntry": {
     "roster": "Team players: {count} / {max}",

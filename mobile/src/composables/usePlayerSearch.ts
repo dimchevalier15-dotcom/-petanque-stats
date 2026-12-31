@@ -8,8 +8,25 @@ export function formatPlayerLabel(player: Player): string {
 export interface PlayerSearchOption {
   id: number
   label: string
+  disabled?: boolean
 }
 
 export function playerToSearchOption(player: Player): PlayerSearchOption {
   return { id: player.id, label: formatPlayerLabel(player) }
+}
+
+export function playerToSearchOptionWithBlock(
+  player: Player,
+  blockedIds: ReadonlySet<number>,
+  blockedSuffix: string,
+): PlayerSearchOption {
+  const option = playerToSearchOption(player)
+  if (!blockedIds.has(player.id)) {
+    return option
+  }
+  return {
+    ...option,
+    label: `${option.label} (${blockedSuffix})`,
+    disabled: true,
+  }
 }

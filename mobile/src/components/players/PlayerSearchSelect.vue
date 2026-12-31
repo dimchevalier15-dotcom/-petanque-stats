@@ -15,11 +15,16 @@
         @focus="focused = true"
         @blur="focused = false"
         @complete="onComplete"
+        option-disabled="disabled"
         @item-select="onItemSelect"
         @clear="onClear"
       >
         <template #option="{ option }">
-          <span data-cy="player-search-option">{{ option.label }}</span>
+          <span
+            data-cy="player-search-option"
+            class="player-search-option"
+            :class="{ 'player-search-option--disabled': option.disabled }"
+          >{{ option.label }}</span>
         </template>
       </AutoComplete>
     </label>
@@ -37,11 +42,16 @@
       @focus="focused = true"
       @blur="focused = false"
       @complete="onComplete"
+      option-disabled="disabled"
       @item-select="onItemSelect"
       @clear="onClear"
     >
       <template #option="{ option }">
-        <span data-cy="player-search-option">{{ option.label }}</span>
+        <span
+          data-cy="player-search-option"
+          class="player-search-option"
+          :class="{ 'player-search-option--disabled': option.disabled }"
+        >{{ option.label }}</span>
       </template>
     </AutoComplete>
     <!-- Always rendered: a line that comes and goes would move the buttons below. -->
@@ -57,7 +67,11 @@ import AutoComplete from 'primevue/autocomplete'
 import { accountService } from '../../services/account'
 import { playersService } from '../../services/players'
 import type { Player } from '../../models/Player'
-import { playerToSearchOption, type PlayerSearchOption } from '../../composables/usePlayerSearch'
+import {
+  playerToSearchOption,
+  playerToSearchOptionWithBlock,
+  type PlayerSearchOption,
+} from '../../composables/usePlayerSearch'
 
 const props = withDefaults(
   defineProps<{
@@ -71,6 +85,8 @@ const props = withDefaults(
     searchPlayers?: (query: string) => Promise<Player[]>
     /** Empties the field once a player is picked, for lists filled one player at a time. */
     clearOnSelect?: boolean
+    /** Shown in the list, greyed out and not selectable (e.g. already in the tournament). */
+    disabledPlayerIds?: number[]
   }>(),
   {
     label: undefined,
@@ -81,6 +97,7 @@ const props = withDefaults(
     minQueryLength: 3,
     searchPlayers: undefined,
     clearOnSelect: false,
+    disabledPlayerIds: () => [],
   },
 )
 
@@ -99,6 +116,17 @@ let searchRun = 0
 const loading = ref(false)
 const focused = ref(false)
 const { t } = useI18n()
+
+const blockedIds = computed(
+  () => new Set(props.disabledPlayerIds.filter((id) => Number.isFinite(id))),
+)
+const blockedSuffix = computed(() => t('playerSearch.alreadyInTournament'))
+
+function toOptions(players: Player[]): PlayerSearchOption[] {
+  return players.map((player) =>
+    playerToSearchOptionWithBlock(player, blockedIds.value, blockedSuffix.value),
+  )
+}
 
 const query = computed(() =>
   typeof selectedOption.value === 'string' ? selectedOption.value.trim() : '',
@@ -172,7 +200,7 @@ function onComplete(event: { query: string }) {
         return
       }
       lastResults.value = list
-      suggestions.value = list.map(playerToSearchOption)
+      suggestions.value = toOptions(list)
       showEmptyHint.value = list.length === 0
       if (list.length === 0) {
         emit('empty')
@@ -186,6 +214,9 @@ function onComplete(event: { query: string }) {
 }
 
 function onItemSelect(event: { value: PlayerSearchOption }) {
+  if (event.value.disabled || blockedIds.value.has(event.value.id)) {
+    return
+  }
   const player = lastResults.value.find((item) => item.id === event.value.id) ?? null
   emit('update:modelValue', player)
   if (props.clearOnSelect) {
@@ -221,5 +252,14 @@ function onClear() {
   line-height: 1.3;
   white-space: nowrap;
   text-overflow: ellipsis;
+}
+
+.player-search-option--disabled {
+  color: var(--app-text-muted);
+}
+
+.player-search :deep(.p-autocomplete-option[data-p-disabled='true']) {
+  cursor: not-allowed;
+  opacity: 0.65;
 }
 </style>

@@ -205,6 +205,7 @@ final class TournamentViewFactory
 
     /**
      * The first stage keeps the seeding typed at registration.
+     * Later stages inherit the finishing rank from the previous one (Swiss classement, etc.).
      *
      * @return list<array{teamId: int, seed: int}>
      */
@@ -212,6 +213,28 @@ final class TournamentViewFactory
     {
         if ($stage->getPosition() <= 1) {
             return [];
+        }
+        foreach ($this->stages->findForTournament($stage->getTournament()) as $candidate) {
+            if ($candidate->getPosition() !== $stage->getPosition() - 1) {
+                continue;
+            }
+            $seeds = [];
+            $ranking = $this->orchestrator->rankingFor($candidate);
+            foreach ($ranking->rows as $row) {
+                $seeds[] = ['teamId' => $row->teamId, 'seed' => $row->position];
+            }
+            if ($seeds !== []) {
+                return $seeds;
+            }
+            foreach ($ranking->groups as $group) {
+                foreach ($group->rows as $row) {
+                    $seeds[] = ['teamId' => $row->teamId, 'seed' => $row->position];
+                }
+            }
+            if ($seeds !== []) {
+                return $seeds;
+            }
+            break;
         }
         $seeds = [];
         foreach ($this->stageRoster->entries($stage) as $entry) {

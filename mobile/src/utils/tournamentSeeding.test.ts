@@ -41,14 +41,63 @@ describe("tournamentSeeding", () => {
 			system: "knockout",
 			status: "in_progress",
 			settings: {},
-			ranking: { rows: [], groups: [] },
+			ranking: { rows: [], groups: [], tieUnresolved: false },
 		};
 		const stages = [
-			{ ...stage, id: 1, position: 1, seeds: [] },
-			{ ...stage, id: 2, position: 2, seeds: [{ teamId: 5, seed: 1 }] },
+			{
+				...stage,
+				id: 1,
+				position: 1,
+				system: "swiss",
+				seeds: [],
+				ranking: {
+					rows: [
+						{
+							teamId: 5,
+							position: 7,
+							teamName: "A",
+							played: 0,
+							wins: 0,
+							draws: 0,
+							losses: 0,
+							points: 0,
+							pointsFor: 0,
+							pointsAgainst: 0,
+							pointsDifference: 0,
+							tieUnresolved: false,
+							qualifiedForPlayoffs: true,
+						},
+						{
+							teamId: 8,
+							position: 10,
+							teamName: "B",
+							played: 0,
+							wins: 0,
+							draws: 0,
+							losses: 0,
+							points: 0,
+							pointsFor: 0,
+							pointsAgainst: 0,
+							pointsDifference: 0,
+							tieUnresolved: false,
+							qualifiedForPlayoffs: true,
+						},
+					],
+					groups: [],
+					tieUnresolved: false,
+				},
+			},
+			{
+				...stage,
+				id: 2,
+				position: 2,
+				seeds: [{ teamId: 5, seed: 1 }],
+			},
 		];
 
 		expect(stageTeams(teams, stages, 1)).toBe(teams);
-		expect(stageTeams(teams, stages, 2).map((team) => team.seeding)).toEqual([1, null]);
+		expect(stageTeams(teams, stages, 2).map((team) => team.seeding)).toEqual([
+			7, 10,
+		]);
 	});
 });

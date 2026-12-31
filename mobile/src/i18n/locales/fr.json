@@ -2,7 +2,8 @@
   "playerSearch": {
     "searching": "Recherche en cours…",
     "minChars": "Tapez au moins {count} caractères pour chercher",
-    "remainingChars": "Caractères restants avant la recherche : {count}"
+    "remainingChars": "Caractères restants avant la recherche : {count}",
+    "alreadyInTournament": "déjà inscrit"
   },
   "teamEntry": {
     "roster": "Joueurs de l'équipe : {count} / {max}",

@@ -21,7 +21,8 @@
         </p>
         <div class="line">
           <TournamentTeamCompositionHint
-            :label="sideLabel(match.team1)"
+            :label="sideName(match.team1)"
+            :seeding="sideSeeding(match.team1)"
             :player-subtitle="sidePlayerName(match.team1)"
             :players="sidePlayers(match.team1)"
           />
@@ -120,7 +121,8 @@
           </div>
           <TournamentTeamCompositionHint
             align="right"
-            :label="sideLabel(match.team2)"
+            :label="sideName(match.team2)"
+            :seeding="sideSeeding(match.team2)"
             :player-subtitle="sidePlayerName(match.team2)"
             :players="sidePlayers(match.team2)"
           />
@@ -404,11 +406,8 @@ function teamOptionLabel(team: TournamentTeam): string {
 	return teamNameWithSeeding(team.name, team.seeding);
 }
 
-function sideLabel(side: TournamentMatchSide): string {
-	return teamNameWithSeeding(
-		sideName(side),
-		tournamentTeamSeeding(props.teams, side.teamId),
-	);
+function sideSeeding(side: TournamentMatchSide): number | null {
+	return tournamentTeamSeeding(props.teams, side.teamId);
 }
 
 function teamPlayerName(teamId: number): string {

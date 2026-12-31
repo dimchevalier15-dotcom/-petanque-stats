@@ -309,6 +309,7 @@ function columnTitle(section: BracketSection, index: number): string {
   border-radius: var(--app-radius-sm);
   background: var(--app-surface);
   font-size: 0.75rem;
+  overflow: hidden;
 }
 
 .node--static {
