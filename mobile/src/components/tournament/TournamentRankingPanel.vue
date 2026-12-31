@@ -53,7 +53,7 @@
     <p v-if="!bracketStage && visibleRows.length === 0" class="empty">{{ melee ? t('tournaments.ranking.emptyPlayers') : t('tournaments.ranking.empty') }}</p>
 
     <div v-else-if="!bracketStage" class="table-wrap app-card">
-      <table>
+      <table :style="{ '--stat-cols': String(numericColCount) }">
         <colgroup>
           <col class="c-rank" />
           <col class="c-team" />
@@ -533,28 +533,30 @@ async function exportPdf(): Promise<void> {
 }
 
 table {
+  --stat-col: 2.35rem;
   width: 100%;
-  min-width: 100%;
-  table-layout: auto;
+  min-width: calc(2.15rem + 7.5rem + var(--stat-cols, 6) * var(--stat-col));
+  table-layout: fixed;
   border-collapse: separate;
   border-spacing: 0;
   font-size: 0.625rem;
   background: var(--app-surface);
 }
 
-/* Shrink the rank column to its digits; the team column keeps the flexible width. */
-.c-rank,
+.c-rank {
+  width: 2.15rem;
+}
+
 .c-num {
-  width: 1px;
+  width: var(--stat-col);
 }
 
 .c-team {
   width: auto;
-  min-width: 7rem;
 }
 
 thead th {
-  padding: 0.2rem 0.05rem;
+  padding: 0.35rem 0.2rem;
   font-size: 0.55rem;
   font-weight: 700;
   line-height: 1.1;
@@ -576,7 +578,7 @@ thead th:last-child {
 }
 
 tbody td {
-  padding: 0.38rem 0.05rem;
+  padding: 0.42rem 0.2rem;
   border-bottom: 1px solid var(--app-border);
   text-align: right;
   font-variant-numeric: tabular-nums;
@@ -615,13 +617,41 @@ thead .col-team {
   text-align: left;
 }
 
+.col-rank,
+.col-team {
+  position: sticky;
+  z-index: 1;
+  background: var(--app-surface);
+}
+
+.col-rank {
+  left: 0;
+}
+
+.col-team {
+  left: 2.15rem;
+  box-shadow: 6px 0 8px -6px rgb(0 0 0 / 55%);
+}
+
+thead .col-rank,
+thead .col-team {
+  z-index: 2;
+  background: var(--app-surface-muted);
+}
+
 thead th.col-rank,
 tbody td.col-rank {
-  width: 1px;
+  width: 2.15rem;
   white-space: nowrap;
   overflow: visible;
   text-overflow: clip;
-  padding-right: 0.35rem;
+  padding-right: 0.25rem;
+}
+
+thead th:not(.col-rank):not(.col-team),
+tbody td:not(.col-rank):not(.col-team) {
+  overflow: visible;
+  text-overflow: clip;
 }
 
 .col-team {
