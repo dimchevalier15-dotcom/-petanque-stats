@@ -2639,6 +2639,13 @@
       "qualified": "Postup"
     },
     "public": {
+      "invite": {
+        "title": "Hráte tento turnaj?",
+        "text": "Vytvorte si účet a vyberte svoje meno, aby ste našli svoje zápasy a štatistiky.",
+        "register": "Vytvoriť účet",
+        "login": "Už mám účet",
+        "dismiss": "Skryť"
+      },
       "title": "Turnaj",
       "loading": "Načítava sa…",
       "notFound": "Tento turnaj neexistuje alebo už nie je dostupný.",

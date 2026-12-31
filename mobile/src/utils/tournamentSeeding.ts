@@ -10,7 +10,8 @@ function inheritedRankByTeamId(
 ): Map<number, number> {
 	const ranks = new Map<number, number>();
 	const previous = stages.find((item) => item.position === stage.position - 1);
-	if (previous) {
+	// Group positions repeat from one group to the next: the server seed stays the reference.
+	if (previous && (previous.ranking?.groups ?? []).length === 0) {
 		for (const row of previous.ranking?.rows ?? []) {
 			ranks.set(row.teamId, row.position);
 		}
@@ -18,13 +19,6 @@ function inheritedRankByTeamId(
 	for (const entry of stage.seeds ?? []) {
 		if (!ranks.has(entry.teamId)) {
 			ranks.set(entry.teamId, entry.seed);
-		}
-	}
-	if (ranks.size === 0 && previous) {
-		for (const group of previous.ranking?.groups ?? []) {
-			for (const row of group.rows) {
-				ranks.set(row.teamId, row.position);
-			}
 		}
 	}
 	return ranks;

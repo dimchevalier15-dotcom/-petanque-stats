@@ -2701,6 +2701,13 @@
       "qualified": "Kvalifikovaný"
     },
     "public": {
+      "invite": {
+        "title": "Hrajete tento turnaj?",
+        "text": "Vytvořte si účet a vyberte své jméno, ať najdete své zápasy a statistiky.",
+        "register": "Vytvořit účet",
+        "login": "Už mám účet",
+        "dismiss": "Skrýt"
+      },
       "title": "Turnaj",
       "loading": "Načítání…",
       "notFound": "Tento turnaj neexistuje nebo již není k dispozici.",

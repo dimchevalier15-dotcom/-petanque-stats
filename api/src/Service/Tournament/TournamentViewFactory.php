@@ -214,32 +214,25 @@ final class TournamentViewFactory
         if ($stage->getPosition() <= 1) {
             return [];
         }
+        $ranks = [];
         foreach ($this->stages->findForTournament($stage->getTournament()) as $candidate) {
             if ($candidate->getPosition() !== $stage->getPosition() - 1) {
                 continue;
             }
-            $seeds = [];
             $ranking = $this->orchestrator->rankingFor($candidate);
-            foreach ($ranking->rows as $row) {
-                $seeds[] = ['teamId' => $row->teamId, 'seed' => $row->position];
-            }
-            if ($seeds !== []) {
-                return $seeds;
-            }
-            foreach ($ranking->groups as $group) {
-                foreach ($group->rows as $row) {
-                    $seeds[] = ['teamId' => $row->teamId, 'seed' => $row->position];
+            // Group positions repeat from one group to the next: the entry seed stays the reference.
+            if ($ranking->groups === []) {
+                foreach ($ranking->rows as $row) {
+                    $ranks[$row->teamId] = $row->position;
                 }
             }
-            if ($seeds !== []) {
-                return $seeds;
-            }
-            break;
         }
         $seeds = [];
         foreach ($this->stageRoster->entries($stage) as $entry) {
-            $seeds[] = ['teamId' => (int) $entry->getTeam()->getId(), 'seed' => $entry->getSeedRank()];
+            $teamId = (int) $entry->getTeam()->getId();
+            $seeds[] = ['teamId' => $teamId, 'seed' => $ranks[$teamId] ?? $entry->getSeedRank()];
         }
+        usort($seeds, static fn (array $left, array $right): int => $left['seed'] <=> $right['seed']);
 
         return $seeds;
     }

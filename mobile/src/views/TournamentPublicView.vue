@@ -11,6 +11,7 @@
 
     <template v-if="detail">
       <p class="spectator-hint">{{ t('tournaments.public.hint') }}</p>
+      <TournamentAccountInvite />
       <TournamentOverview
         :format="detail.format"
         :description="detail.description"
@@ -59,6 +60,7 @@ import { useI18n } from "vue-i18n";
 import { useRoute } from "vue-router";
 import AppPage from "../components/layout/AppPage.vue";
 import PageHeader from "../components/layout/PageHeader.vue";
+import TournamentAccountInvite from "../components/tournament/TournamentAccountInvite.vue";
 import TournamentMatchesPanel from "../components/tournament/TournamentMatchesPanel.vue";
 import TournamentOverview from "../components/tournament/TournamentOverview.vue";
 import TournamentRankingPanel from "../components/tournament/TournamentRankingPanel.vue";

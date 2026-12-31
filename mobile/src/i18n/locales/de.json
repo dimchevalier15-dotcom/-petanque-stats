@@ -2701,6 +2701,13 @@
       "qualified": "Qualifiziert"
     },
     "public": {
+      "invite": {
+        "title": "Spielen Sie bei diesem Turnier mit?",
+        "text": "Erstellen Sie Ihr Konto und wählen Sie Ihren Namen, um Ihre Spiele und Statistiken zu finden.",
+        "register": "Konto erstellen",
+        "login": "Ich habe schon ein Konto",
+        "dismiss": "Ausblenden"
+      },
       "title": "Turnier",
       "loading": "Laden…",
       "notFound": "Dieses Turnier existiert nicht oder ist nicht mehr verfügbar.",

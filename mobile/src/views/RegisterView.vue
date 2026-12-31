@@ -120,6 +120,7 @@ import {
   hasSaveGuestMatchQuery,
   saveGuestMatchQuery,
 } from '../utils/guestMatchQuery'
+import { isSafeInternalPath } from '../utils/internalRedirect'
 import { authService } from '../services/auth'
 import type { Player } from '../models/Player'
 import type { RegisterRequest } from '../dto/auth/RegisterRequest'
@@ -142,7 +143,10 @@ const guest = useGuestStore()
 const hasSaveGuestMatch = computed(() => hasSaveGuestMatchQuery(route.query.saveGuestMatch))
 const loginLink = computed(() => ({
   name: 'login',
-  query: hasSaveGuestMatch.value ? saveGuestMatchQuery() : {},
+  query: {
+    ...(hasSaveGuestMatch.value ? saveGuestMatchQuery() : {}),
+    ...(isSafeInternalPath(route.query.redirect) ? { redirect: route.query.redirect } : {}),
+  },
 }))
 
 const email = ref('')
@@ -242,7 +246,8 @@ async function onSubmit() {
       routeAfterGuestAuth(router, auth.user.id)
       return
     }
-    router.push({ name: 'home' })
+    const redirect = route.query.redirect
+    router.push(isSafeInternalPath(redirect) ? redirect : { name: 'home' })
   }
 }
 

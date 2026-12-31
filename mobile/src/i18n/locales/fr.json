@@ -2698,6 +2698,13 @@
       "qualified": "Qualifiée"
     },
     "public": {
+      "invite": {
+        "title": "Vous jouez ce tournoi ?",
+        "text": "Créez votre compte et choisissez votre nom pour retrouver vos matchs et vos stats.",
+        "register": "Créer mon compte",
+        "login": "J’ai déjà un compte",
+        "dismiss": "Masquer"
+      },
       "title": "Tournoi",
       "loading": "Chargement…",
       "notFound": "Ce tournoi n'existe pas ou n'est plus disponible.",

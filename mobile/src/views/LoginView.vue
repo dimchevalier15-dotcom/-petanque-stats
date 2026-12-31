@@ -99,7 +99,10 @@ const loading = computed(() => auth.loading)
 const errorMessage = computed(() => (auth.lastError ? t(auth.lastError) : ''))
 const registerLink = computed(() => ({
   name: 'register',
-  query: hasSaveGuestMatchQuery(route.query.saveGuestMatch) ? saveGuestMatchQuery() : {},
+  query: {
+    ...(hasSaveGuestMatchQuery(route.query.saveGuestMatch) ? saveGuestMatchQuery() : {}),
+    ...(isSafeInternalPath(route.query.redirect) ? { redirect: route.query.redirect } : {}),
+  },
 }))
 
 async function onSubmit() {

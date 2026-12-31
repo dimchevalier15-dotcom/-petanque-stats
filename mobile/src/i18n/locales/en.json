@@ -2673,6 +2673,13 @@
       "qualified": "Qualified"
     },
     "public": {
+      "invite": {
+        "title": "Playing in this tournament?",
+        "text": "Create your account and pick your name to find your matches and stats.",
+        "register": "Create my account",
+        "login": "I already have an account",
+        "dismiss": "Dismiss"
+      },
       "title": "Tournament",
       "loading": "Loading…",
       "notFound": "This tournament does not exist or is no longer available.",
