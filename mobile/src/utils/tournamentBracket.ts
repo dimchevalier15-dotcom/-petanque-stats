@@ -51,7 +51,10 @@ export function buildBrackets(
 		return abcdSections(ordered);
 	}
 	if (system === "knockout") {
-		return [eliminationSection("main", { kind: "main" }, ordered)];
+		const treeDays = eliminationDays(ordered);
+		return [
+			eliminationSection("main", { kind: "main" }, treeDays, ordered),
+		];
 	}
 	const prefixed = (prefix: string) =>
 		ordered.filter((day) => day.bracketKey?.startsWith(prefix));
@@ -117,19 +120,27 @@ function seedOrder(size: number): number[] {
 
 function openingColumn(day: TournamentDay): BracketNode[] {
 	const drawOrder = day.drawOrder ?? [];
+	const matches = mainMatches(day);
+	const byes = [...(day.byeTeamIds ?? [])];
+	// Imported or legacy days may have results but no draw order; still show the tree.
+	if (drawOrder.length === 0) {
+		return [
+			...matches.map((match) => matchNode(match, [])),
+			...byes.map((teamId) => byeNode(teamId, [])),
+		];
+	}
 	let size = 2;
 	while (size < drawOrder.length) {
 		size *= 2;
 	}
 	const slots = seedOrder(size);
-	const matches = mainMatches(day);
-	const byes = [...(day.byeTeamIds ?? [])];
+	const pending = [...matches];
 	const column: BracketNode[] = [];
 	for (let index = 0; index < size; index += 2) {
 		const home = slots[index];
 		const away = slots[index + 1];
 		if (home <= drawOrder.length && away <= drawOrder.length) {
-			const match = matches.shift();
+			const match = pending.shift();
 			if (match) {
 				column.push(matchNode(match, []));
 			}
@@ -141,10 +152,36 @@ function openingColumn(day: TournamentDay): BracketNode[] {
 	return column;
 }
 
+function thirdPlaceMatch(days: TournamentDay[]): TournamentMatch | null {
+	let best: TournamentMatch | null = null;
+	let bestDayNumber = -1;
+	for (const day of days) {
+		for (const match of day.matches) {
+			if (match.playoffRound !== "third_place") {
+				continue;
+			}
+			if (day.number >= bestDayNumber) {
+				best = match;
+				bestDayNumber = day.number;
+			}
+		}
+	}
+	return best;
+}
+
+/** Days that participate in the main bracket tree (exclude third-place-only rounds). */
+function eliminationDays(days: TournamentDay[]): TournamentDay[] {
+	return days.filter(
+		(day) =>
+			mainMatches(day).length > 0 || (day.byeTeamIds?.length ?? 0) > 0,
+	);
+}
+
 function eliminationSection(
 	key: string,
 	title: BracketTitle,
 	days: TournamentDay[],
+	thirdPlaceSource: TournamentDay[] = days,
 ): BracketSection {
 	const columns = days.length > 0 ? [openingColumn(days[0])] : [];
 	let previous = columns[0] ?? [];
@@ -159,11 +196,12 @@ function eliminationSection(
 		});
 		columns.push(previous);
 	}
-	const thirdPlace =
-		days
-			.flatMap((day) => day.matches)
-			.find((match) => match.playoffRound === "third_place") ?? null;
-	return { key, title, columns, thirdPlace };
+	return {
+		key,
+		title,
+		columns,
+		thirdPlace: thirdPlaceMatch(thirdPlaceSource),
+	};
 }
 
 // How many teams of a ranking branch play, as the server decides it.

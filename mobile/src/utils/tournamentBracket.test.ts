@@ -54,6 +54,21 @@ describe("buildBrackets", () => {
 		expect(section.columns[2][0].teamIds).toEqual([null, null]);
 	});
 
+	it("builds the opening round from matches when draw order is missing", () => {
+		const [section] = buildBrackets("knockout", [
+			day(1, "ko-1", [], [
+				match(1, 10, 11, [13, 8]),
+				match(2, 12, 13, [13, 7]),
+			]),
+			day(2, "ko-2", [], [match(1, 10, 12, [13, 6])]),
+		]);
+		expect(section.columns[0].map((node) => node.teamIds)).toEqual([
+			[10, 11],
+			[12, 13],
+		]);
+		expect(section.columns[1][0].teamIds).toEqual([10, 12]);
+	});
+
 	it("does not advance a team on a live score", () => {
 		const live = { ...match(1, 1, 4, [9, 3]), status: "in_progress" as const };
 		const [section] = buildBrackets("knockout", [
