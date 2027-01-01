@@ -23,6 +23,7 @@ use App\Repository\TournamentMeleeAssignmentRepository;
 use App\Repository\TournamentRepository;
 use App\Repository\TournamentStageRepository;
 use App\Repository\TournamentTeamPlayerRepository;
+use App\Repository\TournamentTeamRepository;
 use App\Service\PlayerItemMapper;
 use App\Service\Tournament\SuperMeleeStandings;
 use App\Service\Tournament\TournamentContext;
@@ -40,6 +41,7 @@ final class PlayerTournamentRecordService
         private TournamentStageRepository $stages,
         private TournamentMatchRepository $matches,
         private TournamentTeamPlayerRepository $teamPlayers,
+        private TournamentTeamRepository $tournamentTeams,
         private TournamentMeleeAssignmentRepository $meleeAssignments,
         private SuperMeleeStandings $superMeleeStandings,
         private StageStandingReader $standings,
@@ -119,7 +121,7 @@ final class PlayerTournamentRecordService
             $counted,
             $randomTeams,
             count($teams[$teamId]),
-            count($teams),
+            count($this->tournamentTeams->findForTournament($tournament)),
             $teammates,
             $this->teamResult($tournament, $stages, $teamId),
             $matches,

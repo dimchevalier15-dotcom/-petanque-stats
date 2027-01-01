@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Tests\Controller;
 
 use App\Entity\Player;
+use App\Entity\Tournament;
+use App\Entity\TournamentTeam;
 use App\Entity\User;
 use App\Enum\UserRole;
 use App\Tests\Support\WebDatabaseTestCase;
@@ -93,6 +95,19 @@ final class PlayerTournamentRecordHttpTest extends WebDatabaseTestCase
             [['system' => 'abcd', 'settings' => []]],
             ['winner' => 1, 'runner_up' => 1, 'third' => 1, 'ranked' => 1, 'quarter' => 4],
         ];
+    }
+
+    public function testTeamCountIncludesTeamsWithoutPlayers(): void
+    {
+        $this->signIn();
+        $players = $this->players(2);
+        $tournamentId = $this->play([['system' => 'knockout', 'settings' => ['thirdPlaceMatch' => false]]], $players);
+        $tournament = $this->em()->find(Tournament::class, $tournamentId);
+        self::assertInstanceOf(Tournament::class, $tournament);
+        $this->em()->persist(new TournamentTeam($tournament, 'Équipe importée'));
+        $this->em()->flush();
+
+        self::assertSame(3, $this->entry($players[0], $tournamentId)['teamCount']);
     }
 
     public function testNoPlaceBeforeTheTournamentIsFinished(): void
