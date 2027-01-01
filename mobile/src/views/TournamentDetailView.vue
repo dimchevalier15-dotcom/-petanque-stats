@@ -232,7 +232,13 @@ function saveScore(payload: Parameters<typeof sendScore>[0]): Promise<boolean> {
 // Shows the scores typed by others, without overwriting a save in progress.
 async function refresh(): Promise<void> {
 	const current = detail.value;
-	if (!current || current.status === "finished" || pendingSaves > 0 || document.hidden) {
+	if (
+		!current ||
+		current.status === "finished" ||
+		pendingSaves > 0 ||
+		document.hidden ||
+		tab.value === "admin"
+	) {
 		return;
 	}
 	const savesBefore = saveCount;

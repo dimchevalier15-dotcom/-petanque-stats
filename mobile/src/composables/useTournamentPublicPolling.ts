@@ -5,7 +5,7 @@ import type { TournamentDetail } from '../models/TournamentDetail'
 import { tournamentsService } from '../services/tournaments'
 import { tournamentErrorMessage } from '../utils/tournamentError'
 
-export const LIVE_REFRESH_MS = 15_000
+export const LIVE_REFRESH_MS = 30_000
 
 export function useTournamentPublicPolling(publicUuid: string, pollIntervalMs = LIVE_REFRESH_MS) {
   const { t, te } = useI18n()
