@@ -112,12 +112,6 @@ final class PlayerTournamentRecordService
         ) !== [];
 
         $counted = $this->participation->countedFor($tournament, $player) ?? true;
-        $standingStages = array_map($this->standings->read(...), $stages);
-        $result = $this->teamResult($standingStages, $tournament, $teamId);
-        $teamCount = count($teams);
-        if ($tournament->getStatus() === TournamentStatus::FINISHED && $result !== null) {
-            $teamCount = $this->outcomes->fieldSize($standingStages, $teamId) ?? $teamCount;
-        }
 
         return $this->entry(
             $tournament,
@@ -125,9 +119,9 @@ final class PlayerTournamentRecordService
             $counted,
             $randomTeams,
             count($teams[$teamId]),
-            $teamCount,
+            count($teams),
             $teammates,
-            $result,
+            $this->teamResult($tournament, $stages, $teamId),
             $matches,
             $tournament->getRegistration()->value,
         );
@@ -177,15 +171,15 @@ final class PlayerTournamentRecordService
     }
 
     /**
-     * @param list<StageStanding> $standingStages
+     * @param list<TournamentStage> $stages
      */
-    private function teamResult(array $standingStages, Tournament $tournament, int $teamId): ?TournamentResultResponse
+    private function teamResult(Tournament $tournament, array $stages, int $teamId): ?TournamentResultResponse
     {
         if ($tournament->getStatus() !== TournamentStatus::FINISHED) {
             return null;
         }
 
-        return $this->outcomes->result($standingStages, $teamId);
+        return $this->outcomes->result(array_map($this->standings->read(...), $stages), $teamId);
     }
 
     /**

@@ -22,16 +22,6 @@ final class TournamentOutcomeCalculatorTest extends TestCase
         self::assertSame(5, $result->place);
     }
 
-    public function testFieldSizeUsesTheLastStageNotTheWholeEntryList(): void
-    {
-        $swiss = $this->standing(range(1, 20), false);
-        $knockout = new StageStanding(range(1, 8), [1 => 1, 2 => 2, 3 => 3, 4 => 4, 5 => 5, 6 => 5, 7 => 5, 8 => 5], true);
-        $calculator = new TournamentOutcomeCalculator();
-
-        self::assertSame(8, $calculator->fieldSize([$swiss, $knockout], 1));
-        self::assertSame(20, $calculator->fieldSize([$swiss, $knockout], 15));
-    }
-
     public function testTeamsLeftOutOfTheFinalStageArePlacedBehindItAndNeverReachALevel(): void
     {
         $swiss = $this->standing(range(1, 20), false);
@@ -89,12 +79,11 @@ final class TournamentOutcomeCalculatorTest extends TestCase
 
     public function testSeveralFinalPoolsGiveNoOverallPlace(): void
     {
-        $pools = new StageStanding([1, 2, 3, 4], [1 => 1, 2 => 2, 3 => 1, 4 => 2], false, true, [1 => 2, 2 => 2, 3 => 2, 4 => 2]);
+        $pools = new StageStanding([1, 2], [1 => 1, 2 => 1], false, true);
 
         $result = (new TournamentOutcomeCalculator())->result([$pools], 2);
 
-        self::assertSame(['pool', null, 2], [$result?->level, $result?->place, $result?->poolPlace]);
-        self::assertSame(2, (new TournamentOutcomeCalculator())->fieldSize([$pools], 2));
+        self::assertSame(['pool', null, 1], [$result?->level, $result?->place, $result?->poolPlace]);
     }
 
     public function testATeamThatNeverPlayedHasNoResult(): void

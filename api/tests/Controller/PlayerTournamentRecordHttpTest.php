@@ -58,9 +58,7 @@ final class PlayerTournamentRecordHttpTest extends WebDatabaseTestCase
         foreach ($players as $player) {
             $entry = $this->entry($player, $tournamentId);
             self::assertTrue($entry['countsInStats']);
-            if (count($stages) === 1) {
-                self::assertSame($teamCount, $entry['teamCount']);
-            }
+            self::assertSame($teamCount, $entry['teamCount']);
             self::assertNotEmpty($entry['matches']);
             $levels[$entry['result']['level']] = ($levels[$entry['result']['level']] ?? 0) + 1;
             $places[] = $entry['result']['place'];
@@ -70,21 +68,6 @@ final class PlayerTournamentRecordHttpTest extends WebDatabaseTestCase
         self::assertSame($expectedLevels, $levels);
         self::assertSame('winner', $this->entry($players[0], $tournamentId)['result']['level']);
         self::assertSame(1, min($places));
-    }
-
-    public function testSwissKnockoutOutOfCountUsesTheQualifyingField(): void
-    {
-        $this->signIn();
-        $players = $this->players(8);
-        $tournamentId = $this->play([
-            ['system' => 'swiss', 'settings' => ['rounds' => 3, 'qualifiers' => 4]],
-            ['system' => 'knockout', 'settings' => ['thirdPlaceMatch' => false]],
-        ], $players);
-
-        self::assertSame(4, $this->entry($players[0], $tournamentId)['teamCount']);
-        self::assertSame(4, $this->entry($players[3], $tournamentId)['teamCount']);
-        self::assertSame(8, $this->entry($players[4], $tournamentId)['teamCount']);
-        self::assertSame(8, $this->entry($players[7], $tournamentId)['teamCount']);
     }
 
     /**

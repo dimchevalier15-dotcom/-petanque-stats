@@ -33,15 +33,12 @@ final class StageStandingReader
 
             return new StageStanding($teamIds, $ranks, false);
         }
-        $poolSizeByTeam = [];
         foreach ($ranking->groups as $group) {
-            $poolSize = count($group->rows);
             foreach ($group->rows as $row) {
                 $ranks[$row->teamId] = $row->position;
-                $poolSizeByTeam[$row->teamId] = $poolSize;
             }
         }
 
-        return new StageStanding($teamIds, $ranks, false, count($ranking->groups) > 1, $poolSizeByTeam);
+        return new StageStanding($teamIds, $ranks, false, count($ranking->groups) > 1);
     }
 }

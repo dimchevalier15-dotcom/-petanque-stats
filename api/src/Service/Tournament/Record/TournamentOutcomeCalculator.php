@@ -43,34 +43,6 @@ final class TournamentOutcomeCalculator
     }
 
     /**
-     * How many teams the place is measured against — the last stage the team played in,
-     * not the whole registration list.
-     *
-     * @param list<StageStanding> $stages in playing order
-     */
-    public function fieldSize(array $stages, int $teamId): ?int
-    {
-        $last = null;
-        foreach ($stages as $index => $stage) {
-            if (in_array($teamId, $stage->teamIds, true)) {
-                $last = $index;
-            }
-        }
-        if ($last === null) {
-            return null;
-        }
-        $stage = $stages[$last];
-        if (!array_key_exists($teamId, $stage->ranks)) {
-            return null;
-        }
-        if ($stage->severalPools) {
-            return $stage->poolSizeByTeam[$teamId] ?? null;
-        }
-
-        return count($stage->teamIds);
-    }
-
-    /**
      * Placed behind every qualified team, and never counted as a podium or a final round.
      */
     private function eliminatedBeforeTheEnd(StageStanding $stage, StageStanding $next, int $rank): TournamentResultResponse
