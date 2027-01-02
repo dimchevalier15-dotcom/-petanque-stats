@@ -56,6 +56,29 @@ final class TournamentMeleeEntryRepository extends ServiceEntityRepository
         return $this->findOneBy(['tournament' => $tournament, 'player' => $player]);
     }
 
+    /**
+     * @param list<int> $tournamentIds
+     * @return list<TournamentMeleeEntry>
+     */
+    public function findForPlayerInTournaments(Player $player, array $tournamentIds): array
+    {
+        if ($tournamentIds === []) {
+            return [];
+        }
+        /** @var list<TournamentMeleeEntry> $entries */
+        $entries = $this->createQueryBuilder('entry')
+            ->innerJoin('entry.tournament', 'tournament')
+            ->addSelect('tournament')
+            ->andWhere('entry.player = :player')
+            ->andWhere('tournament.id IN (:ids)')
+            ->setParameter('player', $player)
+            ->setParameter('ids', $tournamentIds)
+            ->getQuery()
+            ->getResult();
+
+        return $entries;
+    }
+
     public function userIsEntered(Tournament $tournament, User $user): bool
     {
         return (int) $this->createQueryBuilder('entry')

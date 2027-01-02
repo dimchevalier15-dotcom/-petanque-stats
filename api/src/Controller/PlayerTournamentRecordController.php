@@ -6,6 +6,7 @@ namespace App\Controller;
 
 use App\Entity\User;
 use App\Enum\TournamentRegistration;
+use App\Service\Tournament\Record\PlayerTournamentHighlightsService;
 use App\Service\Tournament\Record\PlayerTournamentInteractionsFilter;
 use App\Service\Tournament\Record\PlayerTournamentInteractionsService;
 use App\Service\Tournament\Record\PlayerTournamentRecordService;
@@ -20,6 +21,7 @@ final class PlayerTournamentRecordController extends AbstractController
     public function __construct(
         private PlayerTournamentRecordService $records,
         private PlayerTournamentInteractionsService $interactions,
+        private PlayerTournamentHighlightsService $highlights,
         private SerializerInterface $serializer,
     ) {
     }
@@ -37,6 +39,25 @@ final class PlayerTournamentRecordController extends AbstractController
         }
 
         return new JsonResponse($this->serializer->serialize($record, 'json'), 200, [], true);
+    }
+
+    #[Route('/api/players/{id}/tournament-record/highlights', name: 'api_players_tournament_record_highlights', methods: ['GET'], requirements: ['id' => '\d+'])]
+    public function highlights(int $id, Request $request): JsonResponse
+    {
+        $viewer = $this->getUser();
+        if (!$viewer instanceof User) {
+            return new JsonResponse(['message' => 'Unauthorized'], 401);
+        }
+        $filter = $this->interactionsFilter($request);
+        if ($filter === null) {
+            return new JsonResponse(['message' => 'Invalid filter'], 422);
+        }
+        $highlights = $this->highlights->highlightsFor($id, $viewer, $filter);
+        if ($highlights === null) {
+            return new JsonResponse(['message' => 'Not found'], 404);
+        }
+
+        return new JsonResponse($this->serializer->serialize($highlights, 'json'), 200, [], true);
     }
 
     #[Route('/api/players/{id}/tournament-record/players', name: 'api_players_tournament_record_players', methods: ['GET'], requirements: ['id' => '\d+'])]

@@ -58,6 +58,10 @@ Cela vaut pour les tournois par équipes comme pour la mêlée et la supermêlé
 
 Elle apparaît dans l'historique avec la mention « Hors stats » et n'entre dans aucun chiffre.
 
+## Exploits
+
+Un onglet à part, chargé seulement à l'ouverture, sur les mêmes filtres et hors supermêlée. Dans l'ordre : la série en cours et les 10 derniers matchs, les trophées avec leur progression, le duel des fannys, les fins de partie serrées, les scores, les phases finales et la régularité. Seuls les tournois terminés comptent comme « sans défaite ». Le face-à-face reste dans l'onglet Joueurs.
+
 ## Chiffres
 
 - Les matchs terminés d'un tournoi en cours comptent déjà dans le bilan.
@@ -69,5 +73,9 @@ Elle apparaît dans l'historique avec la mention « Hors stats » et n'entre dan
 ## Technique
 
 `GET /api/players/{id}/tournament-record`, en lecture seule. Tout est calculé à la demande, rien n'est stocké. Chaque match peut porter `statsGameId`, `shootingRate` et `pointingRate` lorsque le lecteur peut ouvrir le match suivi lié.
+
+`GET /api/players/{id}/tournament-record/highlights` calcule les faits de jeu à part, avec les mêmes filtres. Il ne charge ni partenaires, ni classements, ni stats de match suivi, pour rester utilisable quand l'historique sera paginé.
+
+`GET /api/players/{id}/tournament-record/players` charge les interactions de l'onglet Joueurs.
 
 `PUT /api/tournaments/{id}/participation` avec `{ "counted": false }` ou `{ "counted": true }`. Seul le compte lié au joueur inscrit peut l'appeler.

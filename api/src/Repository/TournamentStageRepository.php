@@ -35,6 +35,28 @@ final class TournamentStageRepository extends ServiceEntityRepository
         return $stages;
     }
 
+    /**
+     * @param list<int> $tournamentIds
+     * @return list<TournamentStage>
+     */
+    public function findForTournamentIds(array $tournamentIds): array
+    {
+        if ($tournamentIds === []) {
+            return [];
+        }
+        /** @var list<TournamentStage> $stages */
+        $stages = $this->createQueryBuilder('stage')
+            ->innerJoin('stage.tournament', 'tournament')
+            ->addSelect('tournament')
+            ->andWhere('tournament.id IN (:ids)')
+            ->setParameter('ids', $tournamentIds)
+            ->orderBy('stage.position', 'ASC')
+            ->getQuery()
+            ->getResult();
+
+        return $stages;
+    }
+
     public function first(Tournament $tournament): ?TournamentStage
     {
         return $this->findOneBy(['tournament' => $tournament, 'position' => 1]);

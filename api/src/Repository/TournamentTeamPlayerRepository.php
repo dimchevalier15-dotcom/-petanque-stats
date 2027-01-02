@@ -97,4 +97,55 @@ final class TournamentTeamPlayerRepository extends ServiceEntityRepository
     {
         return $this->findTeamIdsForUser($tournament, $user) !== [];
     }
+
+    /**
+     * @param list<int> $tournamentIds
+     * @return list<TournamentTeamPlayer>
+     */
+    public function findForPlayerInTournaments(Player $player, array $tournamentIds): array
+    {
+        if ($tournamentIds === []) {
+            return [];
+        }
+        /** @var list<TournamentTeamPlayer> $rows */
+        $rows = $this->createQueryBuilder('membership')
+            ->innerJoin('membership.tournament', 'tournament')
+            ->addSelect('tournament')
+            ->innerJoin('membership.team', 'team')
+            ->addSelect('team')
+            ->andWhere('membership.player = :player')
+            ->andWhere('tournament.id IN (:ids)')
+            ->setParameter('player', $player)
+            ->setParameter('ids', $tournamentIds)
+            ->getQuery()
+            ->getResult();
+
+        return $rows;
+    }
+
+    /**
+     * @param list<int> $teamIds
+     * @return array<int, int>
+     */
+    public function countByTeamIds(array $teamIds): array
+    {
+        if ($teamIds === []) {
+            return [];
+        }
+        /** @var list<array{teamId: int, total: int|string}> $rows */
+        $rows = $this->createQueryBuilder('membership')
+            ->select('team.id AS teamId, COUNT(membership.id) AS total')
+            ->innerJoin('membership.team', 'team')
+            ->andWhere('team.id IN (:ids)')
+            ->setParameter('ids', $teamIds)
+            ->groupBy('team.id')
+            ->getQuery()
+            ->getArrayResult();
+        $counts = [];
+        foreach ($rows as $row) {
+            $counts[(int) $row['teamId']] = (int) $row['total'];
+        }
+
+        return $counts;
+    }
 }

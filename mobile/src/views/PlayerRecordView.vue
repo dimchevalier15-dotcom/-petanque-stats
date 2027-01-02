@@ -37,7 +37,7 @@
         </div>
       </div>
 
-      <div class="type-picker" :style="{ '--tab-count': '2' }">
+      <div class="type-picker" :style="{ '--tab-count': '3' }">
         <SelectButton
           v-model="tab"
           :options="tabs"
@@ -56,6 +56,13 @@
         :loading="interactionsLoading"
         :failed="interactionsFailed"
         :interactions="interactions"
+      />
+
+      <RecordHighlightsPanel
+        v-else-if="tab === 'highlights'"
+        :loading="highlightsLoading"
+        :failed="highlightsFailed"
+        :highlights="highlights"
       />
 
       <template v-else>
@@ -103,11 +110,13 @@ import { useRoute } from "vue-router";
 import AppPage from "../components/layout/AppPage.vue";
 import PageHeader from "../components/layout/PageHeader.vue";
 import RecordBalance from "../components/record/RecordBalance.vue";
+import RecordHighlightsPanel from "../components/record/RecordHighlightsPanel.vue";
 import RecordMatchRow from "../components/record/RecordMatchRow.vue";
 import RecordPlayersPanel from "../components/record/RecordPlayersPanel.vue";
 import RecordSummaryTiles from "../components/record/RecordSummaryTiles.vue";
 import RecordTournamentCard from "../components/record/RecordTournamentCard.vue";
 import { useOwnPlayerId } from "../composables/useOwnPlayerId";
+import type { PlayerTournamentHighlights } from "../models/PlayerTournamentHighlights";
 import type { PlayerTournamentInteractions } from "../models/PlayerTournamentInteractions";
 import type { PlayerTournamentRecord } from "../models/PlayerTournamentRecord";
 import { TOURNAMENT_REGISTRATIONS } from "../models/TournamentRegistration";
@@ -132,11 +141,15 @@ const teamSize = ref<number | null>(null);
 const registrations = ref<string[]>([...DEFAULT_RECORD_REGISTRATIONS]);
 const showRefused = ref(false);
 const openSide = ref<"against" | "together" | null>(null);
-const tab = ref<"record" | "players">("record");
+const tab = ref<"record" | "players" | "highlights">("record");
 const interactions = ref<PlayerTournamentInteractions | null>(null);
 const interactionsLoading = ref(false);
 const interactionsFailed = ref(false);
 let interactionsKey = "";
+const highlights = ref<PlayerTournamentHighlights | null>(null);
+const highlightsLoading = ref(false);
+const highlightsFailed = ref(false);
+let highlightsKey = "";
 
 const playerId = computed(() => Number(route.params.id));
 const isSelf = computed(() => ownPlayerId.value === playerId.value);
@@ -177,6 +190,7 @@ const registrationOptions = computed(() =>
 const tabs = computed(() => [
 	{ value: "record", label: t("playerRecord.tabs.record") },
 	{ value: "players", label: t("playerRecord.tabs.players") },
+	{ value: "highlights", label: t("playerRecord.tabs.highlights") },
 ]);
 // Season and team size choices follow the tournaments the hidden-tournament filters let through.
 const shown = computed(() =>
@@ -225,6 +239,9 @@ async function load(id: number): Promise<void> {
 	interactions.value = null;
 	interactionsFailed.value = false;
 	interactionsKey = "";
+	highlights.value = null;
+	highlightsFailed.value = false;
+	highlightsKey = "";
 	try {
 		const loaded = await playersService.getTournamentRecord(id);
 		if (id === playerId.value) {
@@ -252,6 +269,9 @@ watch(
 	() => {
 		if (tab.value === "players") {
 			void loadInteractions();
+		}
+		if (tab.value === "highlights") {
+			void loadHighlights();
 		}
 	},
 );
@@ -285,6 +305,38 @@ async function loadInteractions(): Promise<void> {
 		interactions.value = null;
 	} finally {
 		interactionsLoading.value = false;
+	}
+}
+
+async function loadHighlights(): Promise<void> {
+	const key = JSON.stringify({
+		id: playerId.value,
+		season: season.value,
+		teamSize: teamSize.value,
+		registrations: registrations.value,
+		showRefused: showRefused.value,
+	});
+	if (key === highlightsKey && highlights.value !== null) {
+		return;
+	}
+	highlightsLoading.value = true;
+	highlightsFailed.value = false;
+	try {
+		const loaded = await playersService.getTournamentHighlights(playerId.value, {
+			season: season.value,
+			teamSize: teamSize.value,
+			registrations: registrations.value,
+			showRefused: showRefused.value,
+		});
+		if (tab.value === "highlights") {
+			highlights.value = loaded;
+			highlightsKey = key;
+		}
+	} catch {
+		highlightsFailed.value = true;
+		highlights.value = null;
+	} finally {
+		highlightsLoading.value = false;
 	}
 }
 </script>

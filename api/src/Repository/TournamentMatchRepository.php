@@ -111,6 +111,40 @@ final class TournamentMatchRepository extends ServiceEntityRepository
         return $matches;
     }
 
+    /**
+     * Finished matches of the given teams, without player graphs.
+     *
+     * @param list<int> $tournamentIds
+     * @param list<int> $teamIds
+     * @return list<TournamentMatch>
+     */
+    public function findPlayedForTeams(array $tournamentIds, array $teamIds): array
+    {
+        if ($tournamentIds === [] || $teamIds === []) {
+            return [];
+        }
+        /** @var list<TournamentMatch> $matches */
+        $matches = $this->createQueryBuilder('match')
+            ->innerJoin('match.tournament', 'tournament')
+            ->addSelect('tournament')
+            ->leftJoin('match.team1', 'team1')
+            ->addSelect('team1')
+            ->leftJoin('match.team2', 'team2')
+            ->addSelect('team2')
+            ->andWhere('tournament.id IN (:tournamentIds)')
+            ->andWhere('match.fictional = false')
+            ->andWhere('match.status = :status')
+            ->andWhere('team1.id IN (:teamIds) OR team2.id IN (:teamIds)')
+            ->setParameter('tournamentIds', $tournamentIds)
+            ->setParameter('teamIds', $teamIds)
+            ->setParameter('status', TournamentMatchStatus::FINISHED)
+            ->orderBy('match.id', 'ASC')
+            ->getQuery()
+            ->getResult();
+
+        return $matches;
+    }
+
     public function findPlayoffMatch(Tournament $tournament, TournamentPlayoffRound $round, int $slot): ?TournamentMatch
     {
         return $this->findOneBy([

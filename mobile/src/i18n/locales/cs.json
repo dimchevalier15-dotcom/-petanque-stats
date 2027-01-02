@@ -2881,7 +2881,71 @@
     },
     "tabs": {
       "record": "Bilance",
-      "players": "Hráči"
+      "players": "Hráči",
+      "highlights": "Úspěchy"
+    },
+    "highlights": {
+      "loading": "Načítání úspěchů…",
+      "error": "Úspěchy se nepodařilo načíst.",
+      "empty": "Pro tyto filtry zatím není žádný zápas.",
+      "recent": "Posledních 10 zápasů",
+      "longestWinStreak": "Rekordní série výher",
+      "longestLossStreak": "Nejdelší série proher",
+      "unlocked": "Odemčeno",
+      "fannyTitle": "Souboj fanny",
+      "fannyFor": "udělené",
+      "fannyAgainst": "obdržené",
+      "noFannyStreak": "Rekord bez obdržené fanny: {count}",
+      "clutch": "Koncovky",
+      "closeDetail": "O 1 nebo 2 body: {won} V · {lost} P",
+      "thirteenTwelveWon": "výhry 13-12",
+      "thirteenTwelveLost": "prohry 12-13",
+      "honorableLosses": "prohry s 11 a více body",
+      "scores": "Výsledková tabule",
+      "pointDiff": "{diff} bodů",
+      "avgFor": "vstřeleno na zápas",
+      "avgAgainst": "obdrženo na zápas",
+      "winProfile": "Profil výher ({count})",
+      "wideWins": "Jasné (soupeř do 4)",
+      "regularWins": "Přesvědčivé",
+      "tightWins": "Na hraně (soupeř 10 a více)",
+      "playoffs": "Vyřazovací část",
+      "playoffRate": "{rate} % výher",
+      "noPlayoff": "Zatím žádný vyřazovací zápas.",
+      "quarters": "Čtvrtfinále",
+      "semis": "Semifinále",
+      "finals": "Finále",
+      "roundBalance": "{won} V · {lost} P",
+      "regularity": "Pravidelnost",
+      "unbeaten": "dokončené turnaje bez prohry",
+      "dominant": "bez prohry, soupeři do 7",
+      "wonAtThirteen": "výher s dosažením 13",
+      "badges": "Trofeje",
+      "streak": {
+        "won": "série výher",
+        "lost": "série proher",
+        "none": "žádná aktuální série"
+      },
+      "verdict": {
+        "ice": "Nervy z ocele",
+        "edge": "Vždy na hraně",
+        "shaky": "Koncovky zatím drhnou",
+        "unknown": "Zatím málo těsných zápasů"
+      },
+      "badge": {
+        "first_fanny": "První fanny",
+        "ten_fannies": "Sběratel fanny",
+        "ten_close_wins": "Ledový klid",
+        "five_win_streak": "Ve formě",
+        "unbeaten_tournament": "Nedotknutelný"
+      },
+      "badgeHint": {
+        "first_fanny": "Vyhrát zápas 13-0",
+        "ten_fannies": "Udělit 10 fanny",
+        "ten_close_wins": "Vyhrát 10 zápasů o 1 nebo 2 body",
+        "five_win_streak": "Vyhrát 5krát v řadě",
+        "unbeaten_tournament": "Dokončit turnaj bez prohry"
+      }
     },
     "players": {
       "loading": "Načítání interakcí…",

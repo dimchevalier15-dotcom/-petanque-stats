@@ -2853,7 +2853,71 @@
     },
     "tabs": {
       "record": "Record",
-      "players": "Players"
+      "players": "Players",
+      "highlights": "Feats"
+    },
+    "highlights": {
+      "loading": "Loading feats…",
+      "error": "Feats could not be loaded.",
+      "empty": "No match for these filters yet.",
+      "recent": "Last 10 matches",
+      "longestWinStreak": "Best win streak",
+      "longestLossStreak": "Worst losing streak",
+      "unlocked": "Unlocked",
+      "fannyTitle": "The fanny duel",
+      "fannyFor": "given",
+      "fannyAgainst": "conceded",
+      "noFannyStreak": "Best run without conceding one: {count}",
+      "clutch": "Crunch time",
+      "closeDetail": "By 1 or 2 points: {won} W · {lost} L",
+      "thirteenTwelveWon": "won 13-12",
+      "thirteenTwelveLost": "lost 12-13",
+      "honorableLosses": "losses with 11 points or more",
+      "scores": "Scoreboard",
+      "pointDiff": "{diff} points",
+      "avgFor": "scored per match",
+      "avgAgainst": "conceded per match",
+      "winProfile": "Win profile ({count})",
+      "wideWins": "Wide (opponent 4 or less)",
+      "regularWins": "Clear",
+      "tightWins": "At the wire (opponent 10 or more)",
+      "playoffs": "Playoffs",
+      "playoffRate": "{rate}% won",
+      "noPlayoff": "No playoff match yet.",
+      "quarters": "Quarters",
+      "semis": "Semis",
+      "finals": "Finals",
+      "roundBalance": "{won} W · {lost} L",
+      "regularity": "Consistency",
+      "unbeaten": "finished tournaments unbeaten",
+      "dominant": "unbeaten, opponents at 7 or less",
+      "wonAtThirteen": "of wins reaching 13",
+      "badges": "Trophies",
+      "streak": {
+        "won": "win in a row | wins in a row",
+        "lost": "loss in a row | losses in a row",
+        "none": "no current streak"
+      },
+      "verdict": {
+        "ice": "Ice in the veins",
+        "edge": "Always on the edge",
+        "shaky": "Endgames are a struggle",
+        "unknown": "Not enough close matches yet"
+      },
+      "badge": {
+        "first_fanny": "First fanny",
+        "ten_fannies": "Fanny collector",
+        "ten_close_wins": "Ice cold",
+        "five_win_streak": "On fire",
+        "unbeaten_tournament": "Untouchable"
+      },
+      "badgeHint": {
+        "first_fanny": "Win a match 13-0",
+        "ten_fannies": "Give 10 fannies",
+        "ten_close_wins": "Win 10 matches by 1 or 2 points",
+        "five_win_streak": "Win 5 in a row",
+        "unbeaten_tournament": "Finish a tournament unbeaten"
+      }
     },
     "players": {
       "loading": "Loading interactions…",

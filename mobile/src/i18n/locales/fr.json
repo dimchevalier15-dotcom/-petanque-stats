@@ -2878,7 +2878,71 @@
     },
     "tabs": {
       "record": "Palmarès",
-      "players": "Joueurs"
+      "players": "Joueurs",
+      "highlights": "Exploits"
+    },
+    "highlights": {
+      "loading": "Chargement des exploits…",
+      "error": "Les exploits n'ont pas pu être chargés.",
+      "empty": "Pas encore de match pour ces filtres.",
+      "recent": "10 derniers matchs",
+      "longestWinStreak": "Record de victoires",
+      "longestLossStreak": "Record de défaites",
+      "unlocked": "Débloqué",
+      "fannyTitle": "Le duel des fannys",
+      "fannyFor": "mises",
+      "fannyAgainst": "prises",
+      "noFannyStreak": "Record sans en prendre une : {count}",
+      "clutch": "Dans le money-time",
+      "closeDetail": "À 1 ou 2 points : {won} V · {lost} D",
+      "thirteenTwelveWon": "gagnés 13-12",
+      "thirteenTwelveLost": "perdus 12-13",
+      "honorableLosses": "défaites avec 11 points ou plus",
+      "scores": "Au tableau d'affichage",
+      "pointDiff": "{diff} points",
+      "avgFor": "marqués par match",
+      "avgAgainst": "encaissés par match",
+      "winProfile": "Profil des victoires ({count})",
+      "wideWins": "Larges (adversaire à 4 ou moins)",
+      "regularWins": "Nettes",
+      "tightWins": "Au finish (adversaire à 10 ou plus)",
+      "playoffs": "Phases finales",
+      "playoffRate": "{rate} % gagnés",
+      "noPlayoff": "Pas encore de match de phase finale.",
+      "quarters": "Quarts",
+      "semis": "Demies",
+      "finals": "Finales",
+      "roundBalance": "{won} V · {lost} D",
+      "regularity": "Régularité",
+      "unbeaten": "tournois terminés sans défaite",
+      "dominant": "tournois sans défaite, adversaires à 7 ou moins",
+      "wonAtThirteen": "des victoires en atteignant 13",
+      "badges": "Trophées",
+      "streak": {
+        "won": "victoire d'affilée | victoires d'affilée",
+        "lost": "défaite d'affilée | défaites d'affilée",
+        "none": "pas de série en cours"
+      },
+      "verdict": {
+        "ice": "Sang de glace",
+        "edge": "Toujours sur le fil",
+        "shaky": "Les fins de partie résistent",
+        "unknown": "Pas encore assez de matchs serrés"
+      },
+      "badge": {
+        "first_fanny": "Première fanny",
+        "ten_fannies": "Collectionneur de fannys",
+        "ten_close_wins": "Sang-froid",
+        "five_win_streak": "En feu",
+        "unbeaten_tournament": "Intouchable"
+      },
+      "badgeHint": {
+        "first_fanny": "Gagner un match 13-0",
+        "ten_fannies": "Mettre 10 fannys",
+        "ten_close_wins": "Gagner 10 matchs à 1 ou 2 points d'écart",
+        "five_win_streak": "Enchaîner 5 victoires",
+        "unbeaten_tournament": "Finir un tournoi sans défaite"
+      }
     },
     "players": {
       "loading": "Chargement des interactions…",

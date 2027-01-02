@@ -2881,7 +2881,71 @@
     },
     "tabs": {
       "record": "Bilanz",
-      "players": "Spieler"
+      "players": "Spieler",
+      "highlights": "Erfolge"
+    },
+    "highlights": {
+      "loading": "Erfolge werden geladen…",
+      "error": "Erfolge konnten nicht geladen werden.",
+      "empty": "Noch kein Spiel für diese Filter.",
+      "recent": "Letzte 10 Spiele",
+      "longestWinStreak": "Beste Siegesserie",
+      "longestLossStreak": "Längste Niederlagenserie",
+      "unlocked": "Freigeschaltet",
+      "fannyTitle": "Das Fanny-Duell",
+      "fannyFor": "erzielt",
+      "fannyAgainst": "kassiert",
+      "noFannyStreak": "Rekord ohne eigene Fanny: {count}",
+      "clutch": "In der Schlussphase",
+      "closeDetail": "Mit 1 oder 2 Punkten: {won} S · {lost} N",
+      "thirteenTwelveWon": "13-12 gewonnen",
+      "thirteenTwelveLost": "12-13 verloren",
+      "honorableLosses": "Niederlagen mit 11 Punkten oder mehr",
+      "scores": "Anzeigetafel",
+      "pointDiff": "{diff} Punkte",
+      "avgFor": "erzielt pro Spiel",
+      "avgAgainst": "kassiert pro Spiel",
+      "winProfile": "Siegprofil ({count})",
+      "wideWins": "Klar (Gegner höchstens 4)",
+      "regularWins": "Solide",
+      "tightWins": "Hauchdünn (Gegner ab 10)",
+      "playoffs": "Finalrunde",
+      "playoffRate": "{rate} % gewonnen",
+      "noPlayoff": "Noch kein Spiel in der Finalrunde.",
+      "quarters": "Viertel",
+      "semis": "Halbfinale",
+      "finals": "Finale",
+      "roundBalance": "{won} S · {lost} N",
+      "regularity": "Konstanz",
+      "unbeaten": "beendete Turniere ohne Niederlage",
+      "dominant": "ohne Niederlage, Gegner höchstens 7",
+      "wonAtThirteen": "der Siege mit 13 Punkten",
+      "badges": "Trophäen",
+      "streak": {
+        "won": "Sieg in Folge | Siege in Folge",
+        "lost": "Niederlage in Folge | Niederlagen in Folge",
+        "none": "keine aktuelle Serie"
+      },
+      "verdict": {
+        "ice": "Nerven aus Stahl",
+        "edge": "Immer auf Messers Schneide",
+        "shaky": "Die Endphase ist noch schwierig",
+        "unknown": "Noch nicht genug knappe Spiele"
+      },
+      "badge": {
+        "first_fanny": "Erste Fanny",
+        "ten_fannies": "Fanny-Sammler",
+        "ten_close_wins": "Eiskalt",
+        "five_win_streak": "In Topform",
+        "unbeaten_tournament": "Unbezwingbar"
+      },
+      "badgeHint": {
+        "first_fanny": "Ein Spiel 13-0 gewinnen",
+        "ten_fannies": "10 Fannys austeilen",
+        "ten_close_wins": "10 Spiele mit 1 oder 2 Punkten gewinnen",
+        "five_win_streak": "5 Siege in Folge",
+        "unbeaten_tournament": "Ein Turnier ohne Niederlage beenden"
+      }
     },
     "players": {
       "loading": "Interaktionen werden geladen…",

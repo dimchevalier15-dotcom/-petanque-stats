@@ -9,6 +9,7 @@ import type {
   PlayerTournamentInteractions,
   PlayerTournamentInteractionsQuery,
 } from '../models/PlayerTournamentInteractions'
+import type { PlayerTournamentHighlights } from '../models/PlayerTournamentHighlights'
 
 function toModel(dto: PlayerItemDto): Player {
   return {
@@ -45,6 +46,20 @@ export const playersService = {
     query: PlayerTournamentInteractionsQuery,
   ): Promise<PlayerTournamentInteractions> {
     const { data } = await api.get<PlayerTournamentInteractions>(`/players/${id}/tournament-record/players`, {
+      params: {
+        season: query.season ?? undefined,
+        teamSize: query.teamSize ?? undefined,
+        registrations: query.registrations.join(','),
+        showRefused: query.showRefused ? true : undefined,
+      },
+    })
+    return data
+  },
+  async getTournamentHighlights(
+    id: number,
+    query: PlayerTournamentInteractionsQuery,
+  ): Promise<PlayerTournamentHighlights> {
+    const { data } = await api.get<PlayerTournamentHighlights>(`/players/${id}/tournament-record/highlights`, {
       params: {
         season: query.season ?? undefined,
         teamSize: query.teamSize ?? undefined,

@@ -1,0 +1,78 @@
+/* Shared by the cards of the feats tab. */
+.hl-card {
+	display: grid;
+	gap: var(--app-space-md);
+	padding: var(--app-space-lg);
+}
+
+.hl-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--app-space-sm);
+}
+
+.hl-title {
+	display: flex;
+	align-items: center;
+	gap: 0.4rem;
+	margin: 0;
+	font-size: 0.8125rem;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+	color: var(--app-text-subtle);
+}
+
+.hl-pill {
+	padding: 0.2rem 0.6rem;
+	border-radius: 999px;
+	background: var(--app-primary-soft);
+	color: var(--app-primary-dark);
+	font-size: 0.75rem;
+	font-weight: 700;
+	white-space: nowrap;
+	font-variant-numeric: tabular-nums;
+}
+
+.hl-note {
+	margin: 0;
+	font-size: 0.75rem;
+	color: var(--app-text-muted);
+}
+
+.hl-bar {
+	display: flex;
+	height: 0.5rem;
+	overflow: hidden;
+	border-radius: 999px;
+	background: var(--app-border);
+}
+
+.hl-stats {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: var(--app-space-sm);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	text-align: center;
+}
+
+.hl-stats li {
+	display: grid;
+	align-content: start;
+	gap: 0.15rem;
+	padding: var(--app-space-sm);
+	border-radius: var(--app-radius-sm);
+	background: var(--app-surface-muted);
+	font-size: 0.7rem;
+	line-height: 1.25;
+	color: var(--app-text-muted);
+}
+
+.hl-stats strong {
+	font-size: 1.25rem;
+	color: var(--app-text);
+	font-variant-numeric: tabular-nums;
+}
